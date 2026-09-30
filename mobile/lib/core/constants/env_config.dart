@@ -11,10 +11,10 @@ abstract final class EnvConfig {
     defaultValue: '',
   );
 
-  /// PC LAN IPv4 used for physical Android when [API_BASE_URL] is not set.
+  /// Optional PC LAN IPv4 for local development instead of Railway.
   static const String apiLanHost = String.fromEnvironment(
     'API_LAN_HOST',
-    defaultValue: '10.172.223.57',
+    defaultValue: '',
   );
 
   /// Backend port shared by platform defaults.
@@ -38,6 +38,10 @@ abstract final class EnvConfig {
   static bool get hasUrlOverride => _apiBaseUrlOverride.isNotEmpty;
 
   static String _defaultForPlatform() {
+    if (apiLanHost.isEmpty) {
+      return 'https://votechain-production-cca5.up.railway.app';
+    }
+
     if (kIsWeb) {
       return 'http://localhost:$apiPort';
     }

@@ -2,7 +2,8 @@ import 'package:flutter/foundation.dart';
 
 /// Environment configuration — never hardcode secrets in code.
 ///
-/// Override at build/run time:
+/// Defaults to the Railway backend. Override at build/run time only for
+/// local development:
 /// `flutter run --dart-define=API_BASE_URL=http://192.168.x.x:5000`
 abstract final class EnvConfig {
   /// Full API base URL override (highest priority).

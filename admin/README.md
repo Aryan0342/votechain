@@ -22,6 +22,13 @@ npm run create-admin -- --email you@example.com                     # promote an
 npm run create-admin -- --email you@example.com --name "Your Name" --phone 03001234567   # create a new one (prompts for password)
 ```
 
+## Deploy to Railway
+
+1. In the Railway project, add a new service from the same GitHub repo.
+2. Service **Settings → Source → Root Directory**: `/admin`. Railway runs `npm run build`, then `npm start` (serves `dist/` on `$PORT`).
+3. **Settings → Networking → Generate Domain**.
+4. Add that domain to `CORS_ORIGIN` in the **backend** service's Variables and redeploy the backend.
+
 ## Deploy to Vercel
 
 1. Import the GitHub repo in Vercel and set **Root Directory** to `admin` (framework: Vite).

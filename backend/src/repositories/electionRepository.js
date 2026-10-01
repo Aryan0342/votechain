@@ -1,0 +1,56 @@
+const { Election } = require('../models/Election');
+
+/**
+ * Data access layer for elections and their candidates.
+ */
+class ElectionRepository {
+  /**
+   * @param {object} query
+   * @returns {Promise<import('mongoose').Document[]>}
+   */
+  async findAll(query = {}) {
+    return Election.find(query).sort({ startDate: -1 });
+  }
+
+  /**
+   * @param {string} id
+   * @returns {Promise<import('mongoose').Document|null>}
+   */
+  async findById(id) {
+    return Election.findById(id);
+  }
+
+  /**
+   * @param {object} data
+   * @returns {Promise<import('mongoose').Document>}
+   */
+  async create(data) {
+    return Election.create(data);
+  }
+
+  /**
+   * Persists in-memory changes (including candidate subdocuments).
+   * @param {import('mongoose').Document} election
+   * @returns {Promise<import('mongoose').Document>}
+   */
+  async save(election) {
+    return election.save();
+  }
+
+  /**
+   * @param {string} id
+   * @returns {Promise<import('mongoose').Document|null>}
+   */
+  async deleteById(id) {
+    return Election.findByIdAndDelete(id);
+  }
+
+  /**
+   * @returns {Promise<import('mongoose').Document[]>}
+   */
+  async findAllForStats() {
+    return Election.find().select('status startDate endDate');
+  }
+}
+
+module.exports = new ElectionRepository();

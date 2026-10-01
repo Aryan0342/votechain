@@ -16,6 +16,7 @@ const VERIFICATION_STATUSES = Object.freeze({
   NOT_STARTED: 'not_started',
   PENDING: 'pending',
   VERIFIED: 'verified',
+  REJECTED: 'rejected',
 });
 
 const userSchema = new mongoose.Schema(
@@ -84,6 +85,18 @@ const userSchema = new mongoose.Schema(
     },
     verificationSubmittedAt: {
       type: Date,
+    },
+    rejectionReason: {
+      type: String,
+      trim: true,
+      maxlength: 500,
+    },
+    reviewedAt: {
+      type: Date,
+    },
+    reviewedBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
     },
   },
   {

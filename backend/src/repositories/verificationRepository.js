@@ -40,8 +40,10 @@ class VerificationRepository {
         cnicFrontImageUrl: submission.cnicFrontImageUrl,
         cnicBackImageUrl: submission.cnicBackImageUrl,
         verificationStatus: 'pending',
+        approvalStatus: 'pending',
         faceRegistered: true,
         verificationSubmittedAt: submission.submittedAt,
+        $unset: { rejectionReason: 1, reviewedAt: 1, reviewedBy: 1 },
       },
       { new: true, runValidators: true },
     );

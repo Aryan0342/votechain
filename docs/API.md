@@ -318,3 +318,46 @@ Authorization: Bearer <access_token>
 |--------|-----------|
 | `401` | Missing, invalid, or expired token |
 | `404` | User not found |
+
+---
+
+## Admin
+
+All admin endpoints require `Authorization: Bearer <access_token>` for a user with role `admin` or `super_admin`. Other roles receive `403`.
+
+| Method | Path | Purpose |
+|--------|------|---------|
+| `GET` | `/api/v1/admin/stats` | Voter counts (`total`, `pendingReview`, `approved`, `rejected`, `notStarted`) and election counts by phase |
+| `GET` | `/api/v1/admin/voters` | Paginated voters. Query: `verificationStatus`, `approvalStatus`, `search` (name, email or CNIC), `page`, `limit` (max 100). Returns `{ items, pagination }` |
+| `GET` | `/api/v1/admin/voters/:id` | One voter |
+| `PATCH` | `/api/v1/admin/voters/:id/approve` | Sets `approvalStatus=approved`, `verificationStatus=verified` |
+| `PATCH` | `/api/v1/admin/voters/:id/reject` | Body `{ "reason": "..." }` (required). Sets both statuses to `rejected` and stores `rejectionReason` |
+
+Approve and reject only apply to voters whose `verificationStatus` is `pending` (otherwise `409`). A rejected voter can submit verification again, which resets both statuses to `pending`.
+
+---
+
+## Elections
+
+All election endpoints require authentication. Voters only see `published` and `closed` elections; write operations require `admin` or `super_admin`.
+
+| Method | Path | Purpose |
+|--------|------|---------|
+| `GET` | `/api/v1/elections` | List elections |
+| `GET` | `/api/v1/elections/:id` | One election with its candidates |
+| `POST` | `/api/v1/elections` | Create a draft. Body: `title`, `description?`, `startDate`, `endDate` (ISO 8601) |
+| `PATCH` | `/api/v1/elections/:id` | Update details |
+| `PATCH` | `/api/v1/elections/:id/status` | Body `{ "status": "draft" \| "published" \| "closed" }` |
+| `DELETE` | `/api/v1/elections/:id` | Delete a draft |
+| `POST` | `/api/v1/elections/:id/candidates` | Add candidate. Body: `name`, `party?`, `symbol?`, `manifesto?` |
+| `PATCH` | `/api/v1/elections/:id/candidates/:candidateId` | Update candidate |
+| `DELETE` | `/api/v1/elections/:id/candidates/:candidateId` | Remove candidate |
+
+Each election includes a computed `phase`: `draft`, `upcoming`, `active`, `ended` or `closed`.
+
+**Rules (`409` when violated)**
+
+- Publishing needs at least 2 candidates and an end date in the future.
+- Once voting starts (`active` / `ended`), candidates and the start date are locked and the election cannot return to draft.
+- Only published elections can be closed; closed elections cannot be modified.
+- Only drafts can be deleted.

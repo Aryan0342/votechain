@@ -1,0 +1,45 @@
+import { request } from './client';
+
+export const authApi = {
+  login: (email, password) =>
+    request('/api/v1/auth/login', { method: 'POST', body: { email, password } }),
+  me: () => request('/api/v1/auth/me'),
+};
+
+export const adminApi = {
+  stats: () => request('/api/v1/admin/stats'),
+  listVoters: (query) => request('/api/v1/admin/voters', { query }),
+  getVoter: (id) => request(`/api/v1/admin/voters/${id}`),
+  approveVoter: (id) =>
+    request(`/api/v1/admin/voters/${id}/approve`, { method: 'PATCH' }),
+  rejectVoter: (id, reason) =>
+    request(`/api/v1/admin/voters/${id}/reject`, {
+      method: 'PATCH',
+      body: { reason },
+    }),
+};
+
+export const electionApi = {
+  list: () => request('/api/v1/elections'),
+  get: (id) => request(`/api/v1/elections/${id}`),
+  create: (body) => request('/api/v1/elections', { method: 'POST', body }),
+  update: (id, body) =>
+    request(`/api/v1/elections/${id}`, { method: 'PATCH', body }),
+  changeStatus: (id, status) =>
+    request(`/api/v1/elections/${id}/status`, {
+      method: 'PATCH',
+      body: { status },
+    }),
+  remove: (id) => request(`/api/v1/elections/${id}`, { method: 'DELETE' }),
+  addCandidate: (id, body) =>
+    request(`/api/v1/elections/${id}/candidates`, { method: 'POST', body }),
+  updateCandidate: (id, candidateId, body) =>
+    request(`/api/v1/elections/${id}/candidates/${candidateId}`, {
+      method: 'PATCH',
+      body,
+    }),
+  removeCandidate: (id, candidateId) =>
+    request(`/api/v1/elections/${id}/candidates/${candidateId}`, {
+      method: 'DELETE',
+    }),
+};

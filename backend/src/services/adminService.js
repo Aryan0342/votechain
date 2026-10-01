@@ -1,0 +1,136 @@
+const adminRepository = require('../repositories/adminRepository');
+const electionRepository = require('../repositories/electionRepository');
+const AppError = require('../utils/AppError');
+const {
+  APPROVAL_STATUSES,
+  VERIFICATION_STATUSES,
+} = require('../models/User');
+const { ELECTION_PHASES } = require('../models/Election');
+
+const MAX_PAGE_SIZE = 100;
+
+/**
+ * Business logic for admin review of voter verification submissions.
+ */
+class AdminService {
+  /**
+   * @param {object} params
+   * @returns {Promise<object>}
+   */
+  async listVoters(params) {
+    const page = Math.max(Number(params.page) || 1, 1);
+    const limit = Math.min(Math.max(Number(params.limit) || 20, 1), MAX_PAGE_SIZE);
+
+    const { items, total } = await adminRepository.findVoters({
+      verificationStatus: params.verificationStatus,
+      approvalStatus: params.approvalStatus,
+      search: params.search?.trim(),
+      page,
+      limit,
+    });
+
+    return {
+      items: items.map((user) => user.toJSON()),
+      pagination: {
+        page,
+        limit,
+        total,
+        totalPages: Math.max(Math.ceil(total / limit), 1),
+      },
+    };
+  }
+
+  /**
+   * @param {string} voterId
+   * @returns {Promise<object>}
+   */
+  async getVoter(voterId) {
+    const voter = await adminRepository.findVoterById(voterId);
+
+    if (!voter) {
+      throw new AppError('Voter not found', 404);
+    }
+
+    return voter.toJSON();
+  }
+
+  /**
+   * Approves a voter whose verification is awaiting review.
+   * @param {string} voterId
+   * @param {string} adminId
+   * @returns {Promise<object>}
+   */
+  async approveVoter(voterId, adminId) {
+    await this.assertAwaitingReview(voterId);
+
+    const voter = await adminRepository.updateVoter(voterId, {
+      approvalStatus: APPROVAL_STATUSES.APPROVED,
+      verificationStatus: VERIFICATION_STATUSES.VERIFIED,
+      reviewedAt: new Date(),
+      reviewedBy: adminId,
+      $unset: { rejectionReason: 1 },
+    });
+
+    return voter.toJSON();
+  }
+
+  /**
+   * Rejects a voter's verification; the voter may resubmit afterwards.
+   * @param {string} voterId
+   * @param {string} adminId
+   * @param {string} reason
+   * @returns {Promise<object>}
+   */
+  async rejectVoter(voterId, adminId, reason) {
+    await this.assertAwaitingReview(voterId);
+
+    const voter = await adminRepository.updateVoter(voterId, {
+      approvalStatus: APPROVAL_STATUSES.REJECTED,
+      verificationStatus: VERIFICATION_STATUSES.REJECTED,
+      rejectionReason: reason,
+      reviewedAt: new Date(),
+      reviewedBy: adminId,
+    });
+
+    return voter.toJSON();
+  }
+
+  /**
+   * Dashboard summary counts.
+   * @returns {Promise<object>}
+   */
+  async getStats() {
+    const [voters, elections] = await Promise.all([
+      adminRepository.countVoters(),
+      electionRepository.findAllForStats(),
+    ]);
+
+    const electionCounts = Object.values(ELECTION_PHASES).reduce(
+      (counts, phase) => ({ ...counts, [phase]: 0 }),
+      { total: elections.length },
+    );
+
+    elections.forEach((election) => {
+      electionCounts[election.phase] += 1;
+    });
+
+    return { voters, elections: electionCounts };
+  }
+
+  /**
+   * @param {string} voterId
+   */
+  async assertAwaitingReview(voterId) {
+    const voter = await adminRepository.findVoterById(voterId);
+
+    if (!voter) {
+      throw new AppError('Voter not found', 404);
+    }
+
+    if (voter.verificationStatus !== VERIFICATION_STATUSES.PENDING) {
+      throw new AppError('Only submitted verifications can be reviewed', 409);
+    }
+  }
+}
+
+module.exports = new AdminService();

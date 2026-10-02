@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
-import { BrandMark, Button, Field } from '../components/ui';
+import LoginIllustration from '../components/LoginIllustration';
+import { BrandMark, Button, Field, Icon, PasswordField } from '../components/ui';
 
 export default function LoginPage() {
   const { user, login, notice } = useAuth();
@@ -30,46 +31,102 @@ export default function LoginPage() {
 
   return (
     <div className="login-page">
-      <div className="card login-card">
-        <div className="login-brand">
+      <section className="login-hero" aria-hidden="true">
+        <div className="login-logo">
           <BrandMark />
-          <div>
-            <h1 className="page-title">VoteChain Admin</h1>
-            <p className="page-subtitle" style={{ margin: '4px 0 0' }}>
-              Sign in with an administrator account
-            </p>
+          VoteChain
+        </div>
+        <div className="login-visual">
+          <div className="login-visual-frame">
+            <LoginIllustration />
           </div>
         </div>
+        <div className="login-hero-copy">
+          <h2>Institutional Grade Governance</h2>
+          <p>
+            Verified voters, controlled elections and a hash-chained vote ledger that makes every
+            ballot tamper-evident.
+          </p>
+        </div>
+      </section>
 
-        <form className="stack" onSubmit={handleSubmit} noValidate>
-          {notice && <div className="alert alert-info">{notice}</div>}
-          {error && (
-            <div className="alert alert-error" role="alert">
-              {error}
+      <section className="login-panel">
+        <div className="login-form-wrap">
+          <div className="login-logo login-mobile-logo">
+            <BrandMark />
+            VoteChain
+          </div>
+
+          <header className="login-header">
+            <h1>VoteChain Admin Portal</h1>
+            <p>Secure access for Election Administrators.</p>
+          </header>
+
+          <div className="login-card">
+            <form className="stack" style={{ gap: 20 }} onSubmit={handleSubmit} noValidate>
+              {notice && (
+                <div className="alert alert-info">
+                  <Icon name="info" />
+                  <span>{notice}</span>
+                </div>
+              )}
+              {error && (
+                <div className="alert alert-error" role="alert">
+                  <Icon name="error" />
+                  <span>{error}</span>
+                </div>
+              )}
+              <Field
+                label="Administrator Email"
+                type="email"
+                icon="mail"
+                placeholder="admin@votechain.app"
+                autoComplete="username"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+                autoFocus
+              />
+              <PasswordField
+                label="Secure Password"
+                icon="lock"
+                placeholder="Enter your password"
+                autoComplete="current-password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+              />
+              <Button
+                type="submit"
+                size="lg"
+                block
+                iconRight="chevron_right"
+                loading={submitting}
+                disabled={!email || !password}
+              >
+                {submitting ? 'Verifying credentials…' : 'Access Secure Portal'}
+              </Button>
+            </form>
+          </div>
+
+          <footer className="stack" style={{ gap: 20 }}>
+            <div className="login-badges">
+              <div>
+                <Icon name="verified_user" filled />
+                Role-based access
+              </div>
+              <div>
+                <Icon name="link" />
+                Tamper-evident vote ledger
+              </div>
             </div>
-          )}
-          <Field
-            label="Email"
-            type="email"
-            autoComplete="username"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-            autoFocus
-          />
-          <Field
-            label="Password"
-            type="password"
-            autoComplete="current-password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-          />
-          <Button type="submit" block loading={submitting} disabled={!email || !password}>
-            Sign in
-          </Button>
-        </form>
-      </div>
+            <p className="login-footnote">
+              Authorized personnel only. Voter and administrator accounts are separate; voter accounts cannot
+              sign in here.
+            </p>
+          </footer>
+        </div>
+      </section>
     </div>
   );
 }

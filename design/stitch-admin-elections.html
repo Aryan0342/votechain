@@ -1,0 +1,552 @@
+<!DOCTYPE html><html class="dark" lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>Election Management | VoteChain Admin</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800;900&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .fill-icon {
+            font-variation-settings: 'FILL' 1;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0d1322;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #2f3445;
+            border-radius: 10px;
+        }
+        .glass-card {
+            background: rgba(17, 24, 39, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .pulse-emerald {
+            animation: pulse-glow 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        @keyframes pulse-glow {
+            0%, 100% { opacity: 1; filter: drop-shadow(0 0 2px #62df7d); }
+            50% { opacity: 0.7; filter: drop-shadow(0 0 8px #62df7d); }
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "tertiary": "#d2bbff",
+                        "surface-container-low": "#151b2b",
+                        "inverse-primary": "#006e2d",
+                        "on-tertiary": "#3f008e",
+                        "on-surface": "#dde2f8",
+                        "secondary-fixed": "#dbe1ff",
+                        "secondary-fixed-dim": "#b4c5ff",
+                        "background": "#0d1322",
+                        "surface-bright": "#33394a",
+                        "on-secondary-fixed-variant": "#003ea8",
+                        "on-secondary-fixed": "#00174b",
+                        "on-primary": "#003914",
+                        "on-error": "#690005",
+                        "primary": "#62df7d",
+                        "surface-variant": "#2f3445",
+                        "on-primary-fixed": "#002109",
+                        "inverse-on-surface": "#2a3040",
+                        "error-container": "#93000a",
+                        "on-background": "#dde2f8",
+                        "surface-container-highest": "#2f3445",
+                        "primary-fixed": "#7ffc97",
+                        "surface-container": "#191f2f",
+                        "tertiary-fixed-dim": "#d2bbff",
+                        "surface-container-high": "#242a3a",
+                        "surface-tint": "#62df7d",
+                        "on-tertiary-fixed": "#25005a",
+                        "on-surface-variant": "#bdcaba",
+                        "inverse-surface": "#dde2f8",
+                        "surface-dim": "#0d1322",
+                        "tertiary-fixed": "#eaddff",
+                        "on-tertiary-fixed-variant": "#5a00c6",
+                        "outline-variant": "#3e4a3d",
+                        "primary-fixed-dim": "#62df7d",
+                        "surface-container-lowest": "#080e1d",
+                        "on-primary-container": "#003111",
+                        "surface": "#0d1322",
+                        "on-tertiary-container": "#36007d",
+                        "error": "#ffb4ab",
+                        "secondary": "#b4c5ff",
+                        "primary-container": "#1ca64d",
+                        "on-secondary-container": "#cdd7ff",
+                        "on-primary-fixed-variant": "#005320",
+                        "on-error-container": "#ffdad6",
+                        "tertiary-container": "#a476ff",
+                        "secondary-container": "#0053db",
+                        "outline": "#879485",
+                        "on-secondary": "#002a78"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "unit": "4px",
+                        "margin-mobile": "16px",
+                        "max-width": "1200px",
+                        "margin-desktop": "64px",
+                        "gutter": "24px"
+                    },
+                    "fontFamily": {
+                        "headline-lg-mobile": ["Poppins"],
+                        "label-md": ["Inter"],
+                        "body-md": ["Inter"],
+                        "headline-md": ["Poppins"],
+                        "headline-lg": ["Poppins"],
+                        "label-lg": ["Inter"],
+                        "headline-sm": ["Poppins"],
+                        "body-sm": ["Inter"],
+                        "body-lg": ["Inter"]
+                    },
+                    "fontSize": {
+                        "headline-lg-mobile": ["30px", {"lineHeight": "36px", "letterSpacing": "-0.01em", "fontWeight": "700"}],
+                        "label-md": ["12px", {"lineHeight": "16px", "letterSpacing": "0.5px", "fontWeight": "500"}],
+                        "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                        "headline-md": ["28px", {"lineHeight": "36px", "fontWeight": "600"}],
+                        "headline-lg": ["40px", {"lineHeight": "48px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                        "label-lg": ["14px", {"lineHeight": "20px", "letterSpacing": "0.1px", "fontWeight": "600"}],
+                        "headline-sm": ["20px", {"lineHeight": "28px", "fontWeight": "600"}],
+                        "body-sm": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                        "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}]
+                    }
+                },
+            },
+        }
+    </script>
+</head>
+<body class="bg-background text-on-surface font-body-md overflow-hidden">
+<!-- SideNavBar -->
+<aside class="fixed left-0 top-0 h-full flex flex-col py-6 bg-surface-container-low border-r border-outline-variant w-64 z-50">
+<div class="px-6 mb-8">
+<h1 class="font-headline-md text-headline-md font-bold text-primary tracking-tight">VOTECHAIN</h1>
+<p class="text-[10px] uppercase tracking-widest text-on-surface-variant/60 font-bold">Admin Portal v2.4</p>
+</div>
+<nav class="flex-1 space-y-1 px-3">
+<!-- Dashboard -->
+<a class="flex items-center gap-3 px-3 py-3 rounded-lg text-on-surface-variant font-label-lg hover:bg-surface-container-high hover:text-on-surface transition-colors group" href="#">
+<span class="material-symbols-outlined">dashboard</span>
+<span>Dashboard</span>
+</a>
+<!-- Voters -->
+<a class="flex items-center gap-3 px-3 py-3 rounded-lg text-on-surface-variant font-label-lg hover:bg-surface-container-high hover:text-on-surface transition-colors group" href="#">
+<span class="material-symbols-outlined">group</span>
+<span>Voters</span>
+</a>
+<!-- Elections (ACTIVE) -->
+<a class="flex items-center gap-3 px-3 py-3 rounded-lg text-primary font-bold border-r-4 border-primary bg-surface-container-high transition-all" href="#">
+<span class="material-symbols-outlined fill-icon">how_to_vote</span>
+<span>Elections</span>
+</a>
+<!-- Candidates -->
+<a class="flex items-center gap-3 px-3 py-3 rounded-lg text-on-surface-variant font-label-lg hover:bg-surface-container-high hover:text-on-surface transition-colors group" href="#">
+<span class="material-symbols-outlined">person_search</span>
+<span>Candidates</span>
+</a>
+<!-- Results -->
+<a class="flex items-center gap-3 px-3 py-3 rounded-lg text-on-surface-variant font-label-lg hover:bg-surface-container-high hover:text-on-surface transition-colors group" href="#">
+<span class="material-symbols-outlined">analytics</span>
+<span>Results</span>
+</a>
+<!-- Blockchain -->
+<a class="flex items-center gap-3 px-3 py-3 rounded-lg text-on-surface-variant font-label-lg hover:bg-surface-container-high hover:text-on-surface transition-colors group" href="#">
+<span class="material-symbols-outlined">account_balance_wallet</span>
+<span>Blockchain</span>
+</a>
+<!-- Reports -->
+<a class="flex items-center gap-3 px-3 py-3 rounded-lg text-on-surface-variant font-label-lg hover:bg-surface-container-high hover:text-on-surface transition-colors group" href="#">
+<span class="material-symbols-outlined">description</span>
+<span>Reports</span>
+</a>
+</nav>
+<div class="px-3 mt-auto border-t border-outline-variant pt-4">
+<a class="flex items-center gap-3 px-3 py-3 rounded-lg text-on-surface-variant font-label-lg hover:bg-surface-container-high hover:text-on-surface transition-colors group" href="#">
+<span class="material-symbols-outlined">settings</span>
+<span>Settings</span>
+</a>
+<div class="mt-4 px-3 py-2 flex items-center gap-3 bg-surface-container-lowest rounded-xl">
+<div class="w-8 h-8 rounded-full overflow-hidden border border-primary/20">
+<img class="w-full h-full object-cover" data-alt="Official portrait of a government election administrator in a formal suit, set against a blurred institutional background with soft, professional blue lighting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCEtUQQL2x7f4UQ9Rmpq3KtElIhFGsdHXx3I6H7_ZhkBXVnAWf2YJ4-cwUvg7AAEw4M6dzLTOKq34x1AuDN6Ep2AwVzFAyW_vvcc8bUvcuTn2Mq0x3ChzNzGFR80ECqNXHe31po9YDnTgzmeCW3_jYSKfcAzF-9epv3_Jb_o6w2e1yun2caBxWamA90gBKE96cL39_GFSaG9be8Qoe2juk2IgRqcB-DFXKTpgyJTd46jPSm0KiSibeY63dCOgjadTzSf3tI4CxhHwg">
+</div>
+<div class="overflow-hidden">
+<p class="text-xs font-bold truncate">Admin One</p>
+<p class="text-[10px] text-on-surface-variant truncate">Super User</p>
+</div>
+</div>
+</div>
+</aside>
+<!-- TopAppBar -->
+<header class="fixed top-0 right-0 left-64 z-40 h-16 flex justify-between items-center px-margin-desktop bg-surface border-b border-outline-variant">
+<div class="flex items-center flex-1 max-w-xl">
+<div class="relative w-full">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant">search</span>
+<input class="w-full bg-surface-container-low border-none rounded-full pl-10 pr-4 py-2 text-sm focus:ring-2 focus:ring-primary-container placeholder-on-surface-variant/50" placeholder="Search elections, hash IDs, or audit trails..." type="text">
+</div>
+</div>
+<div class="flex items-center gap-2">
+<button class="hover:bg-surface-container-high rounded-full p-2 transition-all relative">
+<span class="material-symbols-outlined text-on-surface">notifications</span>
+<span class="absolute top-2 right-2 w-2 h-2 bg-error rounded-full border border-surface"></span>
+</button>
+<button class="hover:bg-surface-container-high rounded-full p-2 transition-all">
+<span class="material-symbols-outlined text-on-surface">security</span>
+</button>
+<button class="hover:bg-surface-container-high rounded-full p-2 transition-all">
+<span class="material-symbols-outlined text-on-surface">help</span>
+</button>
+<div class="h-8 w-px bg-outline-variant mx-2"></div>
+<div class="flex items-center gap-3 ml-2">
+<span class="font-label-md text-on-surface uppercase tracking-wider">Node: <span class="text-primary">Sec-01-Alpha</span></span>
+<div class="w-2 h-2 rounded-full bg-primary shadow-[0_0_8px_rgba(98,223,125,0.8)]"></div>
+</div>
+</div>
+</header>
+<!-- Main Content Area -->
+<main class="ml-64 pt-16 h-screen flex flex-col overflow-y-auto bg-background">
+<div class="p-8 max-w-[1400px] mx-auto w-full">
+<!-- Page Header -->
+<div class="flex justify-between items-end mb-8">
+<div>
+<h2 class="font-headline-lg text-headline-lg text-on-surface">Election Management</h2>
+<p class="text-on-surface-variant mt-1">Configure, monitor, and finalize national voting protocols.</p>
+</div>
+<div class="flex gap-4">
+<button class="flex items-center gap-2 px-6 py-2.5 bg-outline border border-outline rounded-lg text-on-surface font-label-lg hover:bg-surface-container-highest transition-all group">
+<span class="material-symbols-outlined text-sm">download</span>
+                        Export Audit Log
+                    </button>
+<button class="flex items-center gap-2 px-6 py-2.5 bg-primary text-on-primary font-bold rounded-lg shadow-lg shadow-primary/20 hover:bg-primary-container transition-all active:scale-95 duration-150">
+<span class="material-symbols-outlined">add</span>
+                        Create Election
+                    </button>
+</div>
+</div>
+<!-- Featured Overview Cards (Bento style) -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+<!-- Active Election 1 -->
+<div class="glass-card p-6 rounded-2xl relative overflow-hidden group">
+
+<div class="relative z-10">
+<div class="flex justify-between items-start mb-4">
+<span class="px-2 py-1 bg-primary/20 text-primary text-[10px] font-black rounded-md tracking-widest uppercase flex items-center gap-1.5">
+<span class="w-1.5 h-1.5 rounded-full bg-primary pulse-emerald"></span>
+                                Live Election
+                            </span>
+<span class="text-on-surface-variant text-xs font-mono">ID: VTC-2024-NA</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm mb-1">National Assembly 2024</h3>
+<div class="flex items-baseline gap-2 mt-4">
+<span class="text-3xl font-bold text-on-surface">82.4%</span>
+<span class="text-on-surface-variant text-sm">Participation</span>
+</div>
+<div class="w-full h-2 bg-surface-container-highest rounded-full mt-4 overflow-hidden">
+<div class="h-full bg-primary rounded-full shadow-[0_0_10px_#62df7d]" style="width: 82.4%"></div>
+</div>
+<p class="text-xs text-on-surface-variant mt-4 flex items-center gap-1">
+<span class="material-symbols-outlined text-xs">update</span>
+                            Last block committed 14s ago
+                        </p>
+</div>
+</div>
+<!-- Active Election 2 -->
+<div class="glass-card p-6 rounded-2xl relative overflow-hidden group border-secondary/20">
+<div class="relative z-10">
+<div class="flex justify-between items-start mb-4">
+<span class="px-2 py-1 bg-secondary-container/20 text-secondary text-[10px] font-black rounded-md tracking-widest uppercase">
+                                Monitoring
+                            </span>
+<span class="text-on-surface-variant text-xs font-mono">ID: VTC-2024-REG</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm mb-1">Regional Governor Race</h3>
+<div class="flex items-baseline gap-2 mt-4">
+<span class="text-3xl font-bold text-on-surface">45.1%</span>
+<span class="text-on-surface-variant text-sm">Turnout</span>
+</div>
+<div class="w-full h-2 bg-surface-container-highest rounded-full mt-4 overflow-hidden">
+<div class="h-full bg-secondary rounded-full shadow-[0_0_10px_#b4c5ff]" style="width: 45.1%"></div>
+</div>
+<p class="text-xs text-on-surface-variant mt-4 flex items-center gap-1">
+<span class="material-symbols-outlined text-xs">timer</span>
+                            4 hours remaining
+                        </p>
+</div>
+</div>
+<!-- Quick Stats / Status -->
+<div class="bg-surface-container-high p-6 rounded-2xl border border-outline-variant flex flex-col justify-between">
+<div>
+<p class="text-on-surface-variant font-label-lg mb-4">Blockchain Health</p>
+<div class="flex items-center gap-4">
+<div class="flex-1">
+<p class="text-xs text-on-surface-variant">Validated Blocks</p>
+<p class="text-xl font-bold">1,204,551</p>
+</div>
+<div class="h-8 w-px bg-outline-variant"></div>
+<div class="flex-1">
+<p class="text-xs text-on-surface-variant">Nodes Syncing</p>
+<p class="text-xl font-bold text-primary">100%</p>
+</div>
+</div>
+</div>
+<button class="w-full mt-4 py-2 border border-outline rounded-lg text-xs font-bold hover:bg-surface-container transition-colors">
+                        View Network Map
+                    </button>
+</div>
+</div>
+<!-- Main View Section -->
+<div class="bg-surface-container-low rounded-3xl border border-outline-variant overflow-hidden">
+<!-- Controls -->
+<div class="p-6 border-b border-outline-variant flex justify-between items-center bg-surface-container-low/50">
+<div class="flex bg-surface-container-highest p-1 rounded-xl">
+<button class="px-6 py-2 rounded-lg text-sm font-bold bg-surface-container-low text-on-surface shadow-sm transition-all flex items-center gap-2" id="btnListView">
+<span class="material-symbols-outlined text-lg">list_alt</span>
+                            List View
+                        </button>
+<button class="px-6 py-2 rounded-lg text-sm font-bold text-on-surface-variant hover:text-on-surface transition-all flex items-center gap-2" id="btnCalendarView">
+<span class="material-symbols-outlined text-lg">calendar_month</span>
+                            Calendar View
+                        </button>
+</div>
+<div class="flex items-center gap-4">
+<div class="flex items-center gap-2 text-sm text-on-surface-variant bg-surface-container-highest px-3 py-2 rounded-lg border border-outline-variant">
+<span class="material-symbols-outlined text-sm">filter_list</span>
+                            Filter: All Elections
+                        </div>
+</div>
+</div>
+<!-- List View Content -->
+<div class="block" id="listView">
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-container/50">
+<th class="px-6 py-4 text-xs font-bold text-on-surface-variant uppercase tracking-wider">Election Name</th>
+<th class="px-6 py-4 text-xs font-bold text-on-surface-variant uppercase tracking-wider">Schedule</th>
+<th class="px-6 py-4 text-xs font-bold text-on-surface-variant uppercase tracking-wider">Status</th>
+<th class="px-6 py-4 text-xs font-bold text-on-surface-variant uppercase tracking-wider">Candidates</th>
+<th class="px-6 py-4 text-xs font-bold text-on-surface-variant uppercase tracking-wider">Voters</th>
+<th class="px-6 py-4 text-xs font-bold text-on-surface-variant uppercase tracking-wider">Votes</th>
+<th class="px-6 py-4 text-xs font-bold text-on-surface-variant uppercase tracking-wider text-right">Actions</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant">
+<!-- Row 1: Active -->
+<tr class="hover:bg-surface-container-high/40 transition-colors group">
+<td class="px-6 py-5">
+<div class="font-bold text-on-surface">National Assembly 2024</div>
+<div class="text-[10px] text-on-surface-variant mt-0.5">FEDERAL_ELECTION_v1.2</div>
+</td>
+<td class="px-6 py-5">
+<div class="text-sm">Nov 12 - Nov 14</div>
+<div class="text-[10px] text-on-surface-variant">UTC +0:00</div>
+</td>
+<td class="px-6 py-5">
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-bold border border-primary/20">
+<span class="w-1.5 h-1.5 rounded-full bg-primary pulse-emerald"></span>
+                                            Active
+                                        </span>
+</td>
+<td class="px-6 py-5 text-sm">48 Candidates</td>
+<td class="px-6 py-5 text-sm">12,400,000</td>
+<td class="px-6 py-5">
+<div class="text-sm font-mono font-bold text-primary">10,217,644</div>
+<div class="text-[10px] text-on-surface-variant">82.4% Verified</div>
+</td>
+<td class="px-6 py-5 text-right space-x-1">
+<button class="p-2 text-on-surface-variant hover:text-error transition-colors" title="End Election">
+<span class="material-symbols-outlined text-lg">stop_circle</span>
+</button>
+<button class="p-2 text-on-surface-variant hover:text-primary transition-colors">
+<span class="material-symbols-outlined text-lg">monitoring</span>
+</button>
+<button class="p-2 text-on-surface-variant hover:text-on-surface">
+<span class="material-symbols-outlined text-lg">more_vert</span>
+</button>
+</td>
+</tr>
+<!-- Row 2: Scheduled -->
+<tr class="hover:bg-surface-container-high/40 transition-colors">
+<td class="px-6 py-5 font-bold">Special Municipal Vote</td>
+<td class="px-6 py-5 text-sm">Dec 01 - Dec 02</td>
+<td class="px-6 py-5">
+<span class="px-3 py-1 rounded-full bg-secondary-container/20 text-secondary text-xs font-bold border border-secondary/20">Scheduled</span>
+</td>
+<td class="px-6 py-5 text-sm">12 Candidates</td>
+<td class="px-6 py-5 text-sm">450,000</td>
+<td class="px-6 py-5 text-sm text-on-surface-variant">—</td>
+<td class="px-6 py-5 text-right space-x-1">
+<button class="p-2 text-on-surface-variant hover:text-on-surface">
+<span class="material-symbols-outlined text-lg">edit</span>
+</button>
+<button class="p-2 text-on-surface-variant hover:text-on-surface">
+<span class="material-symbols-outlined text-lg">delete</span>
+</button>
+<button class="p-2 text-on-surface-variant hover:text-on-surface">
+<span class="material-symbols-outlined text-lg">more_vert</span>
+</button>
+</td>
+</tr>
+<!-- Row 3: Ended -->
+<tr class="hover:bg-surface-container-high/40 transition-colors opacity-75">
+<td class="px-6 py-5 font-bold">Constitutional Reform</td>
+<td class="px-6 py-5 text-sm">Oct 20 - Oct 21</td>
+<td class="px-6 py-5">
+<span class="px-3 py-1 rounded-full bg-surface-container-highest text-on-surface-variant text-xs font-bold border border-outline-variant">Ended</span>
+</td>
+<td class="px-6 py-5 text-sm">2 Options</td>
+<td class="px-6 py-5 text-sm">28,000,000</td>
+<td class="px-6 py-5">
+<div class="text-sm font-bold">25,441,012</div>
+<div class="text-[10px] text-primary">Final Results Published</div>
+</td>
+<td class="px-6 py-5 text-right space-x-1">
+<button class="p-2 text-on-surface-variant hover:text-on-surface flex items-center gap-1 text-xs font-bold border border-outline-variant rounded-md px-3 bg-surface-container-highest/50">
+<span class="material-symbols-outlined text-sm">verified</span>
+                                            Report
+                                        </button>
+</td>
+</tr>
+<!-- Row 4: Draft -->
+<tr class="hover:bg-surface-container-high/40 transition-colors">
+<td class="px-6 py-5 font-bold">Judicial Council Selection</td>
+<td class="px-6 py-5 text-sm text-on-surface-variant">TBD</td>
+<td class="px-6 py-5">
+<span class="px-3 py-1 rounded-full bg-outline-variant text-on-surface-variant text-xs font-bold">Draft</span>
+</td>
+<td class="px-6 py-5 text-sm">0 Candidates</td>
+<td class="px-6 py-5 text-sm">Local District B</td>
+<td class="px-6 py-5 text-sm text-on-surface-variant">—</td>
+<td class="px-6 py-5 text-right space-x-1">
+<button class="p-2 text-on-surface-variant hover:text-on-surface">
+<span class="material-symbols-outlined text-lg">edit</span>
+</button>
+<button class="p-2 text-on-surface-variant hover:text-error">
+<span class="material-symbols-outlined text-lg">delete</span>
+</button>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Pagination -->
+<div class="px-6 py-4 border-t border-outline-variant flex items-center justify-between text-sm">
+<p class="text-on-surface-variant">Showing 1-4 of 24 elections</p>
+<div class="flex gap-2">
+<button class="w-8 h-8 flex items-center justify-center rounded border border-outline-variant disabled:opacity-30" disabled="">
+<span class="material-symbols-outlined text-sm">chevron_left</span>
+</button>
+<button class="w-8 h-8 flex items-center justify-center rounded bg-primary text-on-primary font-bold">1</button>
+<button class="w-8 h-8 flex items-center justify-center rounded border border-outline-variant hover:bg-surface-container-high">2</button>
+<button class="w-8 h-8 flex items-center justify-center rounded border border-outline-variant hover:bg-surface-container-high">3</button>
+<button class="w-8 h-8 flex items-center justify-center rounded border border-outline-variant hover:bg-surface-container-high">
+<span class="material-symbols-outlined text-sm">chevron_right</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Calendar View Content (Hidden by default) -->
+<div class="hidden p-6 animate-in fade-in duration-500" id="calendarView">
+<div class="flex items-center justify-between mb-6">
+<h4 class="text-xl font-bold">November 2024</h4>
+<div class="flex gap-1">
+<button class="p-2 hover:bg-surface-container-high rounded-lg"><span class="material-symbols-outlined">arrow_back_ios</span></button>
+<button class="p-2 hover:bg-surface-container-high rounded-lg"><span class="material-symbols-outlined">arrow_forward_ios</span></button>
+</div>
+</div>
+<div class="grid grid-cols-7 border-t border-l border-outline-variant">
+<!-- Days Header -->
+<div class="p-3 border-r border-b border-outline-variant text-center text-xs font-bold text-on-surface-variant uppercase">Sun</div>
+<div class="p-3 border-r border-b border-outline-variant text-center text-xs font-bold text-on-surface-variant uppercase">Mon</div>
+<div class="p-3 border-r border-b border-outline-variant text-center text-xs font-bold text-on-surface-variant uppercase">Tue</div>
+<div class="p-3 border-r border-b border-outline-variant text-center text-xs font-bold text-on-surface-variant uppercase">Wed</div>
+<div class="p-3 border-r border-b border-outline-variant text-center text-xs font-bold text-on-surface-variant uppercase">Thu</div>
+<div class="p-3 border-r border-b border-outline-variant text-center text-xs font-bold text-on-surface-variant uppercase">Fri</div>
+<div class="p-3 border-r border-b border-outline-variant text-center text-xs font-bold text-on-surface-variant uppercase">Sat</div>
+<!-- Dummy Calendar Cells (Incomplete Grid) -->
+<script>
+                            for (let i = 1; i <= 30; i++) {
+                                let content = '';
+                                if (i === 12) content = '<div class="mt-2 p-1.5 bg-primary text-on-primary text-[10px] font-bold rounded-md truncate">National Assembly START</div>';
+                                if (i === 13) content = '<div class="mt-2 p-1.5 bg-primary/80 text-on-primary text-[10px] font-bold rounded-md truncate">National Assembly VOTE</div>';
+                                if (i === 14) content = '<div class="mt-2 p-1.5 bg-primary/60 text-on-primary text-[10px] font-bold rounded-md truncate">National Assembly END</div>';
+                                if (i === 28) content = '<div class="mt-2 p-1.5 bg-secondary-container text-on-secondary-container text-[10px] font-bold rounded-md truncate">Regional Prep</div>';
+
+                                document.write(`
+                                    <div class="min-h-[120px] p-3 border-r border-b border-outline-variant hover:bg-surface-container-high transition-colors">
+                                        <span class="text-sm font-bold ${i === 12 ? 'text-primary' : ''}">${i}</span>
+                                        ${content}
+                                    </div>
+                                `);
+                            }
+                        </script>
+</div>
+</div>
+</div>
+</div>
+<!-- System Status Footer -->
+<footer class="mt-auto p-4 bg-surface-container-lowest border-t border-outline-variant flex justify-between items-center px-8">
+<div class="flex items-center gap-6 text-[10px] font-mono text-on-surface-variant uppercase tracking-widest">
+<span class="flex items-center gap-2">
+<span class="w-1.5 h-1.5 rounded-full bg-primary"></span> 
+                    Blockchain Secured
+                </span>
+<span class="flex items-center gap-2">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span> 
+                    14/14 Consensus Nodes Active
+                </span>
+</div>
+<div class="text-[10px] font-mono text-on-surface-variant">
+                Server Time: 2024-11-12 14:42:01 UTC
+            </div>
+</footer>
+</main>
+<script>
+        // Tab Toggle Logic
+        const btnList = document.getElementById('btnListView');
+        const btnCalendar = document.getElementById('btnCalendarView');
+        const listView = document.getElementById('listView');
+        const calendarView = document.getElementById('calendarView');
+
+        btnList.addEventListener('click', () => {
+            btnList.classList.add('bg-surface-container-low', 'text-on-surface', 'shadow-sm');
+            btnList.classList.remove('text-on-surface-variant');
+            btnCalendar.classList.remove('bg-surface-container-low', 'text-on-surface', 'shadow-sm');
+            btnCalendar.classList.add('text-on-surface-variant');
+            listView.classList.remove('hidden');
+            calendarView.classList.add('hidden');
+        });
+
+        btnCalendar.addEventListener('click', () => {
+            btnCalendar.classList.add('bg-surface-container-low', 'text-on-surface', 'shadow-sm');
+            btnCalendar.classList.remove('text-on-surface-variant');
+            btnList.classList.remove('bg-surface-container-low', 'text-on-surface', 'shadow-sm');
+            btnList.classList.add('text-on-surface-variant');
+            calendarView.classList.remove('hidden');
+            listView.classList.add('hidden');
+        });
+
+        // Hover animation logic for table rows
+        document.querySelectorAll('tbody tr').forEach(row => {
+            row.addEventListener('mouseenter', () => {
+                row.style.transform = 'translateX(4px)';
+            });
+            row.addEventListener('mouseleave', () => {
+                row.style.transform = 'translateX(0)';
+            });
+        });
+    </script>
+</body></html>

@@ -38,6 +38,7 @@ export const electionApi = {
       method: 'PATCH',
       body,
     }),
+  results: (id) => request(`/api/v1/elections/${id}/results`),
   removeCandidate: (id, candidateId) =>
     request(`/api/v1/elections/${id}/candidates/${candidateId}`, {
       method: 'DELETE',

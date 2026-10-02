@@ -1,0 +1,366 @@
+<!DOCTYPE html><html class="dark" lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>Candidate Profile | VOTE.GOV</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "surface-container": "#191f2f",
+                    "on-primary-container": "#003111",
+                    "secondary-fixed-dim": "#b4c5ff",
+                    "on-secondary-fixed-variant": "#003ea8",
+                    "on-surface": "#dde2f8",
+                    "surface": "#0d1322",
+                    "primary-fixed-dim": "#62df7d",
+                    "primary-container": "#1ca64d",
+                    "tertiary-fixed-dim": "#d2bbff",
+                    "on-secondary": "#002a78",
+                    "secondary-container": "#0053db",
+                    "tertiary-fixed": "#eaddff",
+                    "background": "#0d1322",
+                    "surface-tint": "#62df7d",
+                    "primary": "#62df7d",
+                    "on-tertiary-fixed-variant": "#5a00c6",
+                    "error": "#ffb4ab",
+                    "surface-container-lowest": "#080e1d",
+                    "error-container": "#93000a",
+                    "inverse-surface": "#dde2f8",
+                    "on-error": "#690005",
+                    "on-primary": "#003914",
+                    "on-tertiary-container": "#36007d",
+                    "on-error-container": "#ffdad6",
+                    "on-background": "#dde2f8",
+                    "on-surface-variant": "#bdcaba",
+                    "tertiary": "#d2bbff",
+                    "on-primary-fixed": "#002109",
+                    "secondary-fixed": "#dbe1ff",
+                    "outline-variant": "#3e4a3d",
+                    "outline": "#879485",
+                    "surface-container-low": "#151b2b",
+                    "surface-container-highest": "#2f3445",
+                    "on-tertiary": "#3f008e",
+                    "primary-fixed": "#7ffc97",
+                    "surface-variant": "#2f3445",
+                    "on-tertiary-fixed": "#25005a",
+                    "on-primary-fixed-variant": "#005320",
+                    "surface-dim": "#0d1322",
+                    "on-secondary-container": "#cdd7ff",
+                    "on-secondary-fixed": "#00174b",
+                    "inverse-on-surface": "#2a3040",
+                    "surface-bright": "#33394a",
+                    "secondary": "#b4c5ff",
+                    "inverse-primary": "#006e2d",
+                    "surface-container-high": "#242a3a",
+                    "tertiary-container": "#a476ff"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "max-width": "1200px",
+                    "gutter": "24px",
+                    "margin-mobile": "16px",
+                    "margin-desktop": "64px",
+                    "unit": "4px"
+            },
+            "fontFamily": {
+                    "headline-sm": ["Poppins"],
+                    "label-md": ["Inter"],
+                    "headline-lg-mobile": ["Poppins"],
+                    "body-lg": ["Inter"],
+                    "headline-md": ["Poppins"],
+                    "body-sm": ["Inter"],
+                    "headline-lg": ["Poppins"],
+                    "body-md": ["Inter"],
+                    "label-lg": ["Inter"]
+            },
+            "fontSize": {
+                    "headline-sm": ["20px", {"lineHeight": "28px", "fontWeight": "600"}],
+                    "label-md": ["12px", {"lineHeight": "16px", "letterSpacing": "0.5px", "fontWeight": "500"}],
+                    "headline-lg-mobile": ["30px", {"lineHeight": "36px", "letterSpacing": "-0.01em", "fontWeight": "700"}],
+                    "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}],
+                    "headline-md": ["28px", {"lineHeight": "36px", "fontWeight": "600"}],
+                    "body-sm": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                    "headline-lg": ["40px", {"lineHeight": "48px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                    "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                    "label-lg": ["14px", {"lineHeight": "20px", "letterSpacing": "0.1px", "fontWeight": "600"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        body {
+            background-color: #0d1322;
+            color: #dde2f8;
+            -webkit-font-smoothing: antialiased;
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .glass-card {
+            background: rgba(25, 31, 47, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .glow-active {
+            box-shadow: 0 0 20px rgba(98, 223, 125, 0.15);
+        }
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0d1322;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #2f3445;
+            border-radius: 10px;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="font-body-md text-on-surface overflow-x-hidden">
+<!-- Top App Bar (Shared Component Strategy) -->
+<header class="fixed top-0 w-full z-50 flex items-center justify-between px-6 md:px-margin-desktop h-16 bg-surface-container shadow-sm border-b border-outline-variant/10">
+<div class="flex items-center gap-4">
+<button class="material-symbols-outlined text-primary active:scale-95 duration-150">arrow_back</button>
+<span class="font-headline-sm text-headline-sm font-bold text-on-surface tracking-tight">VOTE.GOV</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="px-3 py-1 rounded-full bg-primary/10 text-primary font-label-md flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]" style="font-variation-settings: 'FILL' 1;">verified</span>
+                Verified Profile
+            </span>
+</div>
+</header>
+<main class="pt-16 pb-32 max-w-max-width mx-auto">
+<!-- Hero Section -->
+<section class="relative">
+<!-- Cover Image -->
+<div class="w-full h-48 md:h-80 bg-cover bg-center" data-alt="A grand, neoclassical government building with imposing white marble columns and a majestic dome, set against a dramatic twilight sky. The lighting is low-key and atmospheric, with subtle golden highlights reflecting on the polished surfaces. The style is professional and authoritative, utilizing a deep navy and emerald green color palette to convey institutional security and premium digital democracy." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuCO6SMSY1eUcdgP3fCgY4pbh4mu1ZIHvkPcfXbPSx7PXfCWS7b9_r8BIMMly6wmDvpE1qxQHZLE2A9ouncfqO0YXq_76FrDMoyRv6A6kclgRmT26HNVlf9LPIj3Tf25qfPLwf5bModrLxaIf76SBOcuOCOa1fv03jNINH2lI1cw066upfLWeaayirA7HEAhxROOp-yrdueGB3eokdiRrjcXm5pfV24D4H31MwB6BfW2j5aIeBa4YOaRrSph5rpn2D0mfvVsnPfbK8k')">
+</div>
+<!-- Profile Info Overlay -->
+<div class="px-6 md:px-margin-desktop -mt-16 relative z-10 flex flex-col md:flex-row md:items-end gap-6">
+<div class="relative">
+<div class="w-32 h-32 md:w-48 md:h-48 rounded-full border-4 border-background overflow-hidden bg-surface-container shadow-xl">
+<img class="w-full h-full object-cover" data-alt="A professional portrait of Arslan Khalid, a man in his early 40s with a confident and approachable expression, wearing a tailored dark navy suit and a white shirt. The background is a soft-focus professional office setting with hints of mahogany and soft ambient light. The image has a high-contrast, premium look that aligns with a high-trust digital voting environment, utilizing sharp focus and natural skin tones." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDDcpetGQVS9mQ53GuYFcN4OSePcouCrSm5xbIXAOm5EmmDjm8WQWnaXkcbLzRaCbrCwc6INPBonDHU68_ln9z_eXKzQ1UWnGYaQaXQeUQ3JSZFazEQl4P_nm_Lg0TnIUBwqycM0RL5Izdgce_jjy2MHG6CfM9CmTCyd9feTpWgu4kM-V4MI32nXw8eRDRvn1vz3PRCk5tQ-UhP9-ynWKEXzSsdfb9lXRmRqa-TzvRzuj2FFp3OioIuvzdsJ-tRbBDpHbJmqdd0cGo">
+</div>
+</div>
+<div class="pb-2">
+<div class="flex items-center gap-2 mb-1">
+<h1 class="font-headline-lg-mobile md:font-headline-lg text-headline-lg-mobile md:text-headline-lg text-on-surface">Arslan Khalid</h1>
+<span class="material-symbols-outlined text-primary text-3xl" style="font-variation-settings: 'FILL' 1;">verified</span>
+</div>
+<p class="text-primary font-headline-sm text-headline-sm">Progressive Alliance</p>
+<div class="flex items-center gap-4 mt-2 text-on-surface-variant font-label-lg">
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[18px]">account_balance</span>
+                            National Assembly 2024
+                        </div>
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[18px]">location_on</span>
+                            District 04
+                        </div>
+</div>
+</div>
+</div>
+</section>
+<!-- Profile Content Grid -->
+<div class="px-6 md:px-margin-desktop mt-12 grid grid-cols-1 md:grid-cols-12 gap-8">
+<!-- Left Column: Primary Content -->
+<div class="md:col-span-8 space-y-8">
+<!-- Biography -->
+<article class="glass-card p-6 md:p-8 rounded-xl">
+<div class="flex items-center gap-3 mb-4">
+<span class="material-symbols-outlined text-primary">person</span>
+<h2 class="font-headline-sm text-headline-sm">Biography</h2>
+</div>
+<p class="font-body-md text-on-surface-variant leading-relaxed">
+                        Arslan Khalid is a dedicated public servant with over 15 years of experience in economic policy and community development. Born and raised in District 04, he has consistently advocated for transparent governance and the integration of emerging technologies to improve public service efficiency. His career began in the Ministry of Finance, where he led initiatives to digitize national economic records, laying the groundwork for the very systems that secure our democracy today.
+                    </p>
+</article>
+<!-- Vision Statement (Bento Highlight) -->
+<article class="bg-primary-container/10 border border-primary/20 p-6 md:p-8 rounded-xl relative overflow-hidden">
+<div class="absolute top-0 right-0 p-4 opacity-10">
+<span class="material-symbols-outlined text-[120px]">lightbulb</span>
+</div>
+<div class="flex items-center gap-3 mb-4">
+<span class="material-symbols-outlined text-primary">visibility</span>
+<h2 class="font-headline-sm text-headline-sm">Vision Statement</h2>
+</div>
+<p class="font-body-lg text-primary font-medium italic relative z-10">
+                        "To build a resilient, tech-enabled democracy where every citizen's voice is immutable, every transaction is transparent, and prosperity is shared through localized innovation."
+                    </p>
+</article>
+<!-- Manifesto Points -->
+<article class="glass-card p-6 md:p-8 rounded-xl">
+<div class="flex items-center gap-3 mb-6">
+<span class="material-symbols-outlined text-primary">description</span>
+<h2 class="font-headline-sm text-headline-sm">Manifesto</h2>
+</div>
+<div class="grid grid-cols-1 gap-6">
+<div class="flex gap-4">
+<div class="flex-shrink-0 w-10 h-10 rounded-full bg-surface-container-highest flex items-center justify-center text-primary font-bold">1</div>
+<div>
+<h3 class="font-label-lg text-on-surface mb-1">Economic Sovereignty</h3>
+<p class="font-body-sm text-on-surface-variant">Implementing blockchain-backed micro-grants for local startups to foster district-level economic growth.</p>
+</div>
+</div>
+<div class="flex gap-4">
+<div class="flex-shrink-0 w-10 h-10 rounded-full bg-surface-container-highest flex items-center justify-center text-primary font-bold">2</div>
+<div>
+<h3 class="font-label-lg text-on-surface mb-1">Educational Reform</h3>
+<p class="font-body-sm text-on-surface-variant">Mandating digital literacy and AI ethics in the secondary school curriculum to prepare the youth for a decentralized future.</p>
+</div>
+</div>
+<div class="flex gap-4">
+<div class="flex-shrink-0 w-10 h-10 rounded-full bg-surface-container-highest flex items-center justify-center text-primary font-bold">3</div>
+<div>
+<h3 class="font-label-lg text-on-surface mb-1">Green Infrastructure</h3>
+<p class="font-body-sm text-on-surface-variant">Transitioning 40% of public transport in District 04 to renewable energy sources within the first 18 months.</p>
+</div>
+</div>
+</div>
+</article>
+</div>
+<!-- Right Column: Quick Info & Experience -->
+<aside class="md:col-span-4 space-y-8">
+<!-- Education & Experience -->
+<div class="glass-card p-6 rounded-xl">
+<div class="flex items-center gap-3 mb-6">
+<span class="material-symbols-outlined text-primary">school</span>
+<h2 class="font-label-lg text-on-surface">Education</h2>
+</div>
+<div class="space-y-4">
+<div>
+<p class="font-label-md text-primary">Masters in Public Policy</p>
+<p class="font-body-sm text-on-surface-variant">Oxford University • 2008</p>
+</div>
+<div class="pt-4 border-t border-outline-variant/10">
+<p class="font-label-md text-primary">BSc in Economics</p>
+<p class="font-body-sm text-on-surface-variant">National School of Economics • 2005</p>
+</div>
+</div>
+</div>
+<div class="glass-card p-6 rounded-xl">
+<div class="flex items-center gap-3 mb-6">
+<span class="material-symbols-outlined text-primary">work</span>
+<h2 class="font-label-lg text-on-surface">Experience</h2>
+</div>
+<div class="space-y-4">
+<div>
+<p class="font-label-md text-primary">Chief Policy Advisor</p>
+<p class="font-body-sm text-on-surface-variant">Ministry of Finance • 2018 - 2023</p>
+</div>
+<div class="pt-4 border-t border-outline-variant/10">
+<p class="font-label-md text-primary">Lead Researcher</p>
+<p class="font-body-sm text-on-surface-variant">Institute for Future Governance • 2012 - 2018</p>
+</div>
+</div>
+</div>
+<!-- Achievements Chip Cloud -->
+<div class="glass-card p-6 rounded-xl">
+<div class="flex items-center gap-3 mb-4">
+<span class="material-symbols-outlined text-primary">workspace_premium</span>
+<h2 class="font-label-lg text-on-surface">Key Achievements</h2>
+</div>
+<div class="flex flex-wrap gap-2">
+<span class="bg-surface-container-highest text-on-surface px-3 py-1 rounded-lg text-[12px] font-medium border border-outline-variant/20">UN Excellence Award</span>
+<span class="bg-surface-container-highest text-on-surface px-3 py-1 rounded-lg text-[12px] font-medium border border-outline-variant/20">Innovator of the Year</span>
+<span class="bg-surface-container-highest text-on-surface px-3 py-1 rounded-lg text-[12px] font-medium border border-outline-variant/20">15+ Policy Drafts</span>
+<span class="bg-surface-container-highest text-on-surface px-3 py-1 rounded-lg text-[12px] font-medium border border-outline-variant/20">Distinguished Alumni</span>
+</div>
+</div>
+<!-- Blockchain Identity Verification -->
+<div class="bg-surface-container-lowest border border-outline-variant/20 p-4 rounded-xl flex items-center justify-between">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-tertiary" style="font-variation-settings: 'FILL' 1;">fingerprint</span>
+<div>
+<p class="text-[10px] uppercase tracking-widest text-on-surface-variant">Ledger Status</p>
+<p class="text-[12px] font-mono text-tertiary">#7829-AF21-X99</p>
+</div>
+</div>
+<div class="w-2 h-2 rounded-full bg-primary animate-pulse shadow-[0_0_8px_#62df7d]"></div>
+</div>
+</aside>
+</div>
+</main>
+<!-- Bottom Actions Layer -->
+<nav class="fixed bottom-0 left-0 w-full z-50 bg-surface-container-low border-t border-outline-variant/10 shadow-[0_-4px_10px_rgba(0,0,0,0.3)]">
+<div class="max-w-max-width mx-auto px-6 py-4 flex items-center justify-between gap-4">
+<button class="flex-1 max-w-[160px] py-3 px-6 rounded-xl border border-secondary text-secondary font-label-lg flex items-center justify-center gap-2 hover:bg-secondary/5 transition-all active:scale-95 duration-200">
+<span class="material-symbols-outlined">arrow_back</span>
+                Back
+            </button>
+<button class="flex-[2] py-3 px-6 rounded-xl bg-primary text-on-primary font-headline-sm flex items-center justify-center gap-2 shadow-[0_0_15px_rgba(98,223,125,0.2)] hover:bg-primary-container transition-all active:scale-95 duration-200" onclick="handleSelect()">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+                Select Candidate
+            </button>
+</div>
+<!-- Safe Area Spacer for Mobile -->
+<div class="h-safe"></div>
+</nav>
+<!-- Selection Confirmation Modal (Hidden by default) -->
+<div class="fixed inset-0 z-[100] flex items-center justify-center hidden" id="confirmModal">
+<div class="absolute inset-0 bg-background/80 backdrop-blur-md"></div>
+<div class="relative glass-card p-8 rounded-2xl max-w-md w-full mx-4 border-primary/30 glow-active">
+<div class="w-16 h-16 bg-primary/20 rounded-full flex items-center justify-center mx-auto mb-6">
+<span class="material-symbols-outlined text-primary text-4xl" style="font-variation-settings: 'FILL' 1;">how_to_vote</span>
+</div>
+<h3 class="text-center font-headline-md text-headline-md mb-2">Confirm Selection</h3>
+<p class="text-center text-on-surface-variant font-body-md mb-8">
+                You are about to select <span class="text-on-surface font-bold">Arslan Khalid</span> as your representative. This action will lock your choice for final submission.
+            </p>
+<div class="space-y-3">
+<button class="w-full py-4 bg-primary text-on-primary rounded-xl font-bold" onclick="closeModal()">Confirm Selection</button>
+<button class="w-full py-3 text-on-surface-variant font-medium" onclick="closeModal()">Cancel</button>
+</div>
+</div>
+</div>
+<script>
+        function handleSelect() {
+            const modal = document.getElementById('confirmModal');
+            modal.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('confirmModal');
+            modal.classList.add('hidden');
+            document.body.style.overflow = 'auto';
+        }
+
+        // Simple scroll reveal effect for cards
+        const observerOptions = {
+            threshold: 0.1
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('opacity-100', 'translate-y-0');
+                    entry.target.classList.remove('opacity-0', 'translate-y-8');
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.glass-card').forEach(card => {
+            card.classList.add('transition-all', 'duration-700', 'opacity-0', 'translate-y-8');
+            observer.observe(card);
+        });
+    </script>
+</body></html>

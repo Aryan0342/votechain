@@ -1,0 +1,287 @@
+<!DOCTYPE html><html class="dark" lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>VoteChain | Available Elections</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Poppins:wght@600;700;800&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "on-tertiary-fixed-variant": "#5a00c6",
+                    "inverse-on-surface": "#2a3040",
+                    "surface-variant": "#2f3445",
+                    "on-surface-variant": "#bdcaba",
+                    "on-primary-fixed-variant": "#005320",
+                    "primary-fixed": "#7ffc97",
+                    "on-error": "#690005",
+                    "on-primary-fixed": "#002109",
+                    "on-secondary-fixed-variant": "#003ea8",
+                    "tertiary": "#d2bbff",
+                    "background": "#0d1322",
+                    "on-background": "#dde2f8",
+                    "secondary-fixed": "#dbe1ff",
+                    "outline": "#879485",
+                    "secondary": "#b4c5ff",
+                    "secondary-fixed-dim": "#b4c5ff",
+                    "surface-bright": "#33394a",
+                    "surface-dim": "#0d1322",
+                    "primary": "#62df7d",
+                    "error": "#ffb4ab",
+                    "surface-tint": "#62df7d",
+                    "surface-container-low": "#151b2b",
+                    "on-tertiary-fixed": "#25005a",
+                    "surface-container-lowest": "#080e1d",
+                    "on-primary": "#003914",
+                    "inverse-primary": "#006e2d",
+                    "error-container": "#93000a",
+                    "secondary-container": "#0053db",
+                    "primary-container": "#1ca64d",
+                    "surface-container-highest": "#2f3445",
+                    "primary-fixed-dim": "#62df7d",
+                    "inverse-surface": "#dde2f8",
+                    "on-tertiary": "#3f008e",
+                    "on-primary-container": "#003111",
+                    "tertiary-fixed-dim": "#d2bbff",
+                    "tertiary-container": "#a476ff",
+                    "on-tertiary-container": "#36007d",
+                    "on-secondary-container": "#cdd7ff",
+                    "outline-variant": "#3e4a3d",
+                    "surface-container": "#191f1f",
+                    "tertiary-fixed": "#eaddff",
+                    "on-error-container": "#ffdad6",
+                    "surface": "#0d1322",
+                    "on-secondary": "#002a78",
+                    "surface-container-high": "#242a3a",
+                    "on-secondary-fixed": "#00174b",
+                    "on-surface": "#dde2f8"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "margin-mobile": "16px",
+                    "max-width": "1200px",
+                    "unit": "4px",
+                    "margin-desktop": "64px",
+                    "gutter": "24px"
+            },
+            "fontFamily": {
+                    "label-md": ["Inter"],
+                    "headline-lg-mobile": ["Poppins"],
+                    "headline-sm": ["Poppins"],
+                    "body-md": ["Inter"],
+                    "body-lg": ["Inter"],
+                    "label-lg": ["Inter"],
+                    "body-sm": ["Inter"],
+                    "headline-md": ["Poppins"],
+                    "headline-lg": ["Poppins"]
+            },
+            "fontSize": {
+                    "label-md": ["12px", {"lineHeight": "16px", "letterSpacing": "0.5px", "fontWeight": "500"}],
+                    "headline-lg-mobile": ["30px", {"lineHeight": "36px", "letterSpacing": "-0.01em", "fontWeight": "700"}],
+                    "headline-sm": ["20px", {"lineHeight": "28px", "fontWeight": "600"}],
+                    "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                    "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}],
+                    "label-lg": ["14px", {"lineHeight": "20px", "letterSpacing": "0.1px", "fontWeight": "600"}],
+                    "body-sm": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                    "headline-md": ["28px", {"lineHeight": "36px", "fontWeight": "600"}],
+                    "headline-lg": ["40px", {"lineHeight": "48px", "letterSpacing": "-0.02em", "fontWeight": "700"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        body {
+            background-color: #0d1322;
+            color: #dde2f8;
+            -webkit-font-smoothing: antialiased;
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .glass-card {
+            background: rgba(25, 31, 47, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .active-glow {
+            box-shadow: 0 0 20px rgba(98, 223, 125, 0.15);
+        }
+        .upcoming-glow {
+            box-shadow: 0 0 20px rgba(180, 197, 255, 0.1);
+        }
+        .hide-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .hide-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="font-body-md text-body-md min-h-screen flex flex-col">
+<!-- TopAppBar -->
+<header class="bg-background dark:bg-background border-b border-outline-variant w-full top-0 sticky z-50 flex items-center justify-between px-margin-mobile h-16">
+<div class="flex items-center gap-4">
+<button class="material-symbols-outlined text-primary cursor-pointer active:scale-95 transition-transform">menu</button>
+<h1 class="font-headline-sm text-headline-sm font-bold text-primary">Elections</h1>
+</div>
+<div class="flex items-center gap-4">
+<button class="material-symbols-outlined text-primary cursor-pointer active:scale-95 transition-transform">account_balance_wallet</button>
+</div>
+</header>
+<main class="flex-grow pb-32">
+<!-- Hero Section / Title -->
+<section class="px-margin-mobile md:px-margin-desktop py-8 max-w-max-width mx-auto w-full">
+<h2 class="font-headline-lg-mobile md:font-headline-lg text-headline-lg-mobile md:text-headline-lg text-on-background mb-6">Available Elections</h2>
+<!-- Search & Filter Bar -->
+<div class="flex flex-col md:flex-row gap-4 items-center mb-8">
+<div class="relative w-full md:flex-grow">
+<span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-on-surface-variant">search</span>
+<input class="w-full bg-surface-container-low border border-outline-variant rounded-xl py-3 pl-12 pr-4 text-on-surface focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all" placeholder="Search elections or organizers..." type="text">
+</div>
+<button class="flex items-center justify-center gap-2 bg-surface-container-high hover:bg-surface-container-highest transition-colors px-6 py-3 rounded-xl border border-outline-variant w-full md:w-auto">
+<span class="material-symbols-outlined text-primary">filter_list</span>
+<span class="font-label-lg text-label-lg">Filters</span>
+</button>
+</div>
+<!-- Filter Chips -->
+<div class="flex gap-3 overflow-x-auto hide-scrollbar pb-2 mb-8">
+<button class="bg-primary text-on-primary px-6 py-2 rounded-full font-label-lg text-label-lg transition-all active:scale-95 whitespace-nowrap">All</button>
+<button class="bg-surface-container-low text-on-surface-variant hover:bg-surface-container-high border border-outline-variant px-6 py-2 rounded-full font-label-lg text-label-lg transition-all whitespace-nowrap">Active</button>
+<button class="bg-surface-container-low text-on-surface-variant hover:bg-surface-container-high border border-outline-variant px-6 py-2 rounded-full font-label-lg text-label-lg transition-all whitespace-nowrap">Upcoming</button>
+<button class="bg-surface-container-low text-on-surface-variant hover:bg-surface-container-high border border-outline-variant px-6 py-2 rounded-full font-label-lg text-label-lg transition-all whitespace-nowrap">Completed</button>
+</div>
+<!-- Election Grid -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter">
+<!-- Card 1: Active -->
+<div class="glass-card active-glow rounded-xl overflow-hidden flex flex-col group cursor-pointer hover:border-primary/50 transition-all">
+<div class="h-48 w-full bg-cover bg-center" data-alt="A grand, neoclassical government building at night, illuminated by emerald green structural lighting. The sky is a deep dark navy with a subtle digital grid overlay, conveying a sense of high-security blockchain technology used in national elections. Cinematic architectural photography style." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuChaPE5zQoDy5KqVprVNi80RHqchu2DWMHRDT5sQn5akJu_3Q0hP9D_6TkmHEsyNaNSEZAmjc2QGtKkstflbrCEn4g2diHWqD3lO5vcClSLFOFry_oaYzF-Fxkj8Q5UzEO1vlg3X0tdhuWzuhf15VQn6SaEnyV2DwklXAFvv0z0u5ILpvugP_aROhyBePDNxltV-XxaNQN_qAiiTIB7Ey1_YQS8TSXBsvwWCNIFQ9Xco1AS7WvxgRDg2mB6KVWC-mSEpHbBMk1FHkY')"></div>
+<div class="p-6 flex flex-col flex-grow">
+<div class="flex justify-between items-start mb-2">
+<span class="bg-primary-container text-on-primary-container px-3 py-1 rounded-full font-label-md text-label-md flex items-center gap-1">
+<span class="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
+                                Active
+                            </span>
+<span class="bg-secondary-container text-on-secondary-container px-3 py-1 rounded-full font-label-md text-label-md">Eligible</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface mb-1 group-hover:text-primary transition-colors">National Assembly 2024</h3>
+<p class="text-on-surface-variant font-body-sm text-body-sm mb-4">Election Commission</p>
+<div class="mt-auto">
+<div class="flex items-center gap-2 text-primary font-label-lg text-label-lg mb-6">
+<span class="material-symbols-outlined text-[20px]">timer</span>
+                                Ends in 14h 20m
+                            </div>
+<button class="w-full bg-primary text-on-primary py-3 rounded-xl font-label-lg text-label-lg hover:brightness-110 active:scale-[0.98] transition-all shadow-lg shadow-primary/20">View Details</button>
+</div>
+</div>
+</div>
+<!-- Card 2: Upcoming -->
+<div class="glass-card upcoming-glow rounded-xl overflow-hidden flex flex-col group cursor-pointer hover:border-secondary/50 transition-all">
+<div class="h-48 w-full bg-cover bg-center" data-alt="A futuristic urban cityscape with blue holographic interfaces floating above a clean, modern city hall. The lighting is low-key with cool royal blue accents and sharp digital highlights. The composition is wide and professional, suggesting a provincial authority's modern approach to digital voting." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuBtIdW-1m56CHGjq8rPIXAzGGbz_hGLI5RynQEy9BSZU1EqY5YBdYMTFCQGAWip97V8TrexQzVdiNVXdkjTcEK4GkWXgPP31KTFvCZQMMU_viBhdggLJ7DzwmSU-dnumEi2mCV_7KXglBFIw6MkjPDDjpOMI9_o330SiEdudEtnqwGQbVxN--RwoINJn7NDPitutRH1SYzn1iNDiVtm7RGLpYNLefqqmwHarPWylnmcbUaOb5EYSxhXzQuppLmJuKZ8LoaovZgcGxw')"></div>
+<div class="p-6 flex flex-col flex-grow">
+<div class="flex justify-between items-start mb-2">
+<span class="bg-surface-container-highest text-on-surface-variant px-3 py-1 rounded-full font-label-md text-label-md border border-outline-variant">
+                                Upcoming
+                            </span>
+<span class="bg-secondary-container text-on-secondary-container px-3 py-1 rounded-full font-label-md text-label-md">Eligible</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface mb-1 group-hover:text-secondary transition-colors">Local Government Polls</h3>
+<p class="text-on-surface-variant font-body-sm text-body-sm mb-4">Provincial Authority</p>
+<div class="mt-auto">
+<div class="flex items-center gap-2 text-on-surface-variant font-label-lg text-label-lg mb-6">
+<span class="material-symbols-outlined text-[20px]">calendar_today</span>
+                                Starts in 2 days
+                            </div>
+<button class="w-full bg-transparent border border-secondary text-secondary py-3 rounded-xl font-label-lg text-label-lg hover:bg-secondary/10 active:scale-[0.98] transition-all">Notify Me</button>
+</div>
+</div>
+</div>
+<!-- Card 3: Completed -->
+<div class="glass-card rounded-xl overflow-hidden flex flex-col opacity-80 hover:opacity-100 transition-all cursor-pointer">
+<div class="h-48 w-full bg-cover bg-center" data-alt="A modern university campus courtyard with minimalist glass buildings and green spaces, captured during a serene dusk. The image has a desaturated, professional tone with soft ambient lighting. It symbolizes a completed student council election in a clean, intellectual environment." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuCW3fXOISgtt3dNJkfZGlh-wUaXYklAQP-ZYzTCDz495X_wW69RldsanKqZawCYRjEZjCcj2duuBpXQwNu1YRhH6cL1_xnsP8meH3uYHnmcGbm2yQQr4vp0vhxuojR48f9q_kt15bVy8lBOzvAfnVwAfN6v85WzxNHVIWw5WviP5tptCJNwhgvL7hk_BEwtBTzoxr3EQWxrYRhfvCz6uJys-B32lMqe_3zRCrKQzuwn4Pl3SJ1tmzCNDxgeCjMm6kSEzfCutTL2JhM')"></div>
+<div class="p-6 flex flex-col flex-grow">
+<div class="flex justify-between items-start mb-2">
+<span class="bg-surface-variant text-on-surface-variant px-3 py-1 rounded-full font-label-md text-label-md border border-outline-variant">
+                                Completed
+                            </span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface mb-1">Student Council 2023</h3>
+<p class="text-on-surface-variant font-body-sm text-body-sm mb-4">University Board</p>
+<div class="mt-auto">
+<div class="flex items-center gap-2 text-on-surface-variant font-label-lg text-label-lg mb-6">
+<span class="material-symbols-outlined text-[20px]">check_circle</span>
+                                Ended Oct 15
+                            </div>
+<button class="w-full bg-surface-container-high text-on-surface py-3 rounded-xl font-label-lg text-label-lg border border-outline-variant hover:bg-surface-container-highest active:scale-[0.98] transition-all">View Results</button>
+</div>
+</div>
+</div>
+<!-- Additional State: Registration Open (UX Bonus) -->
+<div class="glass-card rounded-xl overflow-hidden flex flex-col group cursor-pointer hover:border-tertiary/50 transition-all">
+<div class="h-48 w-full bg-cover bg-center" data-alt="Abstract digital network visualization with purple glowing nodes and interconnecting lines on a deep black background. The style is sleek and technical, representing a cryptographic ledger or a professional institutional digital network for upcoming corporate board elections." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuDrY406R9jTM_HwMLwS1G_fHYIBNrrIJwfFuoqUiScT74C7_3-9bp7KSWQP9rV-4_638uWAhZgww9gMsE3O-IJ3xs-Bk5At3nP3zikMiHU78pkI7ZfO3XuczMKH10zqJKu4pakmpnNZrTLXkySJ8mDH8EReQW7pFrJA02EkkD0hCJTd4x8-1XC5Pvv_mf48iEowq9cJoQ0oruej0Z_51snIkr4QlWrlCu-gx049DEPj2D4flTmnvZ8baebeD4TH8BudZ6bCapNbVf4')"></div>
+<div class="p-6 flex flex-col flex-grow">
+<div class="flex justify-between items-start mb-2">
+<span class="bg-tertiary-container text-on-tertiary-container px-3 py-1 rounded-full font-label-md text-label-md">Registration</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface mb-1 group-hover:text-tertiary transition-colors">Corporate Board Vote</h3>
+<p class="text-on-surface-variant font-body-sm text-body-sm mb-4">Global Tech Corp</p>
+<div class="mt-auto">
+<div class="flex items-center gap-2 text-tertiary font-label-lg text-label-lg mb-6">
+<span class="material-symbols-outlined text-[20px]">app_registration</span>
+                                Open until Nov 20
+                            </div>
+<button class="w-full bg-transparent border border-tertiary text-tertiary py-3 rounded-xl font-label-lg text-label-lg hover:bg-tertiary/10 active:scale-[0.98] transition-all">Register Now</button>
+</div>
+</div>
+</div>
+</div>
+</section>
+</main>
+<!-- BottomNavBar -->
+<nav class="fixed bottom-0 w-full z-50 rounded-t-xl bg-surface-container-low dark:bg-surface-container-low border-t border-outline-variant shadow-lg flex justify-around items-center h-20 pb-safe px-4">
+<a class="flex flex-col items-center justify-center text-on-surface-variant hover:text-primary transition-all active:scale-90 duration-200" href="#">
+<span class="material-symbols-outlined">dashboard</span>
+<span class="font-label-md text-label-md">Dashboard</span>
+</a>
+<a class="flex flex-col items-center justify-center bg-primary-container text-on-primary-container rounded-full px-5 py-1 active:scale-90 duration-200" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">how_to_vote</span>
+<span class="font-label-md text-label-md">Elections</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant hover:text-primary transition-all active:scale-90 duration-200" href="#">
+<span class="material-symbols-outlined">fingerprint</span>
+<span class="font-label-md text-label-md">Identity</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant hover:text-primary transition-all active:scale-90 duration-200" href="#">
+<span class="material-symbols-outlined">account_tree</span>
+<span class="font-label-md text-label-md">Ledger</span>
+</a>
+</nav>
+<!-- Floating Action Button - Contextual for Elections Screen (Filter/Quick Action) -->
+<button class="fixed right-6 bottom-24 bg-primary text-on-primary w-14 h-14 rounded-2xl flex items-center justify-center shadow-xl shadow-primary/30 active:scale-95 transition-all z-40">
+<span class="material-symbols-outlined">add</span>
+</button>
+<script>
+        // Simple Interaction logic for Filter Chips
+        const chips = document.querySelectorAll('.flex.gap-3 button');
+        chips.forEach(chip => {
+            chip.addEventListener('click', () => {
+                chips.forEach(c => {
+                    c.classList.remove('bg-primary', 'text-on-primary');
+                    c.classList.add('bg-surface-container-low', 'text-on-surface-variant', 'border', 'border-outline-variant');
+                });
+                chip.classList.add('bg-primary', 'text-on-primary');
+                chip.classList.remove('bg-surface-container-low', 'text-on-surface-variant', 'border', 'border-outline-variant');
+            });
+        });
+    </script>
+</body></html>

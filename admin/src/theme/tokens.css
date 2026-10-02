@@ -1,38 +1,87 @@
-/* VoteChain design tokens — mirrors docs/DESIGN.md and the Flutter theme. */
+/* VoteChain design tokens — mirrors docs/DESIGN.md, the Flutter theme and the
+   Google Stitch admin exports (design/stitch-admin-*.html). */
 :root {
   color-scheme: dark;
 
+  /* Surfaces (deepest → most elevated) */
   --color-background: #080e1d;
   --color-surface: #0d1322;
+  --color-surface-low: #151b2b;
   --color-surface-bright: #191f2f;
-  --color-surface-hover: #212839;
+  --color-surface-high: #242a3a;
+  --color-surface-hover: #2a3142;
+  --color-surface-highest: #2f3445;
+  --color-scrim: rgba(2, 6, 16, 0.72);
+
+  /* Brand */
   --color-primary: #16a34a;
   --color-primary-hover: #15803d;
-  --color-secondary: #2563eb;
-  --color-accent: #7c3aed;
-  --color-error: #dc2626;
-  --color-warning: #f59e0b;
-  --color-muted: #94a3b8;
-  --color-disabled: #475569;
-  --color-text: #ffffff;
-  --color-text-secondary: #94a3b8;
-  --color-border: rgba(255, 255, 255, 0.1);
-  --color-border-strong: rgba(255, 255, 255, 0.18);
+  --color-primary-light: #62df7d;
+  --color-primary-tint: rgba(22, 163, 74, 0.14);
+  --color-primary-border: rgba(98, 223, 125, 0.35);
+  --color-primary-glow: rgba(98, 223, 125, 0.18);
 
+  --color-secondary: #2563eb;
+  --color-secondary-light: #93b4ff;
+  --color-secondary-tint: rgba(37, 99, 235, 0.16);
+
+  /* Accent: reserved for vote-ledger / hash UI */
+  --color-accent: #7c3aed;
+  --color-accent-light: #c4a8ff;
+  --color-accent-tint: rgba(124, 58, 237, 0.16);
+  --color-accent-border: rgba(164, 118, 255, 0.4);
+
+  /* Semantic */
+  --color-error: #dc2626;
+  --color-error-hover: #b91c1c;
+  --color-error-light: #fca5a5;
+  --color-error-tint: rgba(220, 38, 38, 0.14);
+  --color-error-border: rgba(248, 113, 113, 0.45);
+  --color-warning: #f59e0b;
+  --color-warning-light: #fcd34d;
+  --color-warning-tint: rgba(245, 158, 11, 0.14);
+  --color-muted: #94a3b8;
+  --color-muted-tint: rgba(148, 163, 184, 0.14);
+  --color-disabled: #475569;
+
+  /* Text */
+  --color-text: #ffffff;
+  --color-text-strong: #dde2f8;
+  --color-text-secondary: #94a3b8;
+  --color-on-primary: #ffffff;
+
+  /* Lines */
+  --color-border: rgba(255, 255, 255, 0.08);
+  --color-border-strong: rgba(255, 255, 255, 0.16);
+
+  /* Type */
   --font-heading: 'Poppins', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: ui-monospace, 'Cascadia Code', 'JetBrains Mono', Consolas, monospace;
 
+  --text-page-title: 700 32px/40px var(--font-heading);
   --text-display: 700 32px/40px var(--font-heading);
   --text-headline: 600 24px/32px var(--font-heading);
+  --text-section: 600 20px/28px var(--font-heading);
   --text-title: 500 18px/24px var(--font-heading);
   --text-body: 400 14px/20px var(--font-body);
+  --text-body-strong: 600 14px/20px var(--font-body);
+  --text-small: 400 13px/18px var(--font-body);
   --text-label: 500 12px/16px var(--font-body);
+  --text-caps: 600 11px/14px var(--font-body);
 
+  /* Shape */
   --radius-button: 14px;
   --radius-card: 16px;
   --radius-input: 12px;
   --radius-badge: 8px;
+  --radius-pill: 999px;
 
+  --shadow-drawer: -24px 0 48px rgba(0, 0, 0, 0.45);
+  --shadow-sidebar: 24px 0 48px rgba(0, 0, 0, 0.45);
+  --shadow-primary: 0 0 18px var(--color-primary-glow);
+
+  /* Spacing */
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
@@ -40,6 +89,10 @@
   --space-5: 20px;
   --space-6: 24px;
   --space-8: 32px;
+  --space-10: 40px;
 
-  --sidebar-width: 240px;
+  /* Layout */
+  --sidebar-width: 256px;
+  --topbar-height: 64px;
+  --drawer-width: 420px;
 }

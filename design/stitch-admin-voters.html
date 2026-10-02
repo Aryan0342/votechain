@@ -1,0 +1,549 @@
+<!DOCTYPE html><html class="dark" lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>VoteChain Admin | Voter Management</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "primary-container": "#1ca64d",
+                    "on-secondary-fixed": "#00174b",
+                    "on-primary": "#003914",
+                    "on-primary-fixed-variant": "#005320",
+                    "inverse-on-surface": "#2a3040",
+                    "primary-fixed": "#7ffc97",
+                    "surface-bright": "#33394a",
+                    "on-error-container": "#ffdad6",
+                    "tertiary": "#d2bbff",
+                    "surface-variant": "#2f3445",
+                    "tertiary-fixed-dim": "#d2bbff",
+                    "on-background": "#dde2f8",
+                    "surface-container-high": "#242a3a",
+                    "on-tertiary-fixed-variant": "#5a00c6",
+                    "on-primary-fixed": "#002109",
+                    "on-tertiary": "#3f008e",
+                    "error-container": "#93000a",
+                    "surface-container-lowest": "#080e1d",
+                    "primary-fixed-dim": "#62df7d",
+                    "on-primary-container": "#003111",
+                    "secondary": "#b4c5ff",
+                    "surface": "#0d1322",
+                    "on-secondary-fixed-variant": "#003ea8",
+                    "outline": "#879485",
+                    "on-secondary-container": "#cdd7ff",
+                    "on-surface-variant": "#bdcaba",
+                    "on-error": "#690005",
+                    "secondary-fixed": "#dbe1ff",
+                    "primary": "#62df7d",
+                    "on-surface": "#dde2f8",
+                    "tertiary-fixed": "#eaddff",
+                    "surface-tint": "#62df7d",
+                    "outline-variant": "#3e4a3d",
+                    "error": "#ffb4ab",
+                    "inverse-surface": "#dde2f8",
+                    "on-tertiary-fixed": "#25005a",
+                    "on-tertiary-container": "#36007d",
+                    "surface-container-low": "#151b2b",
+                    "tertiary-container": "#a476ff",
+                    "surface-container-highest": "#2f3445",
+                    "inverse-primary": "#006e2d",
+                    "surface-container": "#191f2f",
+                    "secondary-fixed-dim": "#b4c5ff",
+                    "background": "#0d1322",
+                    "secondary-container": "#0053db",
+                    "on-secondary": "#002a78"
+            },
+            "fontFamily": {
+                    "headline-sm": ["Poppins"],
+                    "headline-md": ["Poppins"],
+                    "body-md": ["Inter"],
+                    "label-md": ["Inter"],
+                    "headline-lg": ["Poppins"],
+                    "body-lg": ["Inter"],
+                    "label-lg": ["Inter"],
+                    "body-sm": ["Inter"]
+            },
+            "fontSize": {
+                    "headline-sm": ["20px", {"lineHeight": "28px", "fontWeight": "600"}],
+                    "headline-md": ["28px", {"lineHeight": "36px", "fontWeight": "600"}],
+                    "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                    "label-md": ["12px", {"lineHeight": "16px", "letterSpacing": "0.5px", "fontWeight": "500"}],
+                    "headline-lg": ["40px", {"lineHeight": "48px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                    "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}],
+                    "label-lg": ["14px", {"lineHeight": "20px", "letterSpacing": "0.1px", "fontWeight": "600"}],
+                    "body-sm": ["14px", {"lineHeight": "20px", "fontWeight": "400"}]
+            }
+          }
+        }
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .glow-active {
+            box-shadow: 0px 0px 15px rgba(98, 223, 125, 0.2);
+        }
+        .hide-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .side-panel-transition {
+            transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+    </style>
+</head>
+<body class="bg-surface text-on-surface font-body-md overflow-hidden">
+<!-- Shared Side Navigation -->
+<aside class="h-screen w-64 fixed left-0 top-0 bg-surface-container border-r border-outline-variant flex flex-col py-6 z-50">
+<div class="px-6 mb-8 flex items-center gap-3">
+<div class="w-10 h-10 rounded-lg bg-primary/20 flex items-center justify-center border border-primary/30">
+<span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">account_tree</span>
+</div>
+<div>
+<h1 class="font-headline-md text-headline-md font-bold text-primary">VoteChain</h1>
+<p class="font-label-md text-label-md text-on-surface-variant opacity-70">Admin Portal</p>
+</div>
+</div>
+<nav class="flex-1 space-y-1">
+<a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-variant/50 transition-colors duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="dashboard">dashboard</span>
+<span class="font-label-lg text-label-lg">Dashboard</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-primary bg-primary-container/10 border-r-4 border-primary transition-colors duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="group">group</span>
+<span class="font-label-lg text-label-lg">Voters</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-variant/50 transition-colors duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="how_to_vote">how_to_vote</span>
+<span class="font-label-lg text-label-lg">Elections</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-variant/50 transition-colors duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="analytics">analytics</span>
+<span class="font-label-lg text-label-lg">Results</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-variant/50 transition-colors duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="account_tree">account_tree</span>
+<span class="font-label-lg text-label-lg">Blockchain</span>
+</a>
+</nav>
+<div class="mt-auto px-4 space-y-1">
+<button class="w-full mb-6 py-3 px-4 bg-primary text-on-primary font-label-lg rounded-lg shadow-lg hover:brightness-110 transition-all flex items-center justify-center gap-2">
+<span class="material-symbols-outlined text-[20px]">add</span>
+                New Election
+            </button>
+<a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-variant/50 transition-colors duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="verified_user">verified_user</span>
+<span class="font-label-lg text-label-lg">Security</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-variant/50 transition-colors duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+<span class="font-label-lg text-label-lg">Settings</span>
+</a>
+</div>
+</aside>
+<!-- Top App Bar -->
+<header class="fixed top-0 right-0 left-64 h-16 bg-surface border-b border-outline-variant flex items-center justify-between px-8 z-40 shadow-sm">
+<div class="flex items-center flex-1 max-w-xl relative">
+<span class="material-symbols-outlined absolute left-3 text-on-surface-variant">search</span>
+<input class="w-full bg-surface-container-low border-outline-variant rounded-full pl-10 pr-4 py-2 text-body-md focus:ring-2 focus:ring-primary focus:border-transparent transition-all outline-none" placeholder="Search by name, CNIC or Voter ID..." type="text">
+</div>
+<div class="flex items-center gap-6">
+<div class="flex items-center gap-3">
+<button class="relative p-2 text-on-surface-variant hover:text-primary transition-colors">
+<span class="material-symbols-outlined" data-icon="notifications">notifications</span>
+<span class="absolute top-2 right-2 w-2 h-2 bg-error rounded-full"></span>
+</button>
+<button class="p-2 text-on-surface-variant hover:text-primary transition-colors">
+<span class="material-symbols-outlined" data-icon="help_outline">help_outline</span>
+</button>
+</div>
+<div class="h-8 w-px bg-outline-variant"></div>
+<div class="flex items-center gap-3">
+<div class="text-right hidden sm:block">
+<p class="font-label-lg text-on-surface">Admin User</p>
+<p class="text-[10px] uppercase tracking-wider text-primary font-bold">System Manager</p>
+</div>
+<img class="w-10 h-10 rounded-full border border-outline-variant object-cover" data-alt="A professional headshot of a government administrator in a dark suit against a minimalist navy blue background. The lighting is crisp and cinematic, emphasizing authority and high-trust leadership in a modern digital democracy setting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuC-MfPcyk7Zfs41QC6JJC5u7xdjZmat3WEiZS5oSGzP-dEzz7r0sbA8drLz96wd6svngQ6MS9dSgi_iBQ1rTKJydmaoMSBMkEtUKGlvISuUfy2j7YtX8CxPr4w-H2CuvxQQ-gwfufq554lz8OrnVBnlvZzko8zb_j7_5xO0AdJl_FdOyBnFy8ZBd8bc7cT2GY_f09fe8TKnRMBM6oifuX--N7_iZEkSIV4dYvyFMlL3sxmp1w1fgj5isbDq0c6TX0OXpo8p7a7f4bM">
+</div>
+</div>
+</header>
+<!-- Main Content Area -->
+<main class="fixed inset-0 left-64 top-16 overflow-y-auto p-8 hide-scrollbar bg-surface-container-lowest">
+<!-- Header -->
+<div class="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
+<div>
+<h2 class="font-headline-lg text-headline-lg text-on-surface mb-1">Voter Management</h2>
+<p class="text-on-surface-variant flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px]">how_to_reg</span>
+                    Total Registered Voters: <span class="text-primary font-bold">14,208,531</span>
+</p>
+</div>
+<div class="flex items-center gap-3">
+<button class="flex items-center gap-2 px-4 py-2.5 rounded-lg border border-outline-variant text-on-surface hover:bg-surface-variant transition-colors">
+<span class="material-symbols-outlined text-[20px]">download</span>
+<span class="font-label-lg">Export CSV</span>
+</button>
+<button class="flex items-center gap-2 px-4 py-2.5 rounded-lg bg-primary text-on-primary hover:brightness-110 transition-all shadow-lg shadow-primary/10">
+<span class="material-symbols-outlined text-[20px]">person_add</span>
+<span class="font-label-lg">Register Voter</span>
+</button>
+</div>
+</div>
+<!-- Filter Chips -->
+<div class="flex items-center gap-3 mb-6 overflow-x-auto pb-2 hide-scrollbar">
+<button class="px-5 py-2 rounded-full bg-primary text-on-primary font-label-lg whitespace-nowrap glow-active">All Voters</button>
+<button class="px-5 py-2 rounded-full bg-surface-container-high text-on-surface-variant font-label-lg hover:bg-surface-variant transition-colors whitespace-nowrap border border-outline-variant/30">Pending Approval (428)</button>
+<button class="px-5 py-2 rounded-full bg-surface-container-high text-on-surface-variant font-label-lg hover:bg-surface-variant transition-colors whitespace-nowrap border border-outline-variant/30">Approved</button>
+<button class="px-5 py-2 rounded-full bg-surface-container-high text-on-surface-variant font-label-lg hover:bg-surface-variant transition-colors whitespace-nowrap border border-outline-variant/30">Flagged Cases</button>
+<button class="px-5 py-2 rounded-full bg-surface-container-high text-on-surface-variant font-label-lg hover:bg-surface-variant transition-colors whitespace-nowrap border border-outline-variant/30">Biometric Failed</button>
+</div>
+<!-- Data Table Card -->
+<div class="bg-surface-container rounded-xl border border-outline-variant overflow-hidden">
+<div class="overflow-x-auto">
+<table class="w-full text-left">
+<thead class="bg-surface-container-high/50 border-b border-outline-variant">
+<tr>
+<th class="px-6 py-4 font-label-lg text-on-surface-variant">Profile</th>
+<th class="px-6 py-4 font-label-lg text-on-surface-variant">CNIC Number</th>
+<th class="px-6 py-4 font-label-lg text-on-surface-variant">OCR Status</th>
+<th class="px-6 py-4 font-label-lg text-on-surface-variant">Face Verification</th>
+<th class="px-6 py-4 font-label-lg text-on-surface-variant">Reg. Date</th>
+<th class="px-6 py-4 font-label-lg text-on-surface-variant">Status</th>
+<th class="px-6 py-4 font-label-lg text-on-surface-variant">Actions</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant/30">
+<!-- Row 1: Pending with Issues -->
+<tr class="hover:bg-surface-variant/20 transition-colors group">
+<td class="px-6 py-4">
+<div class="flex items-center gap-3">
+<img class="w-10 h-10 rounded-full object-cover ring-2 ring-outline-variant/50" data-alt="A detailed digital avatar photo of a citizen for an identity profile. The image shows a focused, neutral expression with clear lighting on the face, set against a solid dark grey background, styled with professional biometric photography standards." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAYnFYIQOwD69czJjWXR92xBcduSbE4j1dr0VIDgcL3un5oVfYiOA31TdRrj1r63pbcZsii8iJoFtahqlIpSKkTD0W1I1GbUpufvgZURu-YW8T4zpUutG-gBBiQsxLoWuCWnLn-F-9FTIE6qZOyqps1ykD63HO6atcswQsCevNI4JsYPeUnb7KY_ctxOUp5Ak5tAK36sFpqIjlQfVUa7P9rads8-6SmIYm_9RmoaiPRBBIHNxEz4QFNRIvwvV-sAa5iuyja54036FM">
+<div>
+<p class="font-label-lg text-on-surface">Zahid Ahmed</p>
+<p class="text-[11px] text-on-surface-variant">v-99283-pk</p>
+</div>
+</div>
+</td>
+<td class="px-6 py-4 font-label-md text-on-surface-variant tracking-wider">42101-9982341-1</td>
+<td class="px-6 py-4">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-error-container/20 text-error text-[11px] font-bold border border-error/20">
+<span class="material-symbols-outlined text-[14px]">warning</span> Manual Review
+                                </span>
+</td>
+<td class="px-6 py-4">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-secondary-container/20 text-secondary text-[11px] font-bold border border-secondary/20">
+<span class="material-symbols-outlined text-[14px]">face_retouching_off</span> 64% Confidence
+                                </span>
+</td>
+<td class="px-6 py-4 text-on-surface-variant text-label-md">Oct 12, 2023</td>
+<td class="px-6 py-4">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-surface-variant text-on-surface-variant text-[11px] font-bold">
+                                    Pending
+                                </span>
+</td>
+<td class="px-6 py-4">
+<button class="p-2 rounded-full hover:bg-primary/20 text-on-surface-variant hover:text-primary transition-all" onclick="toggleSidePanel()">
+<span class="material-symbols-outlined">visibility</span>
+</button>
+</td>
+</tr>
+<!-- Row 2: Approved / Perfect Match -->
+<tr class="hover:bg-surface-variant/20 transition-colors group bg-primary/5">
+<td class="px-6 py-4">
+<div class="flex items-center gap-3">
+<img class="w-10 h-10 rounded-full object-cover ring-2 ring-primary/50" data-alt="A portrait of a mature female voter for a secure digital portal profile. The woman has a calm and dignified expression, with subtle high-key lighting that emphasizes clarity and detail. The overall style is modern and institutional, consistent with a high-security government blockchain environment." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCLARkCufNCyt8GP1oKvFtsD85a0NgdFMeelLdpycKWbXP2KWVpM-S-wLKtWJ2gvq1OWwk632Iyr5mgD7q3OVSZ6i5yIfTH8jPJjfWL3payCEFvb16-iz2JT4rJHaCu1U_Xgu-5QFp9dSO7C_WixS9pYjRppdAzXee2IxaLRRwYDt47jHET_xnlqBxBqUh_3IXcCAylmtTz7Nt2sJZxBj2DgAMasDQqjvneuEgvBa0Jg8E3u26AKT1CJbSMoKidbaBkrAqete16ofA">
+<div>
+<p class="font-label-lg text-on-surface">Sana Gulzar</p>
+<p class="text-[11px] text-on-surface-variant">v-81273-pk</p>
+</div>
+</div>
+</td>
+<td class="px-6 py-4 font-label-md text-on-surface-variant tracking-wider">35201-1283948-2</td>
+<td class="px-6 py-4">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-primary-container/20 text-primary text-[11px] font-bold border border-primary/20">
+<span class="material-symbols-outlined text-[14px]">check_circle</span> Success
+                                </span>
+</td>
+<td class="px-6 py-4">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-primary-container/20 text-primary text-[11px] font-bold border border-primary/20">
+<span class="material-symbols-outlined text-[14px]">verified</span> 99% Match
+                                </span>
+</td>
+<td class="px-6 py-4 text-on-surface-variant text-label-md">Oct 11, 2023</td>
+<td class="px-6 py-4">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-primary/20 text-primary text-[11px] font-bold border border-primary/40">
+                                    Approved
+                                </span>
+</td>
+<td class="px-6 py-4">
+<button class="p-2 rounded-full hover:bg-primary/20 text-on-surface-variant hover:text-primary transition-all">
+<span class="material-symbols-outlined">visibility</span>
+</button>
+</td>
+</tr>
+<!-- Row 3: Standard Pending -->
+<tr class="hover:bg-surface-variant/20 transition-colors group">
+<td class="px-6 py-4">
+<div class="flex items-center gap-3">
+<img class="w-10 h-10 rounded-full object-cover ring-2 ring-outline-variant/50" data-alt="A detailed biometric passport-style photograph of a young man with professional studio lighting. The background is a solid, neutral dark charcoal. The lighting is balanced and symmetrical to ensure all facial features are clearly visible for facial recognition verification, following strict government standards." src="https://lh3.googleusercontent.com/aida-public/AB6AXuD_A4dftJIwxMjLHRCUrBcOoQ9VNWE2bEskHq5ph_AsOosRWMYLOtWh_ITvGSFbviyo2Q-K8TeyCjad1IZcB0rnM_bNwRIbczsCFODTUJbhVABqPghsbjCkkNCZO8EYqW65jAg6_eMGuEQXs9rPi5Uh_cHrMB7dQZu_eHu8ph371m_NDcXmoMYskB92bD5MMV_xvZjMetM1Q7Oz236Rsmk_c7eIk_bS_V2oJ0-AHisncTON5RvP-zTUkRjn4lomiGfSGtNnJHOGkkk">
+<div>
+<p class="font-label-lg text-on-surface">Imran Khalid</p>
+<p class="text-[11px] text-on-surface-variant">v-44512-pk</p>
+</div>
+</div>
+</td>
+<td class="px-6 py-4 font-label-md text-on-surface-variant tracking-wider">61101-5542318-1</td>
+<td class="px-6 py-4">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-primary-container/20 text-primary text-[11px] font-bold border border-primary/20">
+<span class="material-symbols-outlined text-[14px]">check_circle</span> Success
+                                </span>
+</td>
+<td class="px-6 py-4">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-primary-container/20 text-primary text-[11px] font-bold border border-primary/20">
+<span class="material-symbols-outlined text-[14px]">verified</span> 92% Match
+                                </span>
+</td>
+<td class="px-6 py-4 text-on-surface-variant text-label-md">Oct 11, 2023</td>
+<td class="px-6 py-4">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-surface-variant text-on-surface-variant text-[11px] font-bold">
+                                    Pending
+                                </span>
+</td>
+<td class="px-6 py-4">
+<button class="p-2 rounded-full hover:bg-primary/20 text-on-surface-variant hover:text-primary transition-all">
+<span class="material-symbols-outlined">visibility</span>
+</button>
+</td>
+</tr>
+<!-- Row 4: Rejected -->
+<tr class="hover:bg-surface-variant/20 transition-colors group">
+<td class="px-6 py-4">
+<div class="flex items-center gap-3 opacity-60">
+<img class="w-10 h-10 rounded-full object-cover ring-2 ring-error/30" data-alt="A portrait for a digital identity card application, showing a middle-aged man. The image is clear and high-resolution, featuring a soft, even lighting setup that eliminates shadows on the face. The background is a clean, neutral dark slate blue, providing a modern and secure feeling consistent with a blockchain voting system." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDZtd5jhe2OsTwCHzuLdUOTvKJU0fXy2EpMhqfJjpBjMZ2rxdZz8IL7IlxqV79OsxLe45D5FvEbtfxer1ko2DkrKN5aWD8JHWsFv_tEtAwOo6EoS_cJlR7jqGjnXKFZ-1wRvSPF90UTNMl_ETi83gqxOKEc2KdCpG5eB9iU5AmtPt7ab6TJ3JdSgDcMZJj0vPpoJJwO8KorZmTg0DcxkGHTMTpQ2LdGkHjtuRa9b52YHKQa0bWBW8TflpBkTPFEGwdxsFTF4lOeQl4">
+<div>
+<p class="font-label-lg text-on-surface">Faizan Sheikh</p>
+<p class="text-[11px] text-on-surface-variant">v-11209-pk</p>
+</div>
+</div>
+</td>
+<td class="px-6 py-4 font-label-md text-on-surface-variant tracking-wider">12101-0092837-7</td>
+<td class="px-6 py-4">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-error-container/20 text-error text-[11px] font-bold border border-error/20">
+<span class="material-symbols-outlined text-[14px]">cancel</span> Failed
+                                </span>
+</td>
+<td class="px-6 py-4">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-error-container/20 text-error text-[11px] font-bold border border-error/20">
+<span class="material-symbols-outlined text-[14px]">person_off</span> Mismatch
+                                </span>
+</td>
+<td class="px-6 py-4 text-on-surface-variant text-label-md">Oct 10, 2023</td>
+<td class="px-6 py-4">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-error/20 text-error text-[11px] font-bold border border-error/40">
+                                    Rejected
+                                </span>
+</td>
+<td class="px-6 py-4">
+<button class="p-2 rounded-full hover:bg-primary/20 text-on-surface-variant hover:text-primary transition-all">
+<span class="material-symbols-outlined">visibility</span>
+</button>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Pagination -->
+<div class="px-6 py-4 bg-surface-container-high/30 border-t border-outline-variant flex items-center justify-between">
+<p class="text-label-md text-on-surface-variant">Showing 1-10 of 428 Pending Voters</p>
+<div class="flex items-center gap-2">
+<button class="p-2 rounded-lg border border-outline-variant text-on-surface-variant disabled:opacity-30" disabled="">
+<span class="material-symbols-outlined">chevron_left</span>
+</button>
+<button class="w-10 h-10 rounded-lg bg-primary text-on-primary font-bold">1</button>
+<button class="w-10 h-10 rounded-lg border border-outline-variant text-on-surface-variant hover:bg-surface-variant">2</button>
+<button class="w-10 h-10 rounded-lg border border-outline-variant text-on-surface-variant hover:bg-surface-variant">3</button>
+<button class="p-2 rounded-lg border border-outline-variant text-on-surface-variant hover:bg-surface-variant">
+<span class="material-symbols-outlined">chevron_right</span>
+</button>
+</div>
+</div>
+</div>
+</main>
+<!-- Side Slide-out Panel (Identity Details) -->
+<div class="fixed inset-0 bg-black/60 backdrop-blur-sm z-[60] opacity-0 pointer-events-none transition-opacity duration-300" id="side-overlay" onclick="toggleSidePanel()"></div>
+<aside class="fixed top-0 right-0 h-screen w-[480px] bg-surface-container-high border-l border-outline-variant z-[70] translate-x-full side-panel-transition shadow-2xl flex flex-col" id="side-panel">
+<!-- Panel Header -->
+<div class="p-6 border-b border-outline-variant flex items-center justify-between">
+<div class="flex items-center gap-4">
+<img class="w-14 h-14 rounded-xl object-cover ring-2 ring-primary/20" data-alt="A high-fidelity biometric ID portrait of a male citizen. The image uses professional studio lighting with a neutral gray backdrop, emphasizing sharp details for identity verification. The overall aesthetic is clean, modern, and trustworthy, suitable for a national blockchain voting administrative interface." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCZWF1WyHVyrXjCvd_4rlcvLd_x61bOcTByXFXkf4RV__mMdnDQ5hi_fj2fkvXsHRtercyPUhpi35bddtiU_jVQ_vuEyaduQJl6IZUF4_Vlh63gld0WrOd-NGlwj1F9A7SBD5EQYa5dOOrZeA0wzpWd00DFWe6wbtTkBQqJA52SEsJBry2GPzxaPiTlfCzXT69taFRbt7k1LbmqGJH08hKa-rDqD-7nXtG-40OwYjyglm7V7cMKzq6xbwQO-j6JCe-9A-T30b69VPs">
+<div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Zahid Ahmed</h3>
+<p class="text-label-md text-primary font-bold tracking-widest uppercase">ID: V-99283-PK</p>
+</div>
+</div>
+<button class="p-2 rounded-full hover:bg-surface-variant text-on-surface-variant transition-colors" onclick="toggleSidePanel()">
+<span class="material-symbols-outlined">close</span>
+</button>
+</div>
+<!-- Scrollable Content -->
+<div class="flex-1 overflow-y-auto p-6 space-y-8 hide-scrollbar">
+<!-- ID Documents -->
+<section>
+<div class="flex items-center justify-between mb-4">
+<h4 class="font-label-lg text-on-surface uppercase tracking-wider flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px]">badge</span> Identity Documents
+                    </h4>
+<span class="text-[11px] text-error font-bold px-2 py-0.5 rounded bg-error/10">OCR Failed Quality Check</span>
+</div>
+<div class="grid grid-cols-2 gap-4">
+<div class="space-y-2">
+<p class="text-[11px] text-on-surface-variant font-bold uppercase ml-1">CNIC Front</p>
+<div class="aspect-[1.6/1] rounded-lg border border-outline-variant bg-surface overflow-hidden relative group cursor-zoom-in">
+<img class="w-full h-full object-cover" data-alt="A high-resolution, secure digital mockup of a national identity card front side. The design is sleek and modern, featuring complex guilloche patterns, a micro-chip icon, and placeholder text in a professional layout. The lighting is bright and even, showcasing the card as if it were being reviewed in a high-security administrative interface." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDavwN3fNgNlfSyxzShFucuI1eGTMepVrBH0EFKkQBsNG5caVTkNri8clxvPlRTkSAGIoTVkp9BAuGeEimxYs3Qotyr6R0JR9Me7Yd1WpGl6epztBI3nNA_VFLJ453tfGTc6YedX07HKk-qoGuYJJiU9ryll29wecUbnhKd56WiL5tyBhdYn2dHQEwJjWsCia9HKnPwAMYsu8ETNv2kCWewcKZ7nOlOKECUAUPxOTi0eRhHS6-TNGJ7FbLXlp-ebYXB3n1zGcOo-t8">
+<div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+<span class="material-symbols-outlined text-white">zoom_in</span>
+</div>
+</div>
+</div>
+<div class="space-y-2">
+<p class="text-[11px] text-on-surface-variant font-bold uppercase ml-1">CNIC Back</p>
+<div class="aspect-[1.6/1] rounded-lg border border-outline-variant bg-surface overflow-hidden relative group cursor-zoom-in">
+<img class="w-full h-full object-cover" data-alt="A secure digital mockup of the back side of a national identity card. It features a prominent QR code, magnetic stripe, and official governmental seals. The background has a subtle security pattern in deep navy and emerald green tones, reflecting the high-trust blockchain brand identity of the portal." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDTBQk2xWdgYiTn1qjcDMbeqxrVciAGexPXhwdaguUcCfxF-Ic4eY6wGRKhs20_S18Vp6i8TokVB4UDjtWH_4Lwep9dUzBKMHPR_wAYQCX53FGuxkvXsuZkNwM_TR4xFWwwme-gcm5QclsMZdYVMpkM8DMhmv5w0z6xfRQyEKSksFBC6dQ3lOL4z6Y9Y6-rRctWDuw3HLOZRhrHi1MZKT_-ukKR4dzSHpjNJy22DekYz_RBYNf7wp9xQz0MseEmcZBZXJ9im5x94iA">
+<div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+<span class="material-symbols-outlined text-white">zoom_in</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Extracted Information -->
+<section>
+<h4 class="font-label-lg text-on-surface uppercase tracking-wider mb-4 flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px]">description</span> Extracted Information
+                </h4>
+<div class="bg-surface rounded-xl border border-outline-variant p-4 grid grid-cols-2 gap-y-4 gap-x-6">
+<div>
+<p class="text-[10px] text-on-surface-variant font-bold uppercase">Full Name</p>
+<p class="text-body-md text-on-surface font-medium">Zahid Ahmed Khan</p>
+</div>
+<div>
+<p class="text-[10px] text-on-surface-variant font-bold uppercase">Father's Name</p>
+<p class="text-body-md text-on-surface font-medium">Saeed Ahmed Khan</p>
+</div>
+<div>
+<p class="text-[10px] text-on-surface-variant font-bold uppercase">Date of Birth</p>
+<p class="text-body-md text-on-surface font-medium">14 May 1982</p>
+</div>
+<div>
+<p class="text-[10px] text-on-surface-variant font-bold uppercase">CNIC Number</p>
+<p class="text-body-md text-on-surface font-medium">42101-9982341-1</p>
+</div>
+<div class="col-span-2">
+<p class="text-[10px] text-on-surface-variant font-bold uppercase">Address</p>
+<p class="text-body-md text-on-surface font-medium leading-relaxed">House No. 124-B, Sunset Boulevard, Phase 2, DHA, Karachi, Pakistan</p>
+</div>
+</div>
+</section>
+<!-- Biometric Data -->
+<section>
+<h4 class="font-label-lg text-on-surface uppercase tracking-wider mb-4 flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px]">fingerprint</span> Biometric Verification
+                </h4>
+<div class="flex items-center gap-6 bg-surface rounded-xl border border-outline-variant p-4">
+<div class="relative">
+<img class="w-24 h-24 rounded-lg object-cover border-2 border-primary/40" data-alt="A close-up biometric facial scan image. The face is mapped with a subtle blue grid of data points, indicating a digital analysis process. The lighting is focused and clear, set against a dark institutional background. This visual represents the high-tech face verification stage of a secure voter registration process." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBvg7iLVedcjKTR3W4jUFMWG58UDL6OMvRW375JnrIjU3tq_ZRX9qcaXkKMPBaLucVGFHlLFq7D_HSFGNcPaxIvas3yxRrDSwMXI1JxkgQ-x8i6OnT-0wJY5bqNetr1ZOqjZ4KbWlDePc0-EecZtZFexCgd0RYNsZk7EwizvyM5UOdJHSYV2I5Vvj53pOyqsyxTHiWHyi1O2SXGrcKQ05-4fGnyByy9SVm4Xlo9c6bR-3Q5amycRpg-2BrSc2CueJW7VFR8QZc7bh8">
+<div class="absolute -bottom-2 -right-2 bg-secondary text-on-secondary-fixed text-[10px] font-bold px-2 py-0.5 rounded-full border-2 border-surface shadow-lg">64% SCORE</div>
+</div>
+<div class="flex-1 space-y-2">
+<div class="flex justify-between text-label-md">
+<span class="text-on-surface-variant">Verification Confidence</span>
+<span class="text-secondary font-bold">Medium Risk</span>
+</div>
+<div class="w-full bg-surface-variant rounded-full h-2">
+<div class="bg-secondary h-2 rounded-full" style="width: 64%"></div>
+</div>
+<p class="text-[11px] text-on-surface-variant leading-tight">Face mismatch detected. Possible lighting inconsistency or low-resolution capture from source document.</p>
+</div>
+</div>
+</section>
+<!-- History Timeline -->
+<section>
+<h4 class="font-label-lg text-on-surface uppercase tracking-wider mb-4 flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px]">history</span> Verification History
+                </h4>
+<div class="space-y-4 ml-3 border-l-2 border-outline-variant py-2">
+<div class="relative pl-6">
+<div class="absolute left-[-9px] top-1 w-4 h-4 rounded-full bg-error border-4 border-surface-container-high"></div>
+<p class="text-label-md text-on-surface font-bold">Submission Rejected</p>
+<p class="text-[11px] text-on-surface-variant">Oct 12, 11:45 AM • Admin: System Bot</p>
+<p class="text-[11px] text-error mt-1 italic">Reason: Liveness detection failed multiple attempts.</p>
+</div>
+<div class="relative pl-6">
+<div class="absolute left-[-9px] top-1 w-4 h-4 rounded-full bg-primary border-4 border-surface-container-high"></div>
+<p class="text-label-md text-on-surface font-bold">New Application Received</p>
+<p class="text-[11px] text-on-surface-variant">Oct 12, 11:42 AM • Mobile App Channel</p>
+</div>
+</div>
+</section>
+</div>
+<!-- Footer Actions -->
+<div class="p-6 bg-surface border-t border-outline-variant space-y-3">
+<div class="grid grid-cols-2 gap-3">
+<button class="flex items-center justify-center gap-2 py-3 bg-primary text-on-primary font-bold rounded-lg shadow-lg shadow-primary/10 hover:brightness-110 transition-all">
+<span class="material-symbols-outlined text-[20px]">check</span>
+                    Approve
+                </button>
+<button class="flex items-center justify-center gap-2 py-3 border-2 border-error text-error font-bold rounded-lg hover:bg-error/10 transition-all">
+<span class="material-symbols-outlined text-[20px]">block</span>
+                    Reject
+                </button>
+</div>
+<button class="w-full py-2 text-on-surface-variant font-label-lg hover:text-primary transition-colors flex items-center justify-center gap-2">
+<span class="material-symbols-outlined text-[20px]">mail</span>
+                Request Resubmission
+            </button>
+</div>
+</aside>
+<script>
+        function toggleSidePanel() {
+            const panel = document.getElementById('side-panel');
+            const overlay = document.getElementById('side-overlay');
+            
+            if (panel.classList.contains('translate-x-full')) {
+                panel.classList.remove('translate-x-full');
+                overlay.classList.remove('opacity-0', 'pointer-events-none');
+                overlay.classList.add('opacity-100', 'pointer-events-auto');
+            } else {
+                panel.classList.add('translate-x-full');
+                overlay.classList.add('opacity-0', 'pointer-events-none');
+                overlay.classList.remove('opacity-100', 'pointer-events-auto');
+            }
+        }
+
+        // Add micro-interactions for table rows
+        document.querySelectorAll('tbody tr').forEach(row => {
+            row.addEventListener('click', (e) => {
+                // Prevent trigger if clicking action button
+                if (!e.target.closest('button')) {
+                    toggleSidePanel();
+                }
+            });
+        });
+
+        // Initialize keyboard shortcuts
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                const panel = document.getElementById('side-panel');
+                if (!panel.classList.contains('translate-x-full')) {
+                    toggleSidePanel();
+                }
+            }
+        });
+    </script>
+</body></html>

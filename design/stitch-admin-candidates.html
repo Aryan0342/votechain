@@ -1,0 +1,585 @@
+<!DOCTYPE html><html class="dark" lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>Candidate Management | VoteChain Admin Portal</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&amp;family=Inter:wght@400;500;600&amp;family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&amp;family=Poppins:wght@100..900&amp;display=swap" rel="stylesheet">
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "surface-container-high": "#242a3a",
+                    "on-error-container": "#ffdad6",
+                    "primary-container": "#1ca64d",
+                    "inverse-surface": "#dde2f8",
+                    "on-error": "#690005",
+                    "on-tertiary-fixed-variant": "#5a00c6",
+                    "background": "#0d1322",
+                    "on-secondary-fixed-variant": "#003ea8",
+                    "surface": "#0d1322",
+                    "surface-container-lowest": "#080e1d",
+                    "secondary-fixed-dim": "#b4c5ff",
+                    "on-primary-container": "#003111",
+                    "on-background": "#dde2f8",
+                    "on-primary": "#003914",
+                    "tertiary-fixed-dim": "#d2bbff",
+                    "on-secondary-container": "#cdd7ff",
+                    "secondary-container": "#0053db",
+                    "primary-fixed-dim": "#62df7d",
+                    "on-secondary-fixed": "#00174b",
+                    "inverse-on-surface": "#2a3040",
+                    "inverse-primary": "#006e2d",
+                    "primary": "#62df7d",
+                    "tertiary-container": "#a476ff",
+                    "secondary-fixed": "#dbe1ff",
+                    "primary-fixed": "#7ffc97",
+                    "on-primary-fixed": "#002109",
+                    "surface-variant": "#2f3445",
+                    "on-surface": "#dde2f8",
+                    "tertiary": "#d2bbff",
+                    "surface-container-highest": "#2f3445",
+                    "error": "#ffb4ab",
+                    "on-tertiary-fixed": "#25005a",
+                    "surface-container": "#191f2f",
+                    "on-secondary": "#002a78",
+                    "outline": "#879485",
+                    "surface-dim": "#0d1322",
+                    "tertiary-fixed": "#eaddff",
+                    "outline-variant": "#3e4a3d",
+                    "surface-container-low": "#151b2b",
+                    "secondary": "#b4c5ff",
+                    "on-tertiary": "#3f008e",
+                    "on-surface-variant": "#bdcaba",
+                    "error-container": "#93000a",
+                    "on-tertiary-container": "#36007d",
+                    "on-primary-fixed-variant": "#005320",
+                    "surface-tint": "#62df7d",
+                    "surface-bright": "#33394a"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "max-width": "1200px",
+                    "unit": "4px",
+                    "margin-desktop": "64px",
+                    "gutter": "24px",
+                    "margin-mobile": "16px"
+            },
+            "fontFamily": {
+                    "body-sm": ["Inter"],
+                    "label-md": ["Inter"],
+                    "body-md": ["Inter"],
+                    "headline-md": ["Poppins"],
+                    "headline-lg-mobile": ["Poppins"],
+                    "headline-sm": ["Poppins"],
+                    "body-lg": ["Inter"],
+                    "headline-lg": ["Poppins"],
+                    "label-lg": ["Inter"]
+            },
+            "fontSize": {
+                    "body-sm": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                    "label-md": ["12px", {"lineHeight": "16px", "letterSpacing": "0.5px", "fontWeight": "500"}],
+                    "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                    "headline-md": ["28px", {"lineHeight": "36px", "fontWeight": "600"}],
+                    "headline-lg-mobile": ["30px", {"lineHeight": "36px", "letterSpacing": "-0.01em", "fontWeight": "700"}],
+                    "headline-sm": ["20px", {"lineHeight": "28px", "fontWeight": "600"}],
+                    "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}],
+                    "headline-lg": ["40px", {"lineHeight": "48px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                    "label-lg": ["14px", {"lineHeight": "20px", "letterSpacing": "0.1px", "fontWeight": "600"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            display: inline-block;
+            vertical-align: middle;
+        }
+        .scrollbar-hide::-webkit-scrollbar { display: none; }
+        .glass-panel {
+            background: rgba(17, 24, 39, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .active-glow {
+            box-shadow: 0px 0px 15px rgba(98, 223, 125, 0.2);
+        }
+    </style>
+</head>
+<body class="bg-background text-on-surface font-body-md selection:bg-primary/30">
+<!-- Sidebar Navigation -->
+<aside class="w-64 h-full fixed left-0 top-0 bg-surface-container-lowest border-r border-outline-variant/20 flex flex-col py-6 px-4 z-50">
+<div class="mb-10 px-2">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-lg bg-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-on-primary" style="font-variation-settings: 'FILL' 1;">shield_with_heart</span>
+</div>
+<div>
+<h1 class="font-headline-sm text-headline-sm text-primary tracking-tight">Digital Democracy</h1>
+<p class="text-[10px] text-on-surface-variant uppercase tracking-[0.2em] font-bold">Administrative Ledger</p>
+</div>
+</div>
+</div>
+<nav class="flex-1 space-y-1">
+<a class="flex items-center gap-3 px-3 py-2 text-on-surface-variant font-medium hover:bg-surface-container-high transition-all duration-200 rounded-lg group" href="#">
+<span class="material-symbols-outlined text-inherit group-hover:text-primary">dashboard</span>
+<span class="font-label-lg text-label-lg">Dashboard</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 bg-secondary-container/20 text-secondary-fixed-dim rounded-lg font-bold translate-x-1 transition-all duration-200" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">groups</span>
+<span class="font-label-lg text-label-lg">Candidates</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 text-on-surface-variant font-medium hover:bg-surface-container-high transition-all duration-200 rounded-lg group" href="#">
+<span class="material-symbols-outlined text-inherit group-hover:text-primary">how_to_vote</span>
+<span class="font-label-lg text-label-lg">Elections</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 text-on-surface-variant font-medium hover:bg-surface-container-high transition-all duration-200 rounded-lg group" href="#">
+<span class="material-symbols-outlined text-inherit group-hover:text-primary">analytics</span>
+<span class="font-label-lg text-label-lg">Analytics</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 text-on-surface-variant font-medium hover:bg-surface-container-high transition-all duration-200 rounded-lg group" href="#">
+<span class="material-symbols-outlined text-inherit group-hover:text-primary">verified_user</span>
+<span class="font-label-lg text-label-lg">Audit Log</span>
+</a>
+</nav>
+<div class="mt-auto pt-6 border-t border-outline-variant/10 space-y-1">
+<a class="flex items-center gap-3 px-3 py-2 text-on-surface-variant font-medium hover:bg-surface-container-high transition-all duration-200 rounded-lg group" href="#">
+<span class="material-symbols-outlined text-inherit">help_outline</span>
+<span class="font-label-lg text-label-lg">Help Center</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 text-error font-medium hover:bg-error-container/20 transition-all duration-200 rounded-lg group" href="#">
+<span class="material-symbols-outlined text-inherit">logout</span>
+<span class="font-label-lg text-label-lg">Sign Out</span>
+</a>
+</div>
+</aside>
+<!-- Main Content Wrapper -->
+<main class="ml-64 min-h-screen flex flex-col">
+<!-- Top Bar -->
+<header class="w-full h-16 bg-surface-container-low border-b border-outline-variant/30 flex justify-between items-center px-8 sticky top-0 z-40">
+<div class="flex items-center flex-1">
+<div class="relative w-full max-w-md">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant">search</span>
+<input class="w-full bg-surface-container-highest/50 border-none rounded-full pl-10 pr-4 py-2 text-body-md focus:ring-2 focus:ring-primary/50 text-on-surface placeholder:text-on-surface-variant/50" placeholder="Search candidates, ID, or party..." type="text">
+</div>
+</div>
+<div class="flex items-center gap-4">
+<button class="w-10 h-10 flex items-center justify-center rounded-full hover:bg-surface-variant/50 transition-colors text-on-surface-variant">
+<span class="material-symbols-outlined">notifications</span>
+</button>
+<button class="w-10 h-10 flex items-center justify-center rounded-full hover:bg-surface-variant/50 transition-colors text-on-surface-variant">
+<span class="material-symbols-outlined">settings</span>
+</button>
+<div class="h-8 w-px bg-outline-variant/30 mx-2"></div>
+<div class="flex items-center gap-3 pl-2">
+<div class="text-right hidden sm:block">
+<p class="font-label-lg text-label-lg text-on-surface leading-tight">Admin User</p>
+<p class="text-[11px] text-on-surface-variant font-medium">Chief Election Officer</p>
+</div>
+<img class="w-9 h-9 rounded-full object-cover border border-outline-variant/30" data-alt="A professional headshot of a senior government administrator in a suit, with a neutral and high-trust background. The lighting is soft and studio-quality, emphasizing a professional and secure atmosphere consistent with a national election portal's aesthetic of reliability and authority." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCXS3PDj-fYv32mkD3wGTPAk1mUA6lm_ytWoWtD3joKEZbAxh8AL443WxDE3gVwJUeEvLsO1m1jv01V4x0rpDfJlGohZP4U5JFWqOCQReK3DGEGybvh5AcOLdiRFT_ha7wKnzyC7Tcd-FObj2EttY9-87ANtttpR43YtOMsEonywJbWlxfwz_Chrqc6f1xE46sKM4_HAHguZ96hty1wtqYySp7G99n36vPqM_my2c6c1uglRAkn_LRGpMHE6ud6CKwyI1OeZyA45hI">
+</div>
+</div>
+</header>
+<!-- Content Canvas -->
+<div class="p-8 space-y-8 flex-1">
+<!-- Page Header -->
+<div class="flex flex-col md:flex-row md:items-end justify-between gap-6">
+<div>
+<nav class="flex items-center gap-2 text-on-surface-variant mb-2">
+<span class="text-label-md font-label-md">Portal</span>
+<span class="material-symbols-outlined text-[14px]">chevron_right</span>
+<span class="text-label-md font-label-md text-primary">Candidate Management</span>
+</nav>
+<h2 class="font-headline-md text-headline-md text-on-surface">Candidate Management</h2>
+<p class="text-on-surface-variant mt-1">Review and manage verified election participants across all active districts.</p>
+</div>
+<div class="flex items-center gap-3">
+<!-- View Toggle -->
+<div class="bg-surface-container-high p-1 rounded-lg flex">
+<button class="px-3 py-1.5 rounded-md flex items-center gap-2 bg-surface text-primary active-glow transition-all" id="listViewBtn">
+<span class="material-symbols-outlined text-[20px]">list</span>
+<span class="font-label-lg text-label-lg">List</span>
+</button>
+<button class="px-3 py-1.5 rounded-md flex items-center gap-2 text-on-surface-variant hover:text-on-surface transition-all" id="cardViewBtn">
+<span class="material-symbols-outlined text-[20px]">grid_view</span>
+<span class="font-label-lg text-label-lg">Cards</span>
+</button>
+</div>
+<button class="flex items-center gap-2 bg-primary px-5 py-2.5 rounded-lg text-on-primary font-bold hover:brightness-110 active:scale-[0.98] transition-all shadow-lg shadow-primary/10" onclick="toggleSidePanel()">
+<span class="material-symbols-outlined">person_add</span>
+<span class="font-label-lg text-label-lg">Add Candidate</span>
+</button>
+</div>
+</div>
+<!-- Stats Overview -->
+<div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+<div class="bg-surface-container p-6 rounded-xl border border-outline-variant/10">
+<p class="text-on-surface-variant font-label-lg text-label-lg mb-2">Total Candidates</p>
+<div class="flex items-baseline gap-2">
+<span class="text-3xl font-headline-md text-on-surface">1,284</span>
+<span class="text-primary text-body-sm font-medium">+12%</span>
+</div>
+</div>
+<div class="bg-surface-container p-6 rounded-xl border border-outline-variant/10">
+<p class="text-on-surface-variant font-label-lg text-label-lg mb-2">Active Profiles</p>
+<div class="flex items-baseline gap-2">
+<span class="text-3xl font-headline-md text-on-surface">1,150</span>
+<span class="text-primary-fixed-dim text-body-sm font-medium">Stable</span>
+</div>
+</div>
+<div class="bg-surface-container p-6 rounded-xl border border-outline-variant/10">
+<p class="text-on-surface-variant font-label-lg text-label-lg mb-2">Pending Verification</p>
+<div class="flex items-baseline gap-2">
+<span class="text-3xl font-headline-md text-tertiary">94</span>
+<span class="text-tertiary-fixed-dim text-body-sm font-medium">Critical</span>
+</div>
+</div>
+<div class="bg-surface-container p-6 rounded-xl border border-outline-variant/10">
+<p class="text-on-surface-variant font-label-lg text-label-lg mb-2">Withdrawn</p>
+<div class="flex items-baseline gap-2">
+<span class="text-3xl font-headline-md text-error">40</span>
+<span class="text-error/70 text-body-sm font-medium">-2%</span>
+</div>
+</div>
+</div>
+<!-- List View (Default) -->
+<div class="bg-surface-container-low rounded-xl border border-outline-variant/20 overflow-hidden" id="listView">
+<table class="w-full text-left border-collapse">
+<thead class="bg-surface-container-high/50 border-b border-outline-variant/30">
+<tr>
+<th class="px-6 py-4 font-label-lg text-label-lg text-on-surface-variant uppercase tracking-wider">Candidate</th>
+<th class="px-6 py-4 font-label-lg text-label-lg text-on-surface-variant uppercase tracking-wider">Election</th>
+<th class="px-6 py-4 font-label-lg text-label-lg text-on-surface-variant uppercase tracking-wider">Political Party</th>
+<th class="px-6 py-4 font-label-lg text-label-lg text-on-surface-variant uppercase tracking-wider">Status</th>
+<th class="px-6 py-4 font-label-lg text-label-lg text-on-surface-variant uppercase tracking-wider text-right">Actions</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant/10">
+<!-- Row 1 -->
+<tr class="hover:bg-surface-variant/20 transition-colors group">
+<td class="px-6 py-4">
+<div class="flex items-center gap-3">
+<img class="w-10 h-10 rounded-full object-cover border-2 border-outline-variant/20" data-alt="A professional, slightly formal candidate portrait. The subject is a woman in her 40s with a confident expression, wearing professional attire against a clean, corporate grey background. Soft cinematic lighting with cold tones suitable for a high-security government platform." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDvI-cPMqRwtjoyiMzwGLR1TbSM1uceFg0qFrfFQndCqHNydeHlpkJZov_muNQo66dpihGq8vxOIKnSRxsg2tuoGydbKm1NTM3UCZwoMRmxOilnPsUirDqpmqphxX2eb6vj0bg_RGD3dNzY0ax4YQsz9uZshkGgY7uicCWNPr-tz3zOOIv8icO-zzRfPJt-R_LoyeJDyfMYop0WQM5KMYaXmqcZHRejiJHR36FadtHpaUsLsJU1kzCZFZSYlJ_zdH8_ALNrqbyDM8c">
+<div>
+<p class="font-bold text-on-surface">Dr. Helena Vance</p>
+<p class="text-xs text-on-surface-variant">ID: VC-2024-001</p>
+</div>
+</div>
+</td>
+<td class="px-6 py-4 text-on-surface-variant font-medium">National Assembly 2024</td>
+<td class="px-6 py-4">
+<div class="flex items-center gap-2">
+<div class="w-2 h-2 rounded-full bg-blue-500 shadow-[0_0_8px_rgba(59,130,246,0.6)]"></div>
+<span class="text-on-surface">Progressive Unity Alliance</span>
+</div>
+</td>
+<td class="px-6 py-4">
+<span class="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wide bg-primary/10 text-primary border border-primary/20">
+<span class="w-1.5 h-1.5 rounded-full bg-primary mr-1.5"></span>
+                                    Active
+                                </span>
+</td>
+<td class="px-6 py-4 text-right">
+<div class="flex items-center justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+<button class="p-2 hover:bg-surface-container-high rounded-lg text-on-surface-variant hover:text-primary transition-colors">
+<span class="material-symbols-outlined text-[18px]">visibility</span>
+</button>
+<button class="p-2 hover:bg-surface-container-high rounded-lg text-on-surface-variant hover:text-secondary transition-colors">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+</button>
+<button class="p-2 hover:bg-error/10 rounded-lg text-on-surface-variant hover:text-error transition-colors">
+<span class="material-symbols-outlined text-[18px]">delete</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 2 -->
+<tr class="hover:bg-surface-variant/20 transition-colors group">
+<td class="px-6 py-4">
+<div class="flex items-center gap-3">
+<img class="w-10 h-10 rounded-full object-cover border-2 border-outline-variant/20" data-alt="A professional headshot of a male politician in his late 50s. He has a distinguished look with greying hair, wearing a navy blue suit and a subtle, high-trust smile. The background is a soft-focus government building interior with modern architectural lines and a cool color palette." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBInloNmP3sEfS9P9GBwUQ541MR_MvuuvencfljKCblp6J3j-BpPWvqrU8N5sBz4T6-KNNmiakWnNK5HD9HiMZGF-Oevh8Rv2U33G-p95hdmGVWtdftXJhJEF7oVGfyWCBj-gTauyQJBbx-pgSOcCcWB2JTSLOKNTK17bU4E1bCxlFrYThSK1k5CNk_mLEjhtTA5mixjsGAGeHEz3ch7fGWVFszQ4RVInMqwz3lPFM0b8pOeMJ2eu_Wc4AU2UpyuNqqjXAzQLftwik">
+<div>
+<p class="font-bold text-on-surface">Marcus Thorne</p>
+<p class="text-xs text-on-surface-variant">ID: VC-2024-002</p>
+</div>
+</div>
+</td>
+<td class="px-6 py-4 text-on-surface-variant font-medium">Senate Executive 2024</td>
+<td class="px-6 py-4">
+<div class="flex items-center gap-2">
+<div class="w-2 h-2 rounded-full bg-orange-500 shadow-[0_0_8px_rgba(249,115,22,0.6)]"></div>
+<span class="text-on-surface">National Heritage Party</span>
+</div>
+</td>
+<td class="px-6 py-4">
+<span class="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wide bg-tertiary/10 text-tertiary border border-tertiary/20">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary mr-1.5"></span>
+                                    Pending
+                                </span>
+</td>
+<td class="px-6 py-4 text-right">
+<div class="flex items-center justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+<button class="p-2 hover:bg-surface-container-high rounded-lg text-on-surface-variant hover:text-primary transition-colors">
+<span class="material-symbols-outlined text-[18px]">visibility</span>
+</button>
+<button class="p-2 hover:bg-surface-container-high rounded-lg text-on-surface-variant hover:text-secondary transition-colors">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+</button>
+<button class="p-2 hover:bg-error/10 rounded-lg text-on-surface-variant hover:text-error transition-colors">
+<span class="material-symbols-outlined text-[18px]">delete</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 3 -->
+<tr class="hover:bg-surface-variant/20 transition-colors group">
+<td class="px-6 py-4">
+<div class="flex items-center gap-3">
+<img class="w-10 h-10 rounded-full object-cover border-2 border-outline-variant/20" data-alt="A modern portrait of a young male candidate in his early 30s. He is wearing a minimalist dark sweater, looking directly at the camera with a serious, visionary expression. The lighting is dramatic and low-key, with cold blue rim lighting that fits the digital ledger theme of the application." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAP1J6oQ8Co7VNZ4x10vRAnn4xhDT4vRS-haX1qc8SPOQm5s4CEp2sekgOGn-UvU_HG20-rV3H1RQ_JhgArYbKwxk_5m_rfZ6yuvZzPo5JndEmX-2SP1Ga0TZ8y0-sidMN1nm6sgYuKs8Dlhm4ZCh3JXLViwqBdSOMwxFlWrhDBdxhse4SkxJXES3Yrc4BnpwPK_n64Q6H50fVNWZmhlb8Vwzg1qsLrF7K_yUOfYIVTLyGAVEg5Iev7g-22RIQ735YfaMUzwowE3Lc">
+<div>
+<p class="font-bold text-on-surface">Julian Aris</p>
+<p class="text-xs text-on-surface-variant">ID: VC-2024-003</p>
+</div>
+</div>
+</td>
+<td class="px-6 py-4 text-on-surface-variant font-medium">District Council</td>
+<td class="px-6 py-4">
+<div class="flex items-center gap-2">
+<div class="w-2 h-2 rounded-full bg-purple-500 shadow-[0_0_8px_rgba(168,85,247,0.6)]"></div>
+<span class="text-on-surface">Independent Citizens</span>
+</div>
+</td>
+<td class="px-6 py-4">
+<span class="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wide bg-error/10 text-error border border-error/20">
+<span class="w-1.5 h-1.5 rounded-full bg-error mr-1.5"></span>
+                                    Withdrawn
+                                </span>
+</td>
+<td class="px-6 py-4 text-right">
+<div class="flex items-center justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+<button class="p-2 hover:bg-surface-container-high rounded-lg text-on-surface-variant hover:text-primary transition-colors">
+<span class="material-symbols-outlined text-[18px]">visibility</span>
+</button>
+<button class="p-2 hover:bg-surface-container-high rounded-lg text-on-surface-variant hover:text-secondary transition-colors">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+</button>
+<button class="p-2 hover:bg-error/10 rounded-lg text-on-surface-variant hover:text-error transition-colors">
+<span class="material-symbols-outlined text-[18px]">delete</span>
+</button>
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+<div class="px-6 py-4 bg-surface-container-high/30 border-t border-outline-variant/20 flex items-center justify-between">
+<p class="text-body-sm text-on-surface-variant">Showing 1 to 3 of 1,284 candidates</p>
+<div class="flex items-center gap-2">
+<button class="p-1 rounded hover:bg-surface-container-high disabled:opacity-30" disabled="">
+<span class="material-symbols-outlined">chevron_left</span>
+</button>
+<button class="w-8 h-8 rounded bg-primary text-on-primary font-bold text-xs">1</button>
+<button class="w-8 h-8 rounded hover:bg-surface-container-high text-on-surface text-xs">2</button>
+<button class="w-8 h-8 rounded hover:bg-surface-container-high text-on-surface text-xs">3</button>
+<button class="p-1 rounded hover:bg-surface-container-high">
+<span class="material-symbols-outlined">chevron_right</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Card View (Hidden by default) -->
+<div class="hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6" id="cardView">
+<!-- Card 1 -->
+<div class="bg-surface-container border border-outline-variant/10 rounded-xl overflow-hidden group hover:border-primary/40 transition-all duration-300">
+<div class="h-24 bg-gradient-to-r from-blue-900 to-indigo-900 relative">
+<div class="absolute -bottom-10 left-6">
+<img class="w-20 h-20 rounded-xl object-cover border-4 border-surface shadow-lg" data-alt="Close-up professional headshot of Dr. Helena Vance, a woman with short dark hair and elegant glasses, looking confident. She is wearing a professional navy blazer. The image has a clean, high-trust government aesthetic with neutral lighting and sharp detail, emphasizing institutional credibility." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAjbPCFz2P5qc-PA8TeMgCncfPQeehVKzw9VqkklGw13iEsdj_V5jOAGJrATmpsyv7v2aXdE5nvlzNZS_HDOXE8xgZp8ku6ZU5C4mOv7z28GBiMlzcR0y4_EaJ4kGYIEnmLCepg-qoo35pa56sS9yRF2IjzN-au2Uq4m-h8ATqr_rLT-c477fSmjjMSJrb1093UX3SCgJb4Q2Yw8XGQFxb9GeKZvT9B3DrWX8buPdMbKILZRVBrmXnE0Rbej3cy15-LxksqJhKLmSY">
+</div>
+<div class="absolute top-4 right-4">
+<span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-primary/20 text-primary border border-primary/30 backdrop-blur-md">Active</span>
+</div>
+</div>
+<div class="pt-12 p-6">
+<h3 class="font-bold text-on-surface text-lg">Dr. Helena Vance</h3>
+<p class="text-primary text-xs font-semibold mb-4">Progressive Unity Alliance</p>
+<div class="space-y-2 mb-6">
+<div class="flex items-center gap-2 text-on-surface-variant text-sm">
+<span class="material-symbols-outlined text-[16px]">how_to_vote</span>
+<span>National Assembly 2024</span>
+</div>
+<div class="flex items-center gap-2 text-on-surface-variant text-sm">
+<span class="material-symbols-outlined text-[16px]">fingerprint</span>
+<span>ID: VC-2024-001</span>
+</div>
+</div>
+<div class="flex gap-2">
+<button class="flex-1 py-2 bg-surface-container-highest rounded-lg font-label-lg text-label-lg text-on-surface hover:bg-surface-bright transition-colors">Profile</button>
+<button class="px-3 py-2 bg-secondary-container/20 text-secondary-fixed-dim rounded-lg hover:bg-secondary-container/40 transition-colors">
+<span class="material-symbols-outlined">edit</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Card 2 -->
+<div class="bg-surface-container border border-outline-variant/10 rounded-xl overflow-hidden group hover:border-primary/40 transition-all duration-300">
+<div class="h-24 bg-gradient-to-r from-orange-900 to-red-900 relative">
+<div class="absolute -bottom-10 left-6">
+<img class="w-20 h-20 rounded-xl object-cover border-4 border-surface shadow-lg" data-alt="Portrait of Marcus Thorne, a distinguished older man with gray hair and sharp features. He is wearing a charcoal suit with a white shirt and a blue tie. The background is a soft, out-of-focus courtroom interior, suggesting gravity and authority. High resolution, professional studio lighting with a slightly warm color balance." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDp-mPgGqqdfun0y81OH6vm_gbp2woVUvTat_rhDIrH5icHuiEPgWyxnijK5dIH36ioXLJ9EvaH1AXiCqmIY5P99xFjwKexFJcrfCZJoHrkduSnKNp0UtKXAcUumlLmNzLeqb5iko-tBBCv7d5GAXDrXRSot-oBJqL2cydcCEdfgo0epZ_Dve4caQssy3BCcmpPQXlnrA_Gp8Y927DabnQlNdnyHLp_JQi2KG1d7SN8O_9pBS9Qs29vyxnEapKsafztpafht72uVhw">
+</div>
+<div class="absolute top-4 right-4">
+<span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-tertiary/20 text-tertiary border border-tertiary/30 backdrop-blur-md">Pending</span>
+</div>
+</div>
+<div class="pt-12 p-6">
+<h3 class="font-bold text-on-surface text-lg">Marcus Thorne</h3>
+<p class="text-tertiary text-xs font-semibold mb-4">National Heritage Party</p>
+<div class="space-y-2 mb-6">
+<div class="flex items-center gap-2 text-on-surface-variant text-sm">
+<span class="material-symbols-outlined text-[16px]">how_to_vote</span>
+<span>Senate Executive 2024</span>
+</div>
+<div class="flex items-center gap-2 text-on-surface-variant text-sm">
+<span class="material-symbols-outlined text-[16px]">fingerprint</span>
+<span>ID: VC-2024-002</span>
+</div>
+</div>
+<div class="flex gap-2">
+<button class="flex-1 py-2 bg-surface-container-highest rounded-lg font-label-lg text-label-lg text-on-surface hover:bg-surface-bright transition-colors">Profile</button>
+<button class="px-3 py-2 bg-secondary-container/20 text-secondary-fixed-dim rounded-lg hover:bg-secondary-container/40 transition-colors">
+<span class="material-symbols-outlined">edit</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- Slide-over Panel (Add New Candidate) -->
+<div class="fixed inset-0 bg-background/80 backdrop-blur-sm z-50 hidden opacity-0 transition-opacity duration-300 pointer-events-none" id="overlay" onclick="toggleSidePanel()"></div>
+<div class="fixed top-0 right-0 h-full w-full max-w-lg bg-surface-container-lowest border-l border-outline-variant/30 shadow-2xl z-[60] translate-x-full transition-transform duration-500 ease-in-out overflow-y-auto" id="sidePanel">
+<div class="p-8">
+<div class="flex items-center justify-between mb-8">
+<div>
+<h2 class="text-2xl font-headline-md text-on-surface">Add New Candidate</h2>
+<p class="text-on-surface-variant text-sm">Enroll a new verified individual into the ledger.</p>
+</div>
+<button class="w-10 h-10 rounded-full hover:bg-surface-container-high flex items-center justify-center transition-colors" onclick="toggleSidePanel()">
+<span class="material-symbols-outlined">close</span>
+</button>
+</div>
+<form class="space-y-6">
+<!-- Avatar Upload -->
+<div class="flex flex-col items-center gap-4 py-4">
+<div class="w-32 h-32 rounded-2xl bg-surface-container-high border-2 border-dashed border-outline-variant/50 flex flex-col items-center justify-center text-on-surface-variant hover:border-primary/50 transition-all cursor-pointer group">
+<span class="material-symbols-outlined text-4xl mb-2 group-hover:text-primary">add_a_photo</span>
+<span class="text-xs font-bold uppercase tracking-wider">Upload Photo</span>
+</div>
+<p class="text-[11px] text-on-surface-variant text-center max-w-[200px]">Supported: JPG, PNG. Max 5MB. Must meet facial clarity standards.</p>
+</div>
+<div class="space-y-4">
+<div>
+<label class="block font-label-lg text-label-lg text-on-surface-variant mb-1.5">Full Legal Name</label>
+<input class="w-full bg-surface-container border border-outline-variant/30 rounded-lg px-4 py-3 text-on-surface focus:ring-2 focus:ring-primary focus:border-transparent transition-all outline-none" placeholder="Enter candidate's full name" type="text">
+</div>
+<div class="grid grid-cols-2 gap-4">
+<div>
+<label class="block font-label-lg text-label-lg text-on-surface-variant mb-1.5">Election Assignment</label>
+<select class="w-full bg-surface-container border border-outline-variant/30 rounded-lg px-4 py-3 text-on-surface focus:ring-2 focus:ring-primary focus:border-transparent transition-all outline-none">
+<option>Select Election</option>
+<option>National Assembly 2024</option>
+<option>Senate Executive 2024</option>
+<option>District Council</option>
+</select>
+</div>
+<div>
+<label class="block font-label-lg text-label-lg text-on-surface-variant mb-1.5">Political Party</label>
+<select class="w-full bg-surface-container border border-outline-variant/30 rounded-lg px-4 py-3 text-on-surface focus:ring-2 focus:ring-primary focus:border-transparent transition-all outline-none">
+<option>Select Party</option>
+<option>Progressive Unity Alliance</option>
+<option>National Heritage Party</option>
+<option>Independent Citizens</option>
+</select>
+</div>
+</div>
+<div>
+<label class="block font-label-lg text-label-lg text-on-surface-variant mb-1.5">Candidate Status</label>
+<div class="grid grid-cols-3 gap-3">
+<button class="px-4 py-3 rounded-lg border border-primary bg-primary/10 text-primary font-bold text-sm" type="button">Active</button>
+<button class="px-4 py-3 rounded-lg border border-outline-variant/30 bg-surface-container text-on-surface-variant font-medium text-sm hover:bg-surface-container-high" type="button">Pending</button>
+<button class="px-4 py-3 rounded-lg border border-outline-variant/30 bg-surface-container text-on-surface-variant font-medium text-sm hover:bg-surface-container-high" type="button">Withdrawn</button>
+</div>
+</div>
+<div>
+<label class="block font-label-lg text-label-lg text-on-surface-variant mb-1.5">Legal Declaration</label>
+<div class="p-4 bg-surface-container rounded-lg border border-outline-variant/10 text-xs text-on-surface-variant leading-relaxed">
+<p>I hereby certify that the information provided is accurate and complies with the Sovereignty of Election Act of 2024. All cryptographic signatures must be verified before final chain inclusion.</p>
+</div>
+</div>
+</div>
+<div class="pt-8 border-t border-outline-variant/20 flex gap-4">
+<button class="flex-1 py-3 bg-surface-variant/20 rounded-lg font-bold text-on-surface hover:bg-surface-variant/40 transition-all" onclick="toggleSidePanel()" type="button">Cancel</button>
+<button class="flex-1 py-3 bg-primary text-on-primary rounded-lg font-bold shadow-lg shadow-primary/20 hover:brightness-110 active:scale-[0.98] transition-all" type="button">Verify &amp; Add</button>
+</div>
+</form>
+</div>
+</div>
+<script>
+        const listView = document.getElementById('listView');
+        const cardView = document.getElementById('cardView');
+        const listViewBtn = document.getElementById('listViewBtn');
+        const cardViewBtn = document.getElementById('cardViewBtn');
+        const sidePanel = document.getElementById('sidePanel');
+        const overlay = document.getElementById('overlay');
+
+        listViewBtn.addEventListener('click', () => {
+            listView.classList.remove('hidden');
+            cardView.classList.add('hidden');
+            
+            listViewBtn.classList.add('bg-surface', 'text-primary', 'active-glow');
+            listViewBtn.classList.remove('text-on-surface-variant');
+            
+            cardViewBtn.classList.remove('bg-surface', 'text-primary', 'active-glow');
+            cardViewBtn.classList.add('text-on-surface-variant');
+        });
+
+        cardViewBtn.addEventListener('click', () => {
+            listView.classList.add('hidden');
+            cardView.classList.remove('hidden');
+            
+            cardViewBtn.classList.add('bg-surface', 'text-primary', 'active-glow');
+            cardViewBtn.classList.remove('text-on-surface-variant');
+            
+            listViewBtn.classList.remove('bg-surface', 'text-primary', 'active-glow');
+            listViewBtn.classList.add('text-on-surface-variant');
+        });
+
+        function toggleSidePanel() {
+            const isOpen = !sidePanel.classList.contains('translate-x-full');
+            if (isOpen) {
+                sidePanel.classList.add('translate-x-full');
+                overlay.classList.add('hidden', 'opacity-0', 'pointer-events-none');
+            } else {
+                sidePanel.classList.remove('translate-x-full');
+                overlay.classList.remove('hidden', 'opacity-0', 'pointer-events-none');
+            }
+        }
+
+        // Micro-interaction for table rows
+        document.querySelectorAll('tbody tr').forEach(row => {
+            row.addEventListener('click', (e) => {
+                if (!e.target.closest('button')) {
+                    // row action could go here
+                }
+            });
+        });
+    </script>
+</body></html>

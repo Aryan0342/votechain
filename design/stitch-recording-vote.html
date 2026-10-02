@@ -1,0 +1,413 @@
+<!DOCTYPE html><html class="dark" lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>VoteChain | Recording Your Vote</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&amp;family=Inter:wght@400;500;600&amp;family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&amp;family=Poppins:wght@100..900&amp;display=swap" rel="stylesheet">
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .progress-ring-animation {
+            stroke-dasharray: 440;
+            stroke-dashoffset: 440;
+            animation: ringProgress 10s linear forwards;
+        }
+        @keyframes ringProgress {
+            to { stroke-dashoffset: 88; }
+        }
+        .glow-emerald {
+            box-shadow: 0 0 20px rgba(98, 223, 125, 0.2);
+        }
+        .pulse-soft {
+            animation: pulse-soft 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        @keyframes pulse-soft {
+            0%, 100% { opacity: 1; }
+            50% { opacity: .5; }
+        }
+        .shimmer {
+            background: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.05) 50%, rgba(255,255,255,0) 100%);
+            background-size: 200% 100%;
+            animation: shimmer 2s infinite;
+        }
+        @keyframes shimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-tertiary-fixed-variant": "#5a00c6",
+                        "inverse-on-surface": "#2a3040",
+                        "primary-fixed": "#7ffc97",
+                        "surface-variant": "#2f3445",
+                        "on-surface-variant": "#bdcaba",
+                        "on-primary-fixed-variant": "#005320",
+                        "on-primary-fixed": "#002109",
+                        "on-error": "#690005",
+                        "tertiary": "#d2bbff",
+                        "background": "#0d1322",
+                        "on-secondary-fixed-variant": "#003ea8",
+                        "secondary-fixed": "#dbe1ff",
+                        "outline": "#879485",
+                        "on-background": "#dde2f8",
+                        "secondary": "#b4c5ff",
+                        "secondary-fixed-dim": "#b4c5ff",
+                        "surface-bright": "#33394a",
+                        "surface-dim": "#0d1322",
+                        "error": "#ffb4ab",
+                        "primary": "#62df7d",
+                        "surface-tint": "#62df7d",
+                        "surface-container-low": "#151b2b",
+                        "on-tertiary-fixed": "#25005a",
+                        "secondary-container": "#0053db",
+                        "primary-container": "#1ca64d",
+                        "surface-container-lowest": "#080e1d",
+                        "on-primary": "#003914",
+                        "inverse-primary": "#006e2d",
+                        "error-container": "#93000a",
+                        "surface-container-highest": "#2f3445",
+                        "primary-fixed-dim": "#62df7d",
+                        "inverse-surface": "#dde2f8",
+                        "on-tertiary": "#3f008e",
+                        "on-primary-container": "#003111",
+                        "tertiary-container": "#a476ff",
+                        "tertiary-fixed-dim": "#d2bbff",
+                        "on-secondary-container": "#cdd7ff",
+                        "on-tertiary-container": "#36007d",
+                        "surface-container": "#191f2f",
+                        "outline-variant": "#3e4a3d",
+                        "on-error-container": "#ffdad6",
+                        "tertiary-fixed": "#eaddff",
+                        "surface": "#0d1322",
+                        "on-secondary": "#002a78",
+                        "on-surface": "#dde2f8",
+                        "surface-container-high": "#242a3a",
+                        "on-secondary-fixed": "#00174b"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "unit": "4px",
+                        "margin-desktop": "64px",
+                        "gutter": "24px",
+                        "margin-mobile": "16px",
+                        "max-width": "1200px"
+                    },
+                    "fontFamily": {
+                        "body-md": ["Inter"],
+                        "headline-lg-mobile": ["Poppins"],
+                        "headline-sm": ["Poppins"],
+                        "label-md": ["Inter"],
+                        "headline-lg": ["Poppins"],
+                        "label-lg": ["Inter"],
+                        "body-sm": ["Inter"],
+                        "headline-md": ["Poppins"],
+                        "body-lg": ["Inter"]
+                    },
+                    "fontSize": {
+                        "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                        "headline-lg-mobile": ["30px", {"lineHeight": "36px", "letterSpacing": "-0.01em", "fontWeight": "700"}],
+                        "headline-sm": ["20px", {"lineHeight": "28px", "fontWeight": "600"}],
+                        "label-md": ["12px", {"lineHeight": "16px", "letterSpacing": "0.5px", "fontWeight": "500"}],
+                        "headline-lg": ["40px", {"lineHeight": "48px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                        "label-lg": ["14px", {"lineHeight": "20px", "letterSpacing": "0.1px", "fontWeight": "600"}],
+                        "body-sm": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                        "headline-md": ["28px", {"lineHeight": "36px", "fontWeight": "600"}],
+                        "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+</head>
+<body class="bg-background text-on-surface min-h-screen flex flex-col font-body-md overflow-x-hidden">
+<!-- TopAppBar -->
+<header class="w-full top-0 sticky z-50 border-b border-outline-variant bg-surface shadow-sm flex items-center justify-between px-margin-mobile h-16">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-primary" data-icon="shield">shield</span>
+<h1 class="font-headline-sm text-headline-sm font-bold tracking-tighter text-primary">VOX SECURE</h1>
+</div>
+<!-- Trailing icon removed as per requirement -->
+</header>
+<main class="flex-1 w-full max-w-[1200px] mx-auto px-margin-mobile py-8 flex flex-col items-center">
+<!-- Heading Section -->
+<div class="text-center mb-10">
+<h2 class="font-headline-md text-headline-md text-on-surface mb-2">Recording Your Vote</h2>
+<p class="font-body-md text-on-surface-variant max-w-md mx-auto">Please wait while your vote is securely recorded on the blockchain.</p>
+</div>
+<!-- Center Visualization -->
+<div class="relative w-64 h-64 md:w-80 md:h-80 mb-12 flex items-center justify-center">
+<!-- Progress Ring Background -->
+<svg class="absolute inset-0 w-full h-full -rotate-90" viewBox="0 0 160 160">
+<circle class="text-surface-container-high" cx="80" cy="80" fill="transparent" r="70" stroke="currentColor" stroke-width="4"></circle>
+<circle class="progress-ring-animation" cx="80" cy="80" fill="transparent" r="70" stroke="#62df7d" stroke-linecap="round" stroke-width="4"></circle>
+</svg>
+<!-- Shader Container -->
+<div class="relative w-[85%] h-[85%] rounded-full overflow-hidden border border-primary/20 glow-emerald">
+<!-- STITCH_SHADER_START:ANIMATION_60 class="w-full h-full" -->
+<div class="w-full h-full" style="display:block;">
+<canvas id="shader-canvas-ANIMATION_60" style="display:block;width:100%;height:100%"></canvas>
+<script>
+(function() {
+  const canvas = document.getElementById('shader-canvas-ANIMATION_60');
+
+  // Sync the WebGL drawing-buffer size with the CSS-driven layout size.
+  // This fires on initial layout and whenever the element is resized.
+  function syncSize() {
+    const w = canvas.clientWidth  || 1280;
+    const h = canvas.clientHeight || 720;
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width  = w;
+      canvas.height = h;
+    }
+  }
+  if (typeof ResizeObserver !== 'undefined') {
+    new ResizeObserver(syncSize).observe(canvas);
+  }
+  syncSize();
+
+  const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
+  if (!gl) return;
+  const vs = `attribute vec2 a_position;
+varying vec2 v_texCoord;
+void main() {
+  v_texCoord = a_position * 0.5 + 0.5;
+  gl_Position = vec4(a_position, 0.0, 1.0);
+}`;
+  const fs = `precision highp float;
+varying vec2 v_texCoord;
+uniform float u_time;
+uniform vec2 u_resolution;
+
+float line(vec2 p, vec2 a, vec2 b, float width) {
+    vec2 pa = p - a, ba = b - a;
+    float h = clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0);
+    return smoothstep(width, 0.0, length(pa - ba * h));
+}
+
+void main() {
+    vec2 uv = v_texCoord;
+    vec2 p = uv - 0.5;
+    p.x *= u_resolution.x / u_resolution.y;
+    
+    vec3 color = vec3(0.0);
+    
+    // Core scanning ring
+    float d = length(p);
+    float ring = smoothstep(0.01, 0.0, abs(d - 0.35));
+    float pulse = 0.5 + 0.5 * sin(u_time * 2.0);
+    color += vec3(0.086, 0.639, 0.29) * ring * (0.5 + pulse * 0.5); // Emerald Green
+    
+    // Rotating nodes/data points
+    for(int i=0; i<6; i++) {
+        float angle = u_time * 0.5 + float(i) * 1.047; // 60 degrees in radians
+        vec2 pos = vec2(cos(angle), sin(angle)) * 0.35;
+        float node = smoothstep(0.03, 0.0, length(p - pos));
+        color += vec3(0.145, 0.388, 0.922) * node; // Royal Blue
+        
+        // Connecting lines to center
+        float l = line(p, vec2(0.0), pos, 0.002);
+        color += vec3(0.145, 0.388, 0.922) * l * 0.3;
+    }
+    
+    // Inner pulse core
+    float core = smoothstep(0.15, 0.0, d);
+    color += vec3(0.086, 0.639, 0.29) * core * (0.2 + 0.1 * sin(u_time * 5.0));
+    
+    // Add some noise/digital artifacts
+    float grain = fract(sin(dot(uv, vec2(12.9898, 78.233))) * 43758.5453);
+    color += grain * 0.03;
+    
+    gl_FragColor = vec4(color, 1.0);
+}`;
+  function cs(type, src) {
+    const s = gl.createShader(type);
+    gl.shaderSource(s, src);
+    gl.compileShader(s);
+    return s;
+  }
+  const prog = gl.createProgram();
+  gl.attachShader(prog, cs(gl.VERTEX_SHADER, vs));
+  gl.attachShader(prog, cs(gl.FRAGMENT_SHADER, fs));
+  gl.linkProgram(prog);
+  gl.useProgram(prog);
+  const buf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
+  const pos = gl.getAttribLocation(prog, 'a_position');
+  gl.enableVertexAttribArray(pos);
+  gl.vertexAttribPointer(pos, 2, gl.FLOAT, false, 0, 0);
+  const uTime = gl.getUniformLocation(prog, 'u_time');
+  const uRes = gl.getUniformLocation(prog, 'u_resolution');
+  const uMouse = gl.getUniformLocation(prog, 'u_mouse');
+
+  // u_mouse is in pixel coordinates matching u_resolution (ShaderToy convention).
+  // Shaders that need normalized coords should use: u_mouse / u_resolution.
+  let mouse = { x: canvas.width / 2, y: canvas.height / 2 };
+  window.addEventListener('mousemove', (event) => {
+    const rect = canvas.getBoundingClientRect();
+    if (rect.width && rect.height) {
+      const nx = (event.clientX - rect.left) / rect.width;
+      const ny = 1.0 - (event.clientY - rect.top) / rect.height;
+      mouse.x = nx * canvas.width;
+      mouse.y = ny * canvas.height;
+    }
+  });
+
+  function render(t) {
+    if (typeof ResizeObserver === 'undefined') syncSize();
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    if (uTime) gl.uniform1f(uTime, t * 0.001);
+    if (uRes) gl.uniform2f(uRes, canvas.width, canvas.height);
+    if (uMouse) gl.uniform2f(uMouse, mouse.x, mouse.y);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    requestAnimationFrame(render);
+  }
+  render(0);
+})();
+</script>
+</div>
+<!-- STITCH_SHADER_END:ANIMATION_60 -->
+<!-- Overlay Isometric Illustration -->
+<div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+<div class="relative w-24 h-24 md:w-32 md:h-32">
+<!-- Simulated Isometric Block with pure CSS/Divs -->
+<div class="absolute inset-0 flex items-center justify-center">
+<span class="material-symbols-outlined text-[64px] md:text-[80px] text-primary drop-shadow-[0_0_15px_rgba(98,223,125,0.6)]" data-icon="deployed_code">deployed_code</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Processing Stages -->
+<div class="w-full max-w-md space-y-6 mb-12">
+<div class="flex items-center gap-4">
+<div class="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center">
+<span class="material-symbols-outlined text-primary text-[20px]" data-icon="check_circle" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+</div>
+<div>
+<p class="font-label-lg text-label-lg text-on-surface">Face Verified</p>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<div class="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center">
+<span class="material-symbols-outlined text-primary text-[20px]" data-icon="check_circle" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+</div>
+<div>
+<p class="font-label-lg text-label-lg text-on-surface">Vote Encrypted</p>
+</div>
+</div>
+<div class="flex items-center gap-4 relative">
+<!-- Vertical Line for checklist feel -->
+<div class="absolute left-[15px] -top-10 w-[2px] h-10 bg-primary/30"></div>
+<div class="w-8 h-8 rounded-full bg-primary-container flex items-center justify-center pulse-soft">
+<span class="material-symbols-outlined text-on-primary-container text-[18px]" data-icon="history_edu">history_edu</span>
+</div>
+<div>
+<p class="font-label-lg text-label-lg text-primary">Writing Smart Contract</p>
+<p class="font-label-md text-label-md text-on-surface-variant">Transaction pending propagation...</p>
+</div>
+</div>
+<div class="flex items-center gap-4 relative">
+<div class="absolute left-[15px] -top-10 w-[2px] h-10 bg-outline-variant/30"></div>
+<div class="w-8 h-8 rounded-full bg-surface-container-high flex items-center justify-center">
+<div class="w-2 h-2 rounded-full bg-on-surface-variant/30"></div>
+</div>
+<div>
+<p class="font-label-lg text-label-lg text-on-surface-variant">Blockchain Confirmation</p>
+</div>
+</div>
+</div>
+<!-- Transaction Details Card -->
+<div class="w-full max-w-md bg-surface-container rounded-xl p-6 border border-outline-variant/10 relative overflow-hidden">
+<div class="absolute top-0 right-0 p-4 shimmer pointer-events-none w-full h-full"></div>
+<div class="flex justify-between items-center mb-6">
+<h3 class="font-label-lg text-label-lg text-on-surface-variant uppercase tracking-wider">Transaction Status</h3>
+<span class="px-3 py-1 rounded-full bg-tertiary-container/20 text-tertiary text-xs font-bold uppercase tracking-widest flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-tertiary animate-pulse"></span>
+                    Pending
+                </span>
+</div>
+<div class="space-y-4">
+<div class="flex justify-between items-center border-b border-outline-variant/10 pb-3">
+<span class="font-label-md text-label-md text-on-surface-variant">Network</span>
+<span class="font-body-sm text-body-sm text-on-surface flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]" data-icon="hub">hub</span>
+                        Ethereum Sepolia Testnet
+                    </span>
+</div>
+<div class="flex justify-between items-center">
+<span class="font-label-md text-label-md text-on-surface-variant">Estimated Time</span>
+<span class="font-body-sm text-body-sm text-on-surface">5–10 Seconds</span>
+</div>
+</div>
+</div>
+<!-- Security Notice -->
+<div class="mt-auto pt-12 pb-24 text-center">
+<div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-error-container/10 border border-error-container/20">
+<span class="material-symbols-outlined text-error text-[18px]" data-icon="gpp_maybe">gpp_maybe</span>
+<p class="font-body-sm text-body-sm text-error/80">Your vote cannot be modified once confirmed.</p>
+</div>
+</div>
+</main>
+<!-- Bottom Navigation Bar -->
+<!-- Note: History is marked as active to represent the 'transition' towards recording state -->
+<nav class="fixed bottom-0 left-0 w-full flex justify-around items-center pt-2 pb-6 px-4 bg-surface-container border-t border-outline-variant/10 shadow-[0_-4px_10px_rgba(0,0,0,0.3)] z-50 opacity-50 pointer-events-none">
+<div class="flex flex-col items-center justify-center text-on-surface-variant">
+<span class="material-symbols-outlined" data-icon="how_to_vote">how_to_vote</span>
+<span class="font-label-md text-label-md">Elections</span>
+</div>
+<div class="flex flex-col items-center justify-center text-on-surface-variant">
+<span class="material-symbols-outlined" data-icon="account_balance_wallet">account_balance_wallet</span>
+<span class="font-label-md text-label-md">Wallet</span>
+</div>
+<div class="flex flex-col items-center justify-center text-on-surface-variant">
+<span class="material-symbols-outlined" data-icon="fingerprint">fingerprint</span>
+<span class="font-label-md text-label-md">Identity</span>
+</div>
+<div class="flex flex-col items-center justify-center bg-primary-container text-on-primary-container rounded-full px-5 py-1">
+<span class="material-symbols-outlined" data-icon="history">history</span>
+<span class="font-label-md text-label-md">History</span>
+</div>
+</nav>
+<script>
+        // Minimal interaction: Handle simple state updates or countdowns if needed
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log('Blockchain processing simulation active.');
+            // Add a slight tilt effect to the card on hover if it wasn't disabled
+            const card = document.querySelector('.bg-surface-container');
+            if(card) {
+                card.addEventListener('mousemove', (e) => {
+                    const rect = card.getBoundingClientRect();
+                    const x = e.clientX - rect.left;
+                    const y = e.clientY - rect.top;
+                    const centerX = rect.width / 2;
+                    const centerY = rect.height / 2;
+                    const rotateX = (y - centerY) / 20;
+                    const rotateY = (centerX - x) / 20;
+                    card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+                });
+                card.addEventListener('mouseleave', () => {
+                    card.style.transform = `perspective(1000px) rotateX(0deg) rotateY(0deg)`;
+                });
+            }
+        });
+    </script>
+</body></html>

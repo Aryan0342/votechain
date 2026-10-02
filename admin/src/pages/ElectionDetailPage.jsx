@@ -1,21 +1,24 @@
-import { useEffect, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { electionApi } from '../api/endpoints';
+import CandidateDrawer from '../components/CandidateDrawer';
+import ElectionResults from '../components/ElectionResults';
 import {
+  Avatar,
   Button,
   Card,
+  ConfirmModal,
   EmptyState,
   ErrorAlert,
   Field,
+  Icon,
+  IconButton,
   Loading,
-  Modal,
   PageHeader,
   StatusBadge,
 } from '../components/ui';
-import { formatDateTime, fromLocalInput, initials, toLocalInput } from '../utils/format';
-
-const EMPTY_CANDIDATE = { name: '', party: '', symbol: '', manifesto: '' };
-const STARTED_PHASES = ['active', 'ended'];
+import { candidateLockReason, candidateRemoveReason, STARTED_PHASES } from '../utils/electionRules';
+import { formatDateTime, formatNumber, fromLocalInput, toLocalInput } from '../utils/format';
 
 function ElectionForm({ election, onSaved, submitLabel }) {
   const [form, setForm] = useState({
@@ -60,7 +63,7 @@ function ElectionForm({ election, onSaved, submitLabel }) {
       <Field label="Title" value={form.title} onChange={set('title')} maxLength={160} required />
       <Field
         label="Description"
-        multiline
+        as="textarea"
         value={form.description}
         onChange={set('description')}
         maxLength={2000}
@@ -91,111 +94,13 @@ function ElectionForm({ election, onSaved, submitLabel }) {
   );
 }
 
-function CandidateModal({ election, candidate, onClose, onSaved }) {
-  const [form, setForm] = useState(candidate ? { ...EMPTY_CANDIDATE, ...candidate } : EMPTY_CANDIDATE);
-  const [error, setError] = useState(null);
-  const [saving, setSaving] = useState(false);
-
-  const set = (key) => (event) => setForm({ ...form, [key]: event.target.value });
-
-  const save = async () => {
-    setSaving(true);
-    setError(null);
-    const body = {
-      name: form.name.trim(),
-      party: form.party.trim(),
-      symbol: form.symbol.trim(),
-      manifesto: form.manifesto.trim(),
-    };
-
-    try {
-      const { election: saved } = candidate
-        ? await electionApi.updateCandidate(election._id, candidate._id, body)
-        : await electionApi.addCandidate(election._id, body);
-      onSaved(saved);
-    } catch (err) {
-      setError(err);
-      setSaving(false);
-    }
-  };
-
-  return (
-    <Modal
-      title={candidate ? 'Edit candidate' : 'Add candidate'}
-      onClose={onClose}
-      actions={
-        <>
-          <Button variant="secondary" onClick={onClose}>
-            Cancel
-          </Button>
-          <Button loading={saving} disabled={!form.name.trim()} onClick={save}>
-            {candidate ? 'Save' : 'Add candidate'}
-          </Button>
-        </>
-      }
-    >
-      <ErrorAlert error={error} />
-      <Field label="Name" value={form.name} onChange={set('name')} maxLength={120} autoFocus required />
-      <div className="grid-2">
-        <Field label="Party (optional)" value={form.party} onChange={set('party')} maxLength={120} />
-        <Field label="Symbol (optional)" value={form.symbol} onChange={set('symbol')} maxLength={60} />
-      </div>
-      <Field
-        label="Manifesto (optional)"
-        multiline
-        value={form.manifesto}
-        onChange={set('manifesto')}
-        maxLength={2000}
-      />
-    </Modal>
-  );
-}
-
-function ConfirmModal({ title, message, confirmLabel, variant = 'primary', onConfirm, onClose }) {
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState(null);
-
-  const confirm = async () => {
-    setBusy(true);
-    setError(null);
-    try {
-      await onConfirm();
-    } catch (err) {
-      setError(err);
-      setBusy(false);
-    }
-  };
-
-  return (
-    <Modal
-      title={title}
-      onClose={onClose}
-      actions={
-        <>
-          <Button variant="secondary" onClick={onClose}>
-            Cancel
-          </Button>
-          <Button variant={variant} loading={busy} onClick={confirm}>
-            {confirmLabel}
-          </Button>
-        </>
-      }
-    >
-      <ErrorAlert error={error} />
-      <p className="text-secondary" style={{ margin: 0 }}>
-        {message}
-      </p>
-    </Modal>
-  );
-}
-
 function StatusActions({ election, onConfirm }) {
   const { phase, candidates } = election;
 
   if (phase === 'draft') {
     return (
       <div className="row">
-        <Button variant="secondary" icon="delete" onClick={() => onConfirm('delete')}>
+        <Button variant="danger-outline" icon="delete" onClick={() => onConfirm('delete')}>
           Delete
         </Button>
         <Button
@@ -263,14 +168,43 @@ const CONFIRMATIONS = {
   },
 };
 
+function PublishChecklist({ election }) {
+  const enough = election.candidates.length >= 2;
+  const future = new Date(election.startDate) > new Date();
+  const items = [
+    { ok: enough, label: `At least two candidates (${election.candidates.length}/2)` },
+    { ok: future, label: 'Start time is in the future' },
+  ];
+
+  return (
+    <Card title="Ready to publish?" subtitle="Drafts are hidden from voters until published">
+      <ul className="timeline">
+        {items.map((item) => (
+          <li key={item.label}>
+            <span className={`icon tone-${item.ok ? 'success' : 'warning'}`} aria-hidden="true">
+              {item.ok ? 'check' : 'priority_high'}
+            </span>
+            <div>
+              <strong>{item.label}</strong>
+              <span>{item.ok ? 'Done' : 'Required before publishing'}</span>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </Card>
+  );
+}
+
 export default function ElectionDetailPage() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
   const isNew = id === 'new';
+  const resultsRef = useRef(null);
 
   const [election, setElection] = useState(null);
   const [error, setError] = useState(null);
-  const [candidateModal, setCandidateModal] = useState(null);
+  const [candidateDrawer, setCandidateDrawer] = useState(null);
   const [confirming, setConfirming] = useState(null);
 
   useEffect(() => {
@@ -282,12 +216,25 @@ export default function ElectionDetailPage() {
       .catch(setError);
   }, [id, isNew]);
 
+  useEffect(() => {
+    if (election && location.hash === '#results') {
+      resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }, [election, location.hash]);
+
   if (isNew) {
     return (
       <>
-        <PageHeader title="New election" subtitle="Elections start as drafts" back={{ to: '/elections', label: 'Elections' }} />
-        <Card>
-          <ElectionForm submitLabel="Create draft" onSaved={(saved) => navigate(`/elections/${saved._id}`, { replace: true })} />
+        <PageHeader
+          title="Create Election"
+          subtitle="Elections start as drafts. Add candidates, then publish."
+          back={{ to: '/elections', label: 'Election Management' }}
+        />
+        <Card title="Election details">
+          <ElectionForm
+            submitLabel="Create draft"
+            onSaved={(saved) => navigate(`/elections/${saved._id}`, { replace: true })}
+          />
         </Card>
       </>
     );
@@ -297,12 +244,15 @@ export default function ElectionDetailPage() {
   if (!election) return <Loading />;
 
   const closed = election.phase === 'closed';
-  const candidatesLocked = closed || STARTED_PHASES.includes(election.phase);
-  const confirmation = confirming && CONFIRMATIONS[confirming];
+  const lockReason = candidateLockReason(election);
+  const removeReason = candidateRemoveReason(election);
+  const confirmation = typeof confirming === 'string' && CONFIRMATIONS[confirming];
+  // Mutation responses omit the admin-only vote count; keep the last known one.
+  const keepVotes = (saved) => setElection({ ...saved, votesCast: election.votesCast });
 
   const removeCandidate = async (candidate) => {
     const { election: saved } = await electionApi.removeCandidate(election._id, candidate._id);
-    setElection(saved);
+    keepVotes(saved);
     setConfirming(null);
   };
 
@@ -310,87 +260,121 @@ export default function ElectionDetailPage() {
     <>
       <PageHeader
         title={election.title}
-        subtitle={`${formatDateTime(election.startDate)} – ${formatDateTime(election.endDate)}`}
-        back={{ to: '/elections', label: 'Elections' }}
-        actions={
-          <div className="row">
+        eyebrow={<span className="mono">ID: {election._id.slice(-6).toUpperCase()}</span>}
+        subtitle={
+          <>
             <StatusBadge status={election.phase} />
-            <StatusActions election={election} onConfirm={setConfirming} />
-          </div>
+            <Icon name="event" />
+            {formatDateTime(election.startDate)} – {formatDateTime(election.endDate)}
+            {election.phase !== 'draft' && (
+              <>
+                <Icon name="how_to_vote" />
+                <strong>{formatNumber(election.votesCast)} votes</strong>
+              </>
+            )}
+          </>
         }
+        back={{ to: '/elections', label: 'Election Management' }}
+        actions={<StatusActions election={election} onConfirm={setConfirming} />}
       />
 
       {election.phase === 'draft' && election.candidates.length < 2 && (
-        <div className="alert alert-info">Add at least two candidates to publish this election.</div>
+        <div className="alert alert-info">
+          <Icon name="info" />
+          <span>Add at least two candidates to publish this election.</span>
+        </div>
       )}
 
-      <Card title="Details">
-        {closed ? (
-          <dl className="detail-list">
-            <dt>Description</dt>
-            <dd>{election.description || '—'}</dd>
-            <dt>Starts</dt>
-            <dd>{formatDateTime(election.startDate)}</dd>
-            <dt>Ends</dt>
-            <dd>{formatDateTime(election.endDate)}</dd>
-          </dl>
-        ) : (
-          <ElectionForm key={election.updatedAt} election={election} submitLabel="Save changes" onSaved={setElection} />
-        )}
-      </Card>
+      <div className="detail-layout">
+        <div>
+          <Card title="Details">
+            {closed ? (
+              <dl className="detail-list">
+                <dt>Description</dt>
+                <dd>{election.description || '—'}</dd>
+                <dt>Starts</dt>
+                <dd>{formatDateTime(election.startDate)}</dd>
+                <dt>Ends</dt>
+                <dd>{formatDateTime(election.endDate)}</dd>
+              </dl>
+            ) : (
+              <ElectionForm key={election.updatedAt} election={election} submitLabel="Save changes" onSaved={keepVotes} />
+            )}
+          </Card>
 
-      <Card
-        title={`Candidates (${election.candidates.length})`}
-        actions={
-          !candidatesLocked && (
-            <Button variant="secondary" icon="person_add" onClick={() => setCandidateModal({})}>
-              Add candidate
-            </Button>
-          )
-        }
-      >
-        {candidatesLocked && !closed && (
-          <div className="alert alert-info" style={{ marginBottom: 16 }}>
-            Candidates are locked because voting has started.
-          </div>
-        )}
-        {election.candidates.length === 0 ? (
-          <EmptyState icon="group" title="No candidates yet" />
-        ) : (
-          <div className="candidate-list">
-            {election.candidates.map((candidate) => (
-              <div className="candidate" key={candidate._id}>
-                <div className="candidate-avatar">{initials(candidate.name)}</div>
-                <div className="candidate-body">
-                  <strong>{candidate.name}</strong>
-                  <p>{[candidate.party, candidate.symbol && `Symbol: ${candidate.symbol}`].filter(Boolean).join(' · ') || 'Independent'}</p>
-                  {candidate.manifesto && <p>{candidate.manifesto}</p>}
-                </div>
-                {!candidatesLocked && (
-                  <div className="row" style={{ gap: 4 }}>
-                    <Button variant="ghost" icon="edit" aria-label={`Edit ${candidate.name}`} onClick={() => setCandidateModal({ candidate })} />
-                    <Button
-                      variant="ghost"
-                      icon="delete"
-                      aria-label={`Remove ${candidate.name}`}
-                      onClick={() => setConfirming({ candidate })}
-                    />
-                  </div>
-                )}
+          <Card
+            title={`Candidates (${election.candidates.length})`}
+            actions={
+              !lockReason && (
+                <Button variant="tonal" icon="person_add" onClick={() => setCandidateDrawer({})}>
+                  Add candidate
+                </Button>
+              )
+            }
+          >
+            {lockReason && !closed && (
+              <div className="alert alert-info" style={{ marginBottom: 16 }}>
+                <Icon name="lock" />
+                <span>Candidates are locked because voting has started.</span>
               </div>
-            ))}
-          </div>
-        )}
-      </Card>
+            )}
+            {election.candidates.length === 0 ? (
+              <EmptyState icon="group" title="No candidates yet" />
+            ) : (
+              <div className="candidate-list">
+                {election.candidates.map((candidate) => (
+                  <div className="candidate" key={candidate._id}>
+                    <Avatar name={candidate.name} size={44} />
+                    <div className="candidate-body">
+                      <strong>{candidate.name}</strong>
+                      <p>
+                        {[candidate.party || 'Independent', candidate.symbol && `Symbol: ${candidate.symbol}`]
+                          .filter(Boolean)
+                          .join(' · ')}
+                      </p>
+                      {candidate.manifesto && <p>{candidate.manifesto}</p>}
+                    </div>
+                    {!lockReason && (
+                      <div className="row" style={{ gap: 4, flexWrap: 'nowrap' }}>
+                        <IconButton
+                          icon="edit"
+                          label={`Edit ${candidate.name}`}
+                          onClick={() => setCandidateDrawer({ candidate })}
+                        />
+                        <IconButton
+                          icon="delete"
+                          tone="danger"
+                          label={`Remove ${candidate.name}`}
+                          title={removeReason || `Remove ${candidate.name}`}
+                          disabled={Boolean(removeReason)}
+                          onClick={() => setConfirming({ candidate })}
+                        />
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+          </Card>
+        </div>
 
-      {candidateModal && (
-        <CandidateModal
+        <div ref={resultsRef} id="results">
+          {election.phase === 'draft' ? (
+            <PublishChecklist election={election} />
+          ) : (
+            <ElectionResults key={`${election._id}-${election.updatedAt}`} electionId={election._id} />
+          )}
+        </div>
+      </div>
+
+      {candidateDrawer && (
+        <CandidateDrawer
           election={election}
-          candidate={candidateModal.candidate}
-          onClose={() => setCandidateModal(null)}
+          candidate={candidateDrawer.candidate}
+          onClose={() => setCandidateDrawer(null)}
           onSaved={(saved) => {
-            setElection(saved);
-            setCandidateModal(null);
+            keepVotes(saved);
+            setCandidateDrawer(null);
           }}
         />
       )}
@@ -416,7 +400,7 @@ export default function ElectionDetailPage() {
               navigate('/elections', { replace: true });
               return;
             }
-            setElection(result.election);
+            keepVotes(result.election);
             setConfirming(null);
           }}
         />

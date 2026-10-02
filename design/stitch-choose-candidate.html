@@ -1,0 +1,285 @@
+<!DOCTYPE html><html class="dark" lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>VoteChain - Choose Your Candidate</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&amp;family=Inter:wght@400;500;600&amp;family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&amp;family=Poppins:wght@100..900&amp;display=swap" rel="stylesheet">
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "surface-container-high": "#242a3a",
+                    "on-tertiary-fixed-variant": "#5a00c6",
+                    "on-primary-fixed": "#002109",
+                    "on-background": "#dde2f8",
+                    "on-primary-container": "#003111",
+                    "on-tertiary": "#3f008e",
+                    "error-container": "#93000a",
+                    "primary-fixed-dim": "#62df7d",
+                    "surface-container-lowest": "#080e1d",
+                    "on-primary-fixed-variant": "#005320",
+                    "inverse-on-surface": "#2a3040",
+                    "on-secondary-fixed": "#00174b",
+                    "on-primary": "#003914",
+                    "primary-container": "#1ca64d",
+                    "tertiary": "#d2bbff",
+                    "surface-variant": "#2f3445",
+                    "surface-bright": "#33394a",
+                    "on-error-container": "#ffdad6",
+                    "tertiary-fixed-dim": "#d2bbff",
+                    "primary-fixed": "#7ffc97",
+                    "on-tertiary-container": "#36007d",
+                    "inverse-surface": "#dde2f8",
+                    "on-tertiary-fixed": "#25005a",
+                    "surface-container": "#191f2f",
+                    "secondary-fixed-dim": "#b4c5ff",
+                    "inverse-primary": "#006e2d",
+                    "secondary-container": "#0053db",
+                    "on-secondary": "#002a78",
+                    "background": "#0d1322",
+                    "surface-container-low": "#151b2b",
+                    "surface-container-highest": "#2f3445",
+                    "tertiary-container": "#a476ff",
+                    "on-secondary-container": "#cdd7ff",
+                    "secondary-fixed": "#dbe1ff",
+                    "on-surface-variant": "#bdcaba",
+                    "on-error": "#690005",
+                    "surface-dim": "#0d1322",
+                    "secondary": "#b4c5ff",
+                    "outline": "#879485",
+                    "on-secondary-fixed-variant": "#003ea8",
+                    "error": "#ffb4ab",
+                    "surface-tint": "#62df7d",
+                    "outline-variant": "#3e4a3d",
+                    "on-surface": "#dde2f8",
+                    "surface": "#0d1322",
+                    "primary": "#62df7d",
+                    "tertiary-fixed": "#eaddff"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "gutter": "24px",
+                    "max-width": "1200px",
+                    "unit": "4px",
+                    "margin-mobile": "16px",
+                    "margin-desktop": "64px"
+            },
+            "fontFamily": {
+                    "headline-md": ["Poppins"],
+                    "headline-sm": ["Poppins"],
+                    "headline-lg-mobile": ["Poppins"],
+                    "body-sm": ["Inter"],
+                    "label-md": ["Inter"],
+                    "headline-lg": ["Poppins"],
+                    "body-lg": ["Inter"],
+                    "label-lg": ["Inter"],
+                    "body-md": ["Inter"]
+            },
+            "fontSize": {
+                    "headline-md": ["28px", {"lineHeight": "36px", "fontWeight": "600"}],
+                    "headline-sm": ["20px", {"lineHeight": "28px", "fontWeight": "600"}],
+                    "headline-lg-mobile": ["30px", {"lineHeight": "36px", "letterSpacing": "-0.01em", "fontWeight": "700"}],
+                    "body-sm": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                    "label-md": ["12px", {"lineHeight": "16px", "letterSpacing": "0.5px", "fontWeight": "500"}],
+                    "headline-lg": ["40px", {"lineHeight": "48px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                    "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}],
+                    "label-lg": ["14px", {"lineHeight": "20px", "letterSpacing": "0.1px", "fontWeight": "600"}],
+                    "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .candidate-card-selected {
+            border: 2px solid #62df7d !important;
+            box-shadow: 0px 0px 15px rgba(98, 223, 125, 0.2);
+        }
+        .backdrop-blur-nav {
+            backdrop-filter: blur(12px);
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-background font-body-md min-h-screen">
+<!-- Top Navigation Bar -->
+<header class="w-full top-0 sticky bg-surface-container-low dark:bg-surface-container-low shadow-sm flex justify-between items-center px-gutter py-4 z-40">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-primary dark:text-primary" style="font-variation-settings: 'FILL' 1;">verified_user</span>
+<span class="font-headline-md text-headline-md font-bold text-primary dark:text-primary">VoteChain</span>
+</div>
+<div class="flex items-center gap-4">
+<span class="material-symbols-outlined text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-highest/10 transition-all duration-200 p-2 rounded-full cursor-pointer">notifications</span>
+</div>
+</header>
+<main class="max-w-max-width mx-auto px-margin-mobile md:px-gutter pt-8 pb-32">
+<!-- Header Section -->
+<section class="mb-8">
+<h1 class="font-headline-lg-mobile md:font-headline-lg text-headline-lg-mobile md:text-headline-lg text-on-surface mb-2">Choose Your Candidate</h1>
+<p class="font-body-lg text-body-lg text-on-surface-variant">Select one candidate to continue.</p>
+</section>
+<!-- Candidate Grid/List -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+<!-- Candidate Card 1 (Selected) -->
+<div class="candidate-card candidate-card-selected relative bg-surface-container-low border border-white/10 rounded-xl p-6 cursor-pointer transition-all duration-300 hover:shadow-md" onclick="selectCandidate(this)">
+<div class="flex items-start justify-between mb-4">
+<div class="relative">
+<div class="w-20 h-20 rounded-full overflow-hidden border-2 border-primary/20">
+<img class="w-full h-full object-cover" data-alt="A professional studio portrait of a man in his late 40s named Arslan Khalid. He has a warm, confident expression and is wearing a dark charcoal suit with a crisp white shirt. The background is a soft, out-of-focus modern office setting with cool blue tones and minimal geometric lines, creating a high-trust institutional feel consistent with a national leader." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDn3gYSlC-rLi7imXPBzXSgEj_qNIqbsqkqJCewwanRCRNhvRFPRGn4eSg2T9uRo7ixO1LRL-gQ5139JkzQ340mLuUXRC1ddMxgL7CVYGRbMFOyOHct5m5gKjxWaUCmOjbl08s0ZphUK1MlvOvc6JgdDiwB5Jk55rsgtZQpYPXfHC3ZbieBEPDtn79vGfC3mqIFnVt5JYadKs6k7c9Pq6Aciy9q-aCPqByScMjG1PV1WP8UWk3ybuIMcPuHTOF6IZqVz-6FiPnMhiM">
+</div>
+<div class="absolute -bottom-1 -right-1 bg-primary text-on-primary rounded-full p-0.5 flex items-center justify-center shadow-lg">
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+</div>
+</div>
+<div class="flex flex-col items-end">
+<span class="px-3 py-1 rounded-full bg-primary-container/20 text-primary font-label-md text-label-md border border-primary/30 mb-2">Verified</span>
+<div class="w-2 h-8 rounded-full bg-primary shadow-[0_0_10px_rgba(98,223,125,0.4)]"></div>
+</div>
+</div>
+<div class="space-y-1">
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Arslan Khalid</h3>
+<p class="font-label-lg text-label-lg text-primary uppercase tracking-wider">Progressive Alliance</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant italic mb-3">National Assembly 2024</p>
+<p class="font-body-md text-body-md text-on-surface/80 line-clamp-2 mt-4">"Dedicated to digital transparency and economic growth through blockchain innovation."</p>
+</div>
+<div class="mt-6 flex items-center justify-between">
+<button class="text-secondary font-label-lg text-label-lg hover:underline transition-all">View Profile</button>
+<span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">how_to_vote</span>
+</div>
+</div>
+<!-- Candidate Card 2 -->
+<div class="candidate-card relative bg-surface-container-low border border-white/10 rounded-xl p-6 cursor-pointer transition-all duration-300 hover:bg-surface-container-high" onclick="selectCandidate(this)">
+<div class="flex items-start justify-between mb-4">
+<div class="relative">
+<div class="w-20 h-20 rounded-full overflow-hidden border-2 border-secondary/20">
+<img class="w-full h-full object-cover" data-alt="A sophisticated portrait of Sarah Ahmed, a woman in her early 50s with a visionary gaze. She is wearing professional attire with a silk scarf in royal blue. The lighting is soft and cinematic, with a deep navy background that implies security and transparency. The visual style is premium and minimalist, suitable for a high-stakes digital voting application." src="https://lh3.googleusercontent.com/aida-public/AB6AXuA3dkDIr1O6Z0CZkkmqJAtcuqrBm31_n2RHsD6OK8lF985Zk6Ii_o01vEs-fxS7dlkgzSjgsDeZz_bufA7wKCptn1j0kC97Ua02gaLupVxQORap-VeCnxUF1GdaAyX9nvg5xq-If5LyG5qeaABSGKF1JfbvcoigbeNEqZuSpKh4QgOvi5geSIabZlnsnsxew7v-PN-DasVxKkeOQQqlaF14HXVwp3EGSt7bolSaf1yvFrqsJ6QK8VXSeBmiFpSUong5T2K0O343D74">
+</div>
+<div class="absolute -bottom-1 -right-1 bg-secondary text-on-secondary rounded-full p-0.5 flex items-center justify-center">
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+</div>
+</div>
+<div class="flex flex-col items-end">
+<span class="px-3 py-1 rounded-full bg-secondary-container/20 text-secondary font-label-md text-label-md border border-secondary/30 mb-2">Verified</span>
+<div class="w-2 h-8 rounded-full bg-secondary"></div>
+</div>
+</div>
+<div class="space-y-1">
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Sarah Ahmed</h3>
+<p class="font-label-lg text-label-lg text-secondary uppercase tracking-wider">National Unity</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant italic mb-3">National Assembly 2024</p>
+<p class="font-body-md text-body-md text-on-surface/80 line-clamp-2 mt-4">"Empowering every citizen with secure, decentralized infrastructure for a fair future."</p>
+</div>
+<div class="mt-6 flex items-center justify-between">
+<button class="text-secondary font-label-lg text-label-lg hover:underline transition-all">View Profile</button>
+<span class="material-symbols-outlined text-on-surface-variant">how_to_vote</span>
+</div>
+</div>
+<!-- Candidate Card 3 -->
+<div class="candidate-card relative bg-surface-container-low border border-white/10 rounded-xl p-6 cursor-pointer transition-all duration-300 hover:bg-surface-container-high" onclick="selectCandidate(this)">
+<div class="flex items-start justify-between mb-4">
+<div class="relative">
+<div class="w-20 h-20 rounded-full overflow-hidden border-2 border-tertiary/20">
+<img class="w-full h-full object-cover" data-alt="A focused close-up portrait of Elias Vance, a charismatic man in his 30s. He is dressed in a modern navy blue tech-style jacket, looking directly into the camera with an expression of integrity. The background is a clean, dark gradient with hints of emerald green light reflections, evoking a sense of technological advancement and institutional safety." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAu66rQ7iVT0eNiI509yxToj9PnXsxShzvo3ApBmukJzxFGnVdXSTK69YCs2enQdGEhuIyvYLTPOmBaHaOL-Qmnmp1OmE6rhMd3BLn7OB_731sC_Q10FDFwUH6oKI4jgeqMqD-oT-THMUMMUMjd_gHklTk2XqRA3nDVj5TYxFdJrLfyWTK2tC_9bRPXUvk6LSo54USUNTGvJl4tEcnKvbb_QK_mha4bWt2Yr-329cmREBR2czVNWDNuWU0TcvVdJvqczn8pNJF54fs">
+</div>
+<div class="absolute -bottom-1 -right-1 bg-tertiary text-on-tertiary rounded-full p-0.5 flex items-center justify-center">
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+</div>
+</div>
+<div class="flex flex-col items-end">
+<span class="px-3 py-1 rounded-full bg-tertiary-container/20 text-tertiary font-label-md text-label-md border border-tertiary/30 mb-2">Verified</span>
+<div class="w-2 h-8 rounded-full bg-tertiary"></div>
+</div>
+</div>
+<div class="space-y-1">
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Elias Vance</h3>
+<p class="font-label-lg text-label-lg text-tertiary uppercase tracking-wider">Democratic Front</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant italic mb-3">National Assembly 2024</p>
+<p class="font-body-md text-body-md text-on-surface/80 line-clamp-2 mt-4">"Building the foundation of tomorrow through immutable voting and public ledgers."</p>
+</div>
+<div class="mt-6 flex items-center justify-between">
+<button class="text-secondary font-label-lg text-label-lg hover:underline transition-all">View Profile</button>
+<span class="material-symbols-outlined text-on-surface-variant">how_to_vote</span>
+</div>
+</div>
+</div>
+<!-- Ledger Status Chip -->
+<div class="mt-12 flex justify-center">
+<div class="flex items-center gap-2 px-4 py-2 bg-surface-container-high rounded-full border border-white/5 shadow-inner">
+<div class="w-2 h-2 rounded-full bg-primary animate-pulse shadow-[0_0_8px_#62df7d]"></div>
+<span class="font-label-md text-label-md text-on-surface/70 uppercase tracking-tighter">Chain Status: Validated &amp; Syncing</span>
+</div>
+</div>
+</main>
+<!-- Floating Bottom Navigation / Action Button -->
+<div class="fixed bottom-0 left-0 w-full p-6 flex justify-center z-50 pointer-events-none">
+<div class="w-full max-w-max-width flex justify-center">
+<button class="pointer-events-auto w-full md:w-auto md:min-w-[320px] bg-primary text-on-primary font-headline-sm text-headline-sm py-4 px-12 rounded-full shadow-[0px_8px_24px_rgba(0,0,0,0.4)] hover:scale-[1.02] active:scale-95 transition-all duration-200 flex items-center justify-center gap-3" id="continue-btn">
+                Continue
+                <span class="material-symbols-outlined">arrow_forward</span>
+</button>
+</div>
+</div>
+<!-- Background Atmospheric Effect -->
+<div class="fixed inset-0 pointer-events-none overflow-hidden -z-10">
+<div class="absolute top-[-10%] right-[-10%] w-[500px] h-[500px] bg-primary/5 rounded-full blur-[120px]"></div>
+<div class="absolute bottom-[10%] left-[-5%] w-[400px] h-[400px] bg-secondary/5 rounded-full blur-[100px]"></div>
+</div>
+<script>
+        function selectCandidate(element) {
+            // Remove selection from all cards
+            document.querySelectorAll('.candidate-card').forEach(card => {
+                card.classList.remove('candidate-card-selected');
+                // Reset icons for unselected
+                const icon = card.querySelector('.material-symbols-outlined:last-child');
+                if (icon) {
+                    icon.classList.remove('text-primary');
+                    icon.classList.add('text-on-surface-variant');
+                    icon.style.fontVariationSettings = "'FILL' 0";
+                }
+            });
+
+            // Add selection to clicked card
+            element.classList.add('candidate-card-selected');
+            const icon = element.querySelector('.material-symbols-outlined:last-child');
+            if (icon) {
+                icon.classList.remove('text-on-surface-variant');
+                icon.classList.add('text-primary');
+                icon.style.fontVariationSettings = "'FILL' 1";
+            }
+
+            // Animate button
+            const btn = document.getElementById('continue-btn');
+            btn.classList.add('scale-105');
+            setTimeout(() => btn.classList.remove('scale-105'), 200);
+        }
+
+        // Handle button interaction
+        document.getElementById('continue-btn').addEventListener('click', function() {
+            this.innerHTML = `
+                <div class="w-6 h-6 border-2 border-on-primary border-t-transparent rounded-full animate-spin"></div>
+                Verifying Identity...
+            `;
+            this.classList.add('opacity-80');
+            
+            setTimeout(() => {
+                window.location.reload(); // Placeholder action
+            }, 1500);
+        });
+    </script>
+</body></html>

@@ -1,49 +1,73 @@
-import { useEffect, useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { useCallback, useEffect, useState } from 'react';
+import { Outlet, useMatch, useNavigate, useSearchParams } from 'react-router-dom';
 import { adminApi } from '../api/endpoints';
 import {
-  Button,
+  Avatar,
   Card,
   EmptyState,
   ErrorAlert,
+  FilterChips,
+  Icon,
+  IconButton,
   Loading,
   PageHeader,
+  Pagination,
   SearchField,
-  Segmented,
   StatusBadge,
 } from '../components/ui';
-import { formatDateTime } from '../utils/format';
+import { formatDate, formatNumber } from '../utils/format';
 
 const FILTERS = [
-  { value: 'pending', label: 'Awaiting review', query: { verificationStatus: 'pending' } },
-  { value: 'approved', label: 'Approved', query: { approvalStatus: 'approved' } },
-  { value: 'rejected', label: 'Rejected', query: { verificationStatus: 'rejected' } },
-  { value: 'not_started', label: 'Not submitted', query: { verificationStatus: 'not_started' } },
-  { value: 'all', label: 'All', query: {} },
+  { value: 'all', label: 'All Voters', query: {}, stat: 'total' },
+  { value: 'pending', label: 'Pending Approval', query: { verificationStatus: 'pending' }, stat: 'pendingReview' },
+  { value: 'approved', label: 'Approved', query: { approvalStatus: 'approved' }, stat: 'approved' },
+  { value: 'rejected', label: 'Rejected', query: { approvalStatus: 'rejected' }, stat: 'rejected' },
+  { value: 'not_started', label: 'Not Submitted', query: { verificationStatus: 'not_started' }, stat: 'notStarted' },
 ];
 
-const PAGE_SIZE = 20;
+const PAGE_SIZE = 10;
+
+export function FaceRegistered({ value }) {
+  return value ? (
+    <span className="yes-no yes-no-yes">
+      <Icon name="face" /> Registered
+    </span>
+  ) : (
+    <span className="yes-no yes-no-no">
+      <Icon name="face_retouching_off" /> Not registered
+    </span>
+  );
+}
 
 export default function VotersPage() {
   const navigate = useNavigate();
+  const selected = useMatch('/voters/:id')?.params.id;
   const [params, setParams] = useSearchParams();
-  const status = FILTERS.some((f) => f.value === params.get('status')) ? params.get('status') : 'pending';
+  const status = FILTERS.some((f) => f.value === params.get('status')) ? params.get('status') : 'all';
   const page = Number(params.get('page')) || 1;
   const search = params.get('q') || '';
 
   const [searchInput, setSearchInput] = useState(search);
   const [data, setData] = useState(null);
+  const [counts, setCounts] = useState(null);
   const [error, setError] = useState(null);
+  const [version, setVersion] = useState(0);
 
   useEffect(() => {
     const filter = FILTERS.find((f) => f.value === status);
-    setData(null);
     setError(null);
     adminApi
       .listVoters({ ...filter.query, search, page, limit: PAGE_SIZE })
       .then(setData)
       .catch(setError);
-  }, [status, page, search]);
+  }, [status, page, search, version]);
+
+  useEffect(() => {
+    adminApi
+      .stats()
+      .then(({ stats }) => setCounts(stats.voters))
+      .catch(() => setCounts(null));
+  }, [version]);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -58,26 +82,46 @@ export default function VotersPage() {
   function updateParams(changes) {
     const next = new URLSearchParams(params);
     Object.entries(changes).forEach(([key, value]) => {
-      if (value === '' || value === 1 || value === undefined) next.delete(key);
-      else next.set(key, value);
+      if (value === '' || value === 1 || value === undefined || (key === 'status' && value === 'all')) {
+        next.delete(key);
+      } else {
+        next.set(key, value);
+      }
     });
     setParams(next);
   }
 
+  const openVoter = (id) => navigate({ pathname: `/voters/${id}`, search: params.toString() });
+  const refresh = useCallback(() => setVersion((v) => v + 1), []);
+
+  const chipOptions = FILTERS.map((filter) => ({
+    value: filter.value,
+    label: filter.label,
+    count: filter.value === 'pending' && counts ? counts.pendingReview : undefined,
+  }));
+
   return (
     <>
-      <PageHeader title="Voters" subtitle="Review identity verifications and voter accounts" />
+      <PageHeader
+        title="Voter Management"
+        subtitle={
+          <>
+            <Icon name="person_check" /> Total registered voters:{' '}
+            <strong>{counts ? formatNumber(counts.total) : '…'}</strong>
+          </>
+        }
+      />
 
-      <div className="row">
-        <Segmented
+      <div className="row" style={{ alignItems: 'flex-start' }}>
+        <FilterChips
           label="Filter voters"
-          options={FILTERS}
+          options={chipOptions}
           value={status}
           onChange={(value) => updateParams({ status: value, page: 1 })}
         />
         <div className="spacer" />
         <SearchField
-          placeholder="Search name, email or CNIC"
+          placeholder="Search by name, email or CNIC…"
           value={searchInput}
           onChange={(e) => setSearchInput(e.target.value)}
           aria-label="Search voters"
@@ -99,56 +143,78 @@ export default function VotersPage() {
               <table className="table">
                 <thead>
                   <tr>
-                    <th>Name</th>
-                    <th>Email</th>
-                    <th>CNIC</th>
+                    <th>Profile</th>
+                    <th>CNIC Number</th>
                     <th>Verification</th>
-                    <th>Approval</th>
+                    <th>Face</th>
                     <th>Submitted</th>
+                    <th>Status</th>
+                    <th className="actions">Actions</th>
                   </tr>
                 </thead>
                 <tbody>
                   {data.items.map((voter) => (
-                    <tr key={voter._id} className="clickable" onClick={() => navigate(`/voters/${voter._id}`)}>
+                    <tr
+                      key={voter._id}
+                      className={`clickable${selected === voter._id ? ' selected' : ''}`}
+                      onClick={() => openVoter(voter._id)}
+                    >
                       <td>
-                        <Link to={`/voters/${voter._id}`} onClick={(e) => e.stopPropagation()}>
-                          {voter.fullName}
-                        </Link>
+                        <div className="cell-main">
+                          <Avatar name={voter.fullName} size={38} tone={voter.approvalStatus === 'approved' ? 'primary' : 'secondary'} />
+                          <div style={{ minWidth: 0 }}>
+                            <div className="cell-title">{voter.fullName}</div>
+                            <div className="cell-sub">{voter.email}</div>
+                          </div>
+                        </div>
                       </td>
-                      <td>{voter.email}</td>
                       <td className="mono">{voter.cnic || '—'}</td>
                       <td>
-                        <StatusBadge status={voter.verificationStatus} />
+                        <StatusBadge
+                          status={voter.verificationStatus}
+                          label={voter.verificationStatus === 'pending' ? 'Pending review' : undefined}
+                        />
                       </td>
+                      <td className="nowrap">
+                        <FaceRegistered value={voter.faceRegistered} />
+                      </td>
+                      <td className="nowrap">{formatDate(voter.verificationSubmittedAt)}</td>
                       <td>
                         <StatusBadge status={voter.approvalStatus} />
                       </td>
-                      <td>{formatDateTime(voter.verificationSubmittedAt)}</td>
+                      <td className="actions">
+                        <IconButton
+                          icon="visibility"
+                          label={`View ${voter.fullName}`}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            openVoter(voter._id);
+                          }}
+                        />
+                      </td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
-            <div className="pagination">
-              <span>
-                Page {data.pagination.page} of {data.pagination.totalPages} · {data.pagination.total} voters
-              </span>
-              <div className="row">
-                <Button variant="secondary" icon="chevron_left" disabled={page <= 1} onClick={() => updateParams({ page: page - 1 })}>
-                  Previous
-                </Button>
-                <Button
-                  variant="secondary"
-                  disabled={page >= data.pagination.totalPages}
-                  onClick={() => updateParams({ page: page + 1 })}
-                >
-                  Next
-                </Button>
-              </div>
-            </div>
+            <Pagination
+              page={data.pagination.page}
+              totalPages={data.pagination.totalPages}
+              total={data.pagination.total}
+              pageSize={data.pagination.limit}
+              noun={status === 'all' ? 'voters' : `${FILTERS.find((f) => f.value === status).label.toLowerCase()} voters`}
+              onChange={(next) => updateParams({ page: next })}
+            />
           </>
         )}
       </Card>
+
+      <Outlet
+        context={{
+          refresh,
+          close: () => navigate({ pathname: '/voters', search: params.toString() }),
+        }}
+      />
     </>
   );
 }

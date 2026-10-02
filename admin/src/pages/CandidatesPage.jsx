@@ -1,0 +1,266 @@
+import { useEffect, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { electionApi } from '../api/endpoints';
+import CandidateDrawer from '../components/CandidateDrawer';
+import {
+  Avatar,
+  Button,
+  Card,
+  ConfirmModal,
+  EmptyState,
+  ErrorAlert,
+  Field,
+  Icon,
+  IconButton,
+  Loading,
+  PageHeader,
+  Pagination,
+  SearchField,
+  StatCard,
+  StatusBadge,
+} from '../components/ui';
+import { candidateLockReason, candidateRemoveReason } from '../utils/electionRules';
+import { formatNumber } from '../utils/format';
+
+const PAGE_SIZE = 10;
+
+export default function CandidatesPage() {
+  const [params, setParams] = useSearchParams();
+  const electionFilter = params.get('election') || 'all';
+  const [elections, setElections] = useState(null);
+  const [error, setError] = useState(null);
+  const [search, setSearch] = useState('');
+  const [page, setPage] = useState(1);
+  const [drawer, setDrawer] = useState(null);
+  const [removing, setRemoving] = useState(null);
+
+  useEffect(() => {
+    electionApi
+      .list()
+      .then(({ elections: data }) => setElections(data))
+      .catch(setError);
+  }, []);
+
+  useEffect(() => setPage(1), [electionFilter, search]);
+
+  /** Swaps in an election returned by a candidate mutation. */
+  const replaceElection = (saved) =>
+    setElections((current) =>
+      current.map((item) => (item._id === saved._id ? { ...saved, votesCast: item.votesCast } : item)),
+    );
+
+  const rows = (elections || []).flatMap((election) =>
+    election.candidates.map((candidate) => ({ candidate, election })),
+  );
+  const editableElections = (elections || []).filter((election) => !candidateLockReason(election));
+  const lockedCount = rows.filter(({ election }) => candidateLockReason(election)).length;
+  const draftsShort = (elections || []).filter(
+    (election) => election.phase === 'draft' && election.candidates.length < 2,
+  ).length;
+
+  const term = search.trim().toLowerCase();
+  const visible = rows.filter(
+    ({ candidate, election }) =>
+      (electionFilter === 'all' || election._id === electionFilter) &&
+      (!term ||
+        candidate.name.toLowerCase().includes(term) ||
+        (candidate.party || '').toLowerCase().includes(term) ||
+        (candidate.symbol || '').toLowerCase().includes(term)),
+  );
+  const totalPages = Math.max(1, Math.ceil(visible.length / PAGE_SIZE));
+  const pageRows = visible.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+
+  const setElectionFilter = (value) => {
+    const next = new URLSearchParams(params);
+    if (value === 'all') next.delete('election');
+    else next.set('election', value);
+    setParams(next, { replace: true });
+  };
+
+  const selectedElection = (elections || []).find((election) => election._id === electionFilter);
+
+  return (
+    <>
+      <PageHeader
+        eyebrow={
+          <>
+            Portal <Icon name="chevron_right" /> <strong>Candidate Management</strong>
+          </>
+        }
+        title="Candidate Management"
+        subtitle="Review and manage election candidates across all elections."
+        actions={
+          <Button
+            icon="person_add"
+            size="lg"
+            disabled={!elections || editableElections.length === 0}
+            title={elections && editableElections.length === 0 ? 'No election accepts new candidates' : undefined}
+            onClick={() => setDrawer({ election: selectedElection && !candidateLockReason(selectedElection) ? selectedElection : undefined })}
+          >
+            Add Candidate
+          </Button>
+        }
+      />
+
+      <ErrorAlert error={error} />
+
+      {elections && (
+        <div className="stat-grid">
+          <StatCard label="Total Candidates" value={formatNumber(rows.length)} hint={`Across ${elections.length} elections`} />
+          <StatCard
+            label="Editable"
+            value={formatNumber(rows.length - lockedCount)}
+            tone="highlight"
+            hint="In draft or upcoming elections"
+          />
+          <StatCard label="Locked" value={formatNumber(lockedCount)} hint="Voting started or election closed" />
+          <StatCard
+            label="Drafts Needing Candidates"
+            value={formatNumber(draftsShort)}
+            tone={draftsShort ? 'warning' : 'default'}
+            hint="Draft elections with fewer than two"
+          />
+        </div>
+      )}
+
+      <Card flush>
+        <div className="toolbar">
+          <Field
+            as="select"
+            aria-label="Filter by election"
+            value={electionFilter}
+            onChange={(e) => setElectionFilter(e.target.value)}
+          >
+            <option value="all">All elections</option>
+            {(elections || []).map((election) => (
+              <option key={election._id} value={election._id}>
+                {election.title}
+              </option>
+            ))}
+          </Field>
+          <div className="spacer" />
+          <SearchField
+            placeholder="Search candidates or party…"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            aria-label="Search candidates"
+          />
+        </div>
+
+        {!elections && !error && <Loading />}
+        {elections && visible.length === 0 && (
+          <EmptyState icon="person_search" title={rows.length ? 'No candidates match' : 'No candidates yet'}>
+            {rows.length ? 'Try another election or search.' : 'Add candidates to a draft or upcoming election.'}
+          </EmptyState>
+        )}
+        {pageRows.length > 0 && (
+          <>
+            <div className="table-wrap">
+              <table className="table">
+                <thead>
+                  <tr>
+                    <th>Candidate</th>
+                    <th>Election</th>
+                    <th>Political Party</th>
+                    <th>Status</th>
+                    <th className="actions">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {pageRows.map(({ candidate, election }) => {
+                    const lockReason = candidateLockReason(election);
+                    const removeReason = candidateRemoveReason(election);
+                    return (
+                      <tr key={candidate._id}>
+                        <td style={{ minWidth: 200 }}>
+                          <div className="cell-main">
+                            <Avatar name={candidate.name} size={38} />
+                            <div style={{ minWidth: 0 }}>
+                              <div className="cell-title">{candidate.name}</div>
+                              <div className="cell-sub">
+                                {candidate.symbol ? `Symbol: ${candidate.symbol}` : `ID: ${candidate._id.slice(-6).toUpperCase()}`}
+                              </div>
+                            </div>
+                          </div>
+                        </td>
+                        <td style={{ minWidth: 180 }}>
+                          <Link to={`/elections/${election._id}`} className="cell-title">
+                            {election.title}
+                          </Link>
+                        </td>
+                        <td className="nowrap">
+                          <span className={`party${candidate.party ? '' : ' party-independent'}`}>
+                            {candidate.party || 'Independent'}
+                          </span>
+                        </td>
+                        <td>
+                          <StatusBadge status={election.phase} />
+                          {lockReason && (
+                            <div className="cell-sub">{lockReason}</div>
+                          )}
+                        </td>
+                        <td className="actions">
+                          <IconButton
+                            icon="edit"
+                            label={`Edit ${candidate.name}`}
+                            title={lockReason || `Edit ${candidate.name}`}
+                            disabled={Boolean(lockReason)}
+                            onClick={() => setDrawer({ election, candidate })}
+                          />
+                          <IconButton
+                            icon="delete"
+                            tone="danger"
+                            label={`Remove ${candidate.name}`}
+                            title={removeReason || `Remove ${candidate.name}`}
+                            disabled={Boolean(removeReason)}
+                            onClick={() => setRemoving({ election, candidate })}
+                          />
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+            <Pagination
+              page={page}
+              totalPages={totalPages}
+              total={visible.length}
+              pageSize={PAGE_SIZE}
+              noun="candidates"
+              onChange={setPage}
+            />
+          </>
+        )}
+      </Card>
+
+      {drawer && (
+        <CandidateDrawer
+          election={drawer.election}
+          elections={drawer.candidate ? undefined : elections}
+          candidate={drawer.candidate}
+          onClose={() => setDrawer(null)}
+          onSaved={(saved) => {
+            replaceElection(saved);
+            setDrawer(null);
+          }}
+        />
+      )}
+
+      {removing && (
+        <ConfirmModal
+          title="Remove candidate?"
+          message={`${removing.candidate.name} will be removed from “${removing.election.title}”.`}
+          confirmLabel="Remove"
+          variant="destructive"
+          onClose={() => setRemoving(null)}
+          onConfirm={async () => {
+            const { election: saved } = await electionApi.removeCandidate(removing.election._id, removing.candidate._id);
+            replaceElection(saved);
+            setRemoving(null);
+          }}
+        />
+      )}
+    </>
+  );
+}

@@ -1,0 +1,302 @@
+<!DOCTYPE html><html class="dark" lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>Election Details - VoteChain</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&amp;family=Inter:wght@400;500;600&amp;family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&amp;family=Poppins:wght@100..900&amp;display=swap" rel="stylesheet">
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .glass-card {
+            background: rgba(25, 31, 47, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        .glow-emerald {
+            box-shadow: 0 0 20px rgba(22, 163, 74, 0.2);
+        }
+        .timeline-line::before {
+            content: '';
+            position: absolute;
+            left: 7px;
+            top: 24px;
+            bottom: 0;
+            width: 2px;
+            background: repeating-linear-gradient(to bottom, #3e4a3d, #3e4a3d 4px, transparent 4px, transparent 8px);
+        }
+        .timeline-item:last-child .timeline-line::before {
+            display: none;
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "outline": "#879485",
+                      "surface-bright": "#33394a",
+                      "on-secondary": "#002a78",
+                      "surface-container-highest": "#2f3445",
+                      "error-container": "#93000a",
+                      "tertiary-fixed": "#eaddff",
+                      "primary-fixed-dim": "#62df7d",
+                      "secondary-fixed": "#dbe1ff",
+                      "on-tertiary-container": "#36007d",
+                      "tertiary-fixed-dim": "#d2bbff",
+                      "surface-tint": "#62df7d",
+                      "on-secondary-fixed": "#00174b",
+                      "surface-container-high": "#242a3a",
+                      "surface-variant": "#2f3445",
+                      "error": "#ffb4ab",
+                      "primary-container": "#1ca64d",
+                      "tertiary-container": "#a476ff",
+                      "on-background": "#dde2f8",
+                      "primary-fixed": "#7ffc97",
+                      "secondary-fixed-dim": "#b4c5ff",
+                      "on-surface": "#dde2f8",
+                      "tertiary": "#d2bbff",
+                      "on-surface-variant": "#bdcaba",
+                      "on-error-container": "#ffdad6",
+                      "secondary": "#b4c5ff",
+                      "on-secondary-container": "#cdd7ff",
+                      "on-primary-fixed-variant": "#005320",
+                      "surface-container-low": "#151b2b",
+                      "surface": "#0d1322",
+                      "surface-container-lowest": "#080e1d",
+                      "background": "#0d1322",
+                      "surface-container": "#191f2f",
+                      "inverse-surface": "#dde2f8",
+                      "outline-variant": "#3e4a3d",
+                      "on-error": "#690005",
+                      "on-secondary-fixed-variant": "#003ea8",
+                      "on-tertiary-fixed-variant": "#5a00c6",
+                      "on-tertiary": "#3f008e",
+                      "surface-dim": "#0d1322",
+                      "primary": "#62df7d",
+                      "on-primary-container": "#003111",
+                      "on-primary": "#003914",
+                      "secondary-container": "#0053db",
+                      "on-tertiary-fixed": "#25005a",
+                      "on-primary-fixed": "#002109",
+                      "inverse-primary": "#006e2d",
+                      "inverse-on-surface": "#2a3040"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.25rem",
+                      "lg": "0.5rem",
+                      "xl": "0.75rem",
+                      "full": "9999px"
+              },
+              "spacing": {
+                      "margin-mobile": "16px",
+                      "margin-desktop": "64px",
+                      "gutter": "24px",
+                      "max-width": "1200px",
+                      "unit": "4px"
+              },
+              "fontFamily": {
+                      "headline-sm": ["Poppins"],
+                      "body-md": ["Inter"],
+                      "body-sm": ["Inter"],
+                      "label-md": ["Inter"],
+                      "label-lg": ["Inter"],
+                      "headline-lg-mobile": ["Poppins"],
+                      "headline-md": ["Poppins"],
+                      "headline-lg": ["Poppins"],
+                      "body-lg": ["Inter"]
+              },
+              "fontSize": {
+                      "headline-sm": ["20px", {"lineHeight": "28px", "fontWeight": "600"}],
+                      "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                      "body-sm": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                      "label-md": ["12px", {"lineHeight": "16px", "letterSpacing": "0.5px", "fontWeight": "500"}],
+                      "label-lg": ["14px", {"lineHeight": "20px", "letterSpacing": "0.1px", "fontWeight": "600"}],
+                      "headline-lg-mobile": ["30px", {"lineHeight": "36px", "letterSpacing": "-0.01em", "fontWeight": "700"}],
+                      "headline-md": ["28px", {"lineHeight": "36px", "fontWeight": "600"}],
+                      "headline-lg": ["40px", {"lineHeight": "48px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                      "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}]
+              }
+            },
+          },
+        }
+    </script>
+</head>
+<body class="bg-background text-on-surface font-body-md selection:bg-primary selection:text-on-primary">
+<!-- TopAppBar -->
+<header class="flex justify-between items-center px-margin-mobile md:px-margin-desktop h-16 w-full fixed top-0 z-50 bg-surface/80 backdrop-blur-md border-b border-outline-variant/20">
+<div class="flex items-center gap-4">
+<button class="w-10 h-10 flex items-center justify-center rounded-full hover:bg-surface-container-high transition-colors active:scale-95 duration-100">
+<span class="material-symbols-outlined text-primary" data-icon="arrow_back">arrow_back</span>
+</button>
+<h1 class="font-headline-sm text-headline-sm font-bold text-primary">Election Details</h1>
+</div>
+<button class="w-10 h-10 flex items-center justify-center rounded-full hover:bg-surface-container-high transition-colors active:scale-95 duration-100">
+<span class="material-symbols-outlined text-primary" data-icon="account_balance_wallet">account_balance_wallet</span>
+</button>
+</header>
+<main class="pt-16 pb-32">
+<!-- Hero Section -->
+<section class="relative w-full h-[300px] md:h-[400px] overflow-hidden">
+<div class="absolute inset-0 bg-cover bg-center" data-alt="A grand, hyper-realistic architectural shot of a modern national assembly hall at dusk. The building features clean lines, illuminated glass facades, and emerald green light accents reflecting off a polished dark marble floor. The atmosphere is dignified, professional, and secure, with a deep navy blue sky casting a cinematic glow over the institutional setting. High-contrast lighting emphasizes the authority and immutable transparency of a digital democracy infrastructure." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuCF0UuOW68p3z4jTSIVvN-TsfKa-We9e77SrebvWxTiIQ6kSMuUqEmvLKb69xtHGGimyBK2C0EeGU-t6ogPMFWUezxSIWtQJcV7FszzgffCrBaJk2XDrQMO5A7udiRXCyFWzmwBbEUgJ8q4QMqTHSpEwfI5KMGNfxGrankBa1gGVp5j2WlNSsT9CZqQILx8x4QGfaiA2pZ6eVlHAyRezFk-ZGp-0NYbKlMoOqORnebHfUrcreBoHBCdrVYgIypCwETfpoU_Hudorrk')"></div>
+<div class="absolute inset-0 bg-gradient-to-t from-background via-background/40 to-transparent"></div>
+<div class="absolute bottom-0 left-0 w-full px-margin-mobile md:px-margin-desktop pb-8">
+<div class="inline-flex items-center gap-2 px-3 py-1 bg-primary/20 border border-primary/30 rounded-full mb-4">
+<span class="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
+<span class="font-label-md text-label-md text-primary tracking-wider uppercase">Live Election</span>
+</div>
+<h2 class="font-headline-lg-mobile md:font-headline-lg text-headline-lg-mobile md:text-headline-lg text-on-surface mb-2">National Assembly 2024</h2>
+<p class="font-body-lg text-body-lg text-on-surface-variant">By Election Commission of Pakistan</p>
+</div>
+</section>
+<div class="max-w-max-width mx-auto px-margin-mobile md:px-margin-desktop mt-8">
+<!-- Information Grid -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-gutter mb-12">
+<div class="glass-card p-6 rounded-xl border border-outline-variant/10 flex flex-col items-center text-center">
+<span class="material-symbols-outlined text-primary mb-3 scale-125" data-icon="groups">groups</span>
+<span class="font-label-md text-label-md text-on-surface-variant uppercase tracking-widest mb-1">Total Candidates</span>
+<span class="font-headline-md text-headline-md text-on-surface">42</span>
+</div>
+<div class="glass-card p-6 rounded-xl border border-outline-variant/10 flex flex-col items-center text-center">
+<span class="material-symbols-outlined text-primary mb-3 scale-125" data-icon="how_to_reg">how_to_reg</span>
+<span class="font-label-md text-label-md text-on-surface-variant uppercase tracking-widest mb-1">Eligible Voters</span>
+<span class="font-headline-md text-headline-md text-on-surface">1.2M</span>
+</div>
+<div class="glass-card p-6 rounded-xl border border-outline-variant/10 flex flex-col items-center text-center">
+<span class="material-symbols-outlined text-primary mb-3 scale-125" data-icon="verified">verified</span>
+<span class="font-label-md text-label-md text-on-surface-variant uppercase tracking-widest mb-1">Status</span>
+<span class="font-headline-md text-headline-md text-primary">Active</span>
+</div>
+</div>
+<!-- Content Sections -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-12">
+<!-- Left Column: Details -->
+<div class="lg:col-span-7 space-y-12">
+<section>
+<h3 class="font-headline-sm text-headline-sm text-on-surface mb-4 flex items-center gap-2">
+<span class="w-1 h-6 bg-primary rounded-full"></span>
+                            About this Election
+                        </h3>
+<p class="font-body-lg text-body-lg text-on-surface-variant leading-relaxed">
+                            The 2024 National Assembly Election represents a pivotal moment in our digital transformation. Powered by VoteChain, this election ensures complete cryptographic transparency and immutability. Every vote cast is recorded on a private sovereign ledger, verifiable by individual voters while maintaining absolute ballot secrecy. This process marks the transition to a high-trust, decentralized democratic infrastructure.
+                        </p>
+</section>
+<section>
+<h3 class="font-headline-sm text-headline-sm text-on-surface mb-4 flex items-center gap-2">
+<span class="w-1 h-6 bg-primary rounded-full"></span>
+                            Election Rules
+                        </h3>
+<div class="glass-card rounded-xl overflow-hidden">
+<ul class="divide-y divide-outline-variant/10">
+<li class="p-5 flex gap-4 items-start">
+<span class="material-symbols-outlined text-primary" data-icon="check_circle">check_circle</span>
+<div>
+<p class="font-label-lg text-label-lg text-on-surface">One vote per citizen</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Duplicate attempts are automatically invalidated by the protocol.</p>
+</div>
+</li>
+<li class="p-5 flex gap-4 items-start">
+<span class="material-symbols-outlined text-primary" data-icon="fingerprint">fingerprint</span>
+<div>
+<p class="font-label-lg text-label-lg text-on-surface">Biometric verification required</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Identity must be confirmed via facial or fingerprint scan prior to ballot access.</p>
+</div>
+</li>
+<li class="p-5 flex gap-4 items-start">
+<span class="material-symbols-outlined text-primary" data-icon="account_tree">account_tree</span>
+<div>
+<p class="font-label-lg text-label-lg text-on-surface">Results published via blockchain</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Live tallies are updated to the immutable ledger every 15 minutes.</p>
+</div>
+</li>
+</ul>
+</div>
+</section>
+</div>
+<!-- Right Column: Timeline & Instructions -->
+<div class="lg:col-span-5 space-y-12">
+<section>
+<h3 class="font-headline-sm text-headline-sm text-on-surface mb-6 flex items-center gap-2">
+<span class="w-1 h-6 bg-primary rounded-full"></span>
+                            Voting Timeline
+                        </h3>
+<div class="space-y-0 relative">
+<!-- Registration (Past) -->
+<div class="timeline-item timeline-line relative pl-10 pb-8 opacity-60">
+<div class="absolute left-0 top-1 w-4 h-4 rounded-full border-2 border-outline-variant bg-surface-container"></div>
+<div>
+<h4 class="font-label-lg text-label-lg text-on-surface">Registration</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Oct 10, 2023</p>
+</div>
+</div>
+<!-- Starts (Current/Next) -->
+<div class="timeline-item timeline-line relative pl-10 pb-8">
+<div class="absolute left-0 top-1 w-4 h-4 rounded-full border-2 border-primary bg-primary-container/20">
+<div class="absolute inset-1 bg-primary rounded-full animate-ping"></div>
+</div>
+<div>
+<h4 class="font-label-lg text-label-lg text-primary">Voting Starts</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Nov 01, 2024 • 08:00 AM</p>
+</div>
+</div>
+<!-- Ends -->
+<div class="timeline-item timeline-line relative pl-10 pb-8">
+<div class="absolute left-0 top-1 w-4 h-4 rounded-full border-2 border-outline-variant bg-surface-container"></div>
+<div>
+<h4 class="font-label-lg text-label-lg text-on-surface">Voting Ends</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Nov 02, 2024 • 06:00 PM</p>
+</div>
+</div>
+<!-- Results -->
+<div class="timeline-item relative pl-10">
+<div class="absolute left-0 top-1 w-4 h-4 rounded-full border-2 border-outline-variant bg-surface-container"></div>
+<div>
+<h4 class="font-label-lg text-label-lg text-on-surface">Results Declaration</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Nov 05, 2024</p>
+</div>
+</div>
+</div>
+</section>
+<section>
+<div class="p-6 rounded-xl bg-primary/5 border border-primary/20 relative overflow-hidden group">
+<div class="absolute -right-4 -top-4 opacity-5 group-hover:opacity-10 transition-opacity">
+<span class="material-symbols-outlined text-[120px]" data-icon="shield_with_heart" style="font-variation-settings: 'FILL' 1;">shield_with_heart</span>
+</div>
+<div class="flex items-center gap-3 mb-3">
+<span class="material-symbols-outlined text-primary" data-icon="verified_user">verified_user</span>
+<h4 class="font-label-lg text-label-lg text-primary uppercase tracking-widest">Important Instructions</h4>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant leading-relaxed">
+                                Ensure you are in a private, well-lit environment for biometric verification. The VoteChain system will never ask for your private key or password via email or SMS. Your ballot is encrypted locally before being transmitted to the nodes.
+                            </p>
+</div>
+</section>
+</div>
+</div>
+</div>
+</main>
+<!-- Bottom Action -->
+<div class="fixed bottom-0 left-0 w-full bg-surface/90 backdrop-blur-xl border-t border-outline-variant/10 z-50 px-margin-mobile py-5">
+<div class="max-w-max-width mx-auto">
+<button class="w-full h-14 bg-primary text-on-primary font-headline-sm text-headline-sm rounded-xl flex items-center justify-center gap-3 glow-emerald hover:brightness-110 active:scale-[0.98] transition-all duration-150">
+<span class="material-symbols-outlined" data-icon="format_list_bulleted">format_list_bulleted</span>
+                View Candidates
+            </button>
+</div>
+</div>
+<!-- Micro-interaction script -->
+<script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const btn = document.querySelector('button.glow-emerald');
+            btn.addEventListener('mouseenter', () => {
+                btn.style.boxShadow = '0 0 30px rgba(22, 163, 74, 0.4)';
+            });
+            btn.addEventListener('mouseleave', () => {
+                btn.style.boxShadow = '0 0 20px rgba(22, 163, 74, 0.2)';
+            });
+        });
+    </script>
+</body></html>

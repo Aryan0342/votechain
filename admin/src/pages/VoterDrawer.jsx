@@ -16,22 +16,79 @@ import {
 import { formatDateTime } from '../utils/format';
 import { FaceRegistered } from './VotersPage';
 
-function isWebImage(url) {
-  return /^https?:\/\//i.test(url || '');
-}
+/**
+ * Identity image loaded with the admin's token (the API never exposes public
+ * URLs for CNIC images). Click to view full size.
+ */
+function DocumentImage({ voterId, document, label, available, portrait = false }) {
+  const [src, setSrc] = useState(null);
+  const [error, setError] = useState(null);
+  const [zoomed, setZoomed] = useState(false);
 
-function CnicImage({ label, url }) {
+  useEffect(() => {
+    if (!available) return undefined;
+
+    let objectUrl = null;
+    let cancelled = false;
+    setSrc(null);
+    setError(null);
+
+    adminApi
+      .voterDocument(voterId, document)
+      .then((blob) => {
+        if (cancelled) return;
+        objectUrl = URL.createObjectURL(blob);
+        setSrc(objectUrl);
+      })
+      .catch((err) => !cancelled && setError(err));
+
+    return () => {
+      cancelled = true;
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    };
+  }, [voterId, document, available]);
+
+  const frameClass = `doc-frame${portrait ? ' doc-frame-portrait' : ''}`;
+  let body;
+
+  if (!available) {
+    body = (
+      <div className={`${frameClass} doc-placeholder`}>
+        <Icon name="image_not_supported" />
+        Not uploaded
+      </div>
+    );
+  } else if (error) {
+    body = (
+      <div className={`${frameClass} doc-placeholder`}>
+        <Icon name="broken_image" />
+        Could not load image
+      </div>
+    );
+  } else if (!src) {
+    body = (
+      <div className={`${frameClass} doc-placeholder`}>
+        <span className="spinner" />
+      </div>
+    );
+  } else {
+    body = (
+      <button type="button" className={`${frameClass} doc-button`} onClick={() => setZoomed(true)} aria-label={`View ${label} full size`}>
+        <img src={src} alt={label} />
+      </button>
+    );
+  }
+
   return (
     <div className="doc-tile">
       <span className="doc-tile-label">{label}</span>
-      {isWebImage(url) ? (
-        <a href={url} target="_blank" rel="noreferrer" className="doc-frame">
-          <img src={url} alt={`CNIC ${label.toLowerCase()}`} />
-        </a>
-      ) : (
-        <div className="doc-frame doc-placeholder">
-          <Icon name={url ? 'phonelink_lock' : 'image_not_supported'} />
-          {url ? 'Not uploaded — kept on voter’s device' : 'No image submitted'}
+      {body}
+      {zoomed && src && (
+        <div className="lightbox" role="dialog" aria-modal="true" aria-label={label} onClick={() => setZoomed(false)}>
+          <img src={src} alt={label} />
+          <Button variant="secondary" icon="close" onClick={() => setZoomed(false)}>
+            Close
+          </Button>
         </div>
       )}
     </div>
@@ -202,8 +259,8 @@ export default function VoterDrawer() {
           <section>
             <SectionLabel icon="badge">Identity Documents</SectionLabel>
             <div className="doc-grid">
-              <CnicImage label="CNIC Front" url={voter.cnicFrontImageUrl} />
-              <CnicImage label="CNIC Back" url={voter.cnicBackImageUrl} />
+              <DocumentImage voterId={voter._id} document="cnicFront" label="CNIC Front" available={Boolean(voter.documents?.cnicFront)} />
+              <DocumentImage voterId={voter._id} document="cnicBack" label="CNIC Back" available={Boolean(voter.documents?.cnicBack)} />
             </div>
           </section>
 
@@ -235,6 +292,12 @@ export default function VoterDrawer() {
 
           <section>
             <SectionLabel icon="fingerprint">Biometric Verification</SectionLabel>
+            <div className="selfie-row">
+              <DocumentImage voterId={voter._id} document="selfie" label="Liveness selfie" available={Boolean(voter.documents?.selfie)} portrait />
+              <p className="text-secondary selfie-note">
+                Captured after an on-device liveness check (blink and head turn). Compare it with the CNIC photo before approving.
+              </p>
+            </div>
             <dl className="info-panel info-grid">
               <div>
                 <dt>Face</dt>

@@ -1,4 +1,4 @@
-import { request } from './client';
+import { request, requestBlob } from './client';
 
 export const authApi = {
   login: (email, password) =>
@@ -10,6 +10,9 @@ export const adminApi = {
   stats: () => request('/api/v1/admin/stats'),
   listVoters: (query) => request('/api/v1/admin/voters', { query }),
   getVoter: (id) => request(`/api/v1/admin/voters/${id}`),
+  /** @param {'cnicFront'|'cnicBack'|'selfie'} document */
+  voterDocument: (id, document) =>
+    requestBlob(`/api/v1/admin/voters/${id}/documents/${document}`),
   approveVoter: (id) =>
     request(`/api/v1/admin/voters/${id}/approve`, { method: 'PATCH' }),
   rejectVoter: (id, reason) =>

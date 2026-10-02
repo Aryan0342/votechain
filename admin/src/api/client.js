@@ -31,6 +31,35 @@ export class ApiError extends Error {
 }
 
 /**
+ * Fetches an authenticated binary resource (e.g. an identity image) as a Blob.
+ * @param {string} path
+ * @returns {Promise<Blob>}
+ */
+export async function requestBlob(path) {
+  const token = tokenStore.get();
+  let response;
+
+  try {
+    response = await fetch(`${API_BASE_URL}${path}`, {
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+    });
+  } catch {
+    throw new ApiError('Unable to reach the server. Check your connection.', 0);
+  }
+
+  if (!response.ok) {
+    if (response.status === 401 && token && unauthorizedHandler) {
+      unauthorizedHandler();
+    }
+
+    const payload = await response.json().catch(() => null);
+    throw new ApiError(payload?.message || `Request failed (${response.status})`, response.status);
+  }
+
+  return response.blob();
+}
+
+/**
  * Calls the VoteChain API and unwraps its `{ success, message, data, errors }` envelope.
  * @param {string} path e.g. `/api/v1/admin/stats`
  * @param {{ method?: string, body?: object, query?: object }} [options]

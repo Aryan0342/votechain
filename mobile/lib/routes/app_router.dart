@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../features/dashboard/presentation/dashboard_routes.dart';
 import '../features/dashboard/presentation/pages/home_dashboard_page.dart';
 import '../features/authentication/presentation/auth_routes.dart';
+import '../features/elections/presentation/elections_route_table.dart';
 import '../features/authentication/presentation/pages/forgot_password_page.dart';
 import '../features/authentication/presentation/pages/login_page.dart';
 import '../features/authentication/presentation/pages/register_page.dart';
@@ -62,6 +63,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: DashboardRoutes.home,
         name: DashboardRoutes.homeName,
         builder: (context, state) => const HomeDashboardPage(),
+        routes: [electionsRoute],
       ),
       GoRoute(
         path: VerificationRoutes.uploadCnic,

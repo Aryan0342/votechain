@@ -42,7 +42,13 @@ class VoteChainSecondaryButton extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         mainAxisSize: expanded ? MainAxisSize.max : MainAxisSize.min,
         children: [
-          Text(label),
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
           if (icon != null) ...[
             const SizedBox(width: AppSpacing.sm),
             Icon(icon, size: 20),

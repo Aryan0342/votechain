@@ -23,6 +23,17 @@ abstract final class AppIcons {
   static const IconData howToVote = Icons.how_to_vote_outlined;
   static const IconData ballot = Icons.ballot_outlined;
   static const IconData accountBalance = Icons.account_balance_outlined;
+  static const IconData timer = Icons.timer_outlined;
+  static const IconData calendar = Icons.calendar_today_outlined;
+  static const IconData event = Icons.event_outlined;
+  static const IconData barChart = Icons.bar_chart_rounded;
+  static const IconData groups = Icons.groups_outlined;
+  static const IconData gavel = Icons.gavel_rounded;
+  static const IconData description = Icons.description_outlined;
+  static const IconData history = Icons.history_rounded;
+  static const IconData flag = Icons.flag_outlined;
+  static const IconData radioChecked = Icons.radio_button_checked_rounded;
+  static const IconData radioUnchecked = Icons.radio_button_off_rounded;
 
   // ── Identity & biometrics ──────────────────────────────────────────────────
   static const IconData face = Icons.face_outlined;

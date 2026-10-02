@@ -11,4 +11,19 @@ abstract final class ApiEndpoints {
   static const String verificationStatus = '/api/v1/verification/status';
   static const String elections = '/api/v1/elections';
   static const String votes = '/api/v1/votes';
+
+  /// `GET /api/v1/elections/:id`
+  static String election(String electionId) => '$elections/$electionId';
+
+  /// `POST /api/v1/elections/:id/votes`
+  static String electionVotes(String electionId) =>
+      '${election(electionId)}/votes';
+
+  /// `GET /api/v1/elections/:id/votes/me`
+  static String myElectionVote(String electionId) =>
+      '${electionVotes(electionId)}/me';
+
+  /// `GET /api/v1/elections/:id/results`
+  static String electionResults(String electionId) =>
+      '${election(electionId)}/results';
 }

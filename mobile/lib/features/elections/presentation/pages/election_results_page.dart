@@ -1,0 +1,162 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../../shared/widgets/votechain_page_header.dart';
+import '../../../../shared/widgets/votechain_state_views.dart';
+import '../../../../shared/widgets/votechain_surface_card.dart';
+import '../../../../theme/app_colors.dart';
+import '../../../../theme/app_icons.dart';
+import '../../../../theme/app_radius.dart';
+import '../../../../theme/app_spacing.dart';
+import '../../domain/entities/election_results.dart';
+import '../formatters/election_formatters.dart';
+import '../providers/election_providers.dart';
+
+/// Results for an ended/closed election — votes and share per candidate.
+class ElectionResultsPage extends ConsumerWidget {
+  const ElectionResultsPage({super.key, required this.electionId});
+
+  final String electionId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final results = ref.watch(electionResultsProvider(electionId));
+    // Title is a nicety — results render even if this lookup fails.
+    final title = ref.watch(electionDetailProvider(electionId)).valueOrNull?.title;
+
+    return Scaffold(
+      appBar: const VoteChainAppBar(showBack: true, centerTitle: 'Results'),
+      body: results.when(
+        loading: () => const VoteChainLoadingView(),
+        error: (error, _) => VoteChainMessageView.error(
+          message: error.toString(),
+          onAction: () => ref.invalidate(electionResultsProvider(electionId)),
+        ),
+        data: (data) => _ResultsBody(title: title, results: data),
+      ),
+    );
+  }
+}
+
+class _ResultsBody extends StatelessWidget {
+  const _ResultsBody({required this.title, required this.results});
+
+  final String? title;
+  final ElectionResults results;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final leaderVotes =
+        results.candidates.isEmpty ? 0 : results.candidates.first.votes;
+
+    return ListView(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.screenHorizontal,
+        vertical: AppSpacing.lg,
+      ),
+      children: [
+        Text(title ?? 'Election Results', style: textTheme.displayMedium),
+        const SizedBox(height: AppSpacing.sm),
+        Row(
+          children: [
+            const Icon(
+              AppIcons.howToVote,
+              size: AppSpacing.md + 2,
+              color: AppColors.primaryDisplay,
+            ),
+            const SizedBox(width: AppSpacing.sm),
+            Text(
+              '${results.totalVotes} '
+              '${results.totalVotes == 1 ? 'vote' : 'votes'} cast',
+              style: textTheme.bodyMedium?.copyWith(
+                color: AppColors.onSurfaceVariant,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.lg),
+        if (results.candidates.isEmpty)
+          const VoteChainMessageView(
+            message: 'No results are available for this election.',
+            icon: AppIcons.barChart,
+            iconColor: AppColors.textSecondary,
+          )
+        else
+          VoteChainSurfaceCard(
+            child: Column(
+              children: [
+                for (var i = 0; i < results.candidates.length; i++) ...[
+                  if (i > 0) const SizedBox(height: AppSpacing.lg),
+                  _ResultRow(
+                    result: results.candidates[i],
+                    isLeader: leaderVotes > 0 &&
+                        results.candidates[i].votes == leaderVotes,
+                  ),
+                ],
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class _ResultRow extends StatelessWidget {
+  const _ResultRow({required this.result, required this.isLeader});
+
+  final CandidateResult result;
+  final bool isLeader;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final color = isLeader ? AppColors.primaryDisplay : AppColors.brandSecondary;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(result.name, style: textTheme.titleMedium),
+                  if (result.party != null)
+                    Text(result.party!, style: textTheme.labelMedium),
+                ],
+              ),
+            ),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Text(
+                  ElectionFormatters.percentage(result.percentage),
+                  style: textTheme.titleMedium?.copyWith(color: color),
+                ),
+                Text(
+                  '${result.votes} ${result.votes == 1 ? 'vote' : 'votes'}',
+                  style: textTheme.labelMedium,
+                ),
+              ],
+            ),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        ClipRRect(
+          borderRadius: AppRadius.pillBorder,
+          child: LinearProgressIndicator(
+            value: (result.percentage / 100).clamp(0, 1).toDouble(),
+            minHeight: AppSpacing.sm,
+            color: color,
+            backgroundColor: AppColors.surfaceContainerHigh,
+            semanticsLabel: '${result.name} share',
+            semanticsValue: ElectionFormatters.percentage(result.percentage),
+          ),
+        ),
+      ],
+    );
+  }
+}

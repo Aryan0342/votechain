@@ -10,15 +10,13 @@ const submitVerificationValidator = [
     .matches(CNIC_PATTERN)
     .withMessage('CNIC must be in the format 35202-1234567-1'),
   body('cnicFrontImageUrl')
+    .optional({ values: 'falsy' })
     .trim()
-    .notEmpty()
-    .withMessage('CNIC front image URL is required')
     .isLength({ max: 500 })
     .withMessage('CNIC front image URL is too long'),
   body('cnicBackImageUrl')
+    .optional({ values: 'falsy' })
     .trim()
-    .notEmpty()
-    .withMessage('CNIC back image URL is required')
     .isLength({ max: 500 })
     .withMessage('CNIC back image URL is too long'),
 ];

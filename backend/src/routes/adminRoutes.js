@@ -6,6 +6,7 @@ const { ROLES } = require('../models/User');
 const {
   listVotersValidator,
   voterIdValidator,
+  voterDocumentValidator,
   rejectVoterValidator,
 } = require('../validators/adminValidator');
 
@@ -18,6 +19,12 @@ router.get('/stats', adminController.getStats);
 router.get('/voters', validate(listVotersValidator), adminController.listVoters);
 
 router.get('/voters/:id', validate(voterIdValidator), adminController.getVoter);
+
+router.get(
+  '/voters/:id/documents/:document',
+  validate(voterDocumentValidator),
+  adminController.getVoterDocument,
+);
 
 router.patch(
   '/voters/:id/approve',

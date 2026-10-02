@@ -1,7 +1,16 @@
 const verificationRepository = require('../repositories/verificationRepository');
+const documentRepository = require('../repositories/documentRepository');
+const { DOCUMENT_KINDS } = require('../models/VerificationDocument');
 const aiOcrService = require('./aiOcrService');
 const AppError = require('../utils/AppError');
 const { VERIFICATION_STATUSES } = require('../models/User');
+
+/** Multipart field name → stored document kind. */
+const UPLOAD_FIELDS = Object.freeze({
+  cnicFront: DOCUMENT_KINDS.CNIC_FRONT,
+  cnicBack: DOCUMENT_KINDS.CNIC_BACK,
+  selfie: DOCUMENT_KINDS.SELFIE,
+});
 
 /**
  * Business logic for voter identity verification submissions.
@@ -14,6 +23,62 @@ class VerificationService {
    */
   async extractCnicFromImage(file) {
     return aiOcrService.extractFromImage(file);
+  }
+
+  /**
+   * Stores CNIC images and/or the liveness selfie before submission.
+   * @param {string} userId
+   * @param {Record<string, Express.Multer.File[]>} files multer fields
+   * @returns {Promise<object>} which documents are stored
+   */
+  async uploadDocuments(userId, files) {
+    const user = await verificationRepository.findById(userId);
+
+    if (!user) {
+      throw new AppError('User not found', 404);
+    }
+
+    if (
+      user.verificationStatus === VERIFICATION_STATUSES.PENDING ||
+      user.verificationStatus === VERIFICATION_STATUSES.VERIFIED
+    ) {
+      throw new AppError('Documents cannot change after verification is submitted', 409);
+    }
+
+    const uploads = Object.entries(UPLOAD_FIELDS)
+      .filter(([field]) => files?.[field]?.[0])
+      .map(([field, kind]) => ({ kind, file: files[field][0] }));
+
+    if (uploads.length === 0) {
+      throw new AppError('Attach cnicFront, cnicBack and/or selfie images', 400);
+    }
+
+    await Promise.all(
+      uploads.map(({ kind, file }) =>
+        documentRepository.upsert(userId, kind, {
+          contentType: file.mimetype,
+          data: file.buffer,
+        }),
+      ),
+    );
+
+    return this.listDocuments(userId);
+  }
+
+  /**
+   * @param {string} userId
+   * @returns {Promise<object>} e.g. `{ cnicFront: { size, uploadedAt } | null, ... }`
+   */
+  async listDocuments(userId) {
+    const stored = await documentRepository.listForUser(userId);
+    const byKind = new Map(stored.map((doc) => [doc.kind, doc]));
+
+    return Object.fromEntries(
+      Object.entries(UPLOAD_FIELDS).map(([field, kind]) => {
+        const doc = byKind.get(kind);
+        return [field, doc ? { size: doc.size, uploadedAt: doc.uploadedAt } : null];
+      }),
+    );
   }
 
   /**
@@ -53,10 +118,17 @@ class VerificationService {
       throw new AppError('CNIC is already registered to another account', 409);
     }
 
+    const documents = await this.listDocuments(userId);
+
+    if (!documents.cnicFront || !documents.cnicBack) {
+      throw new AppError('Upload both CNIC images before submitting', 422);
+    }
+
     const updatedUser = await verificationRepository.submitVerification(userId, {
       cnicNumber: normalizedCnic,
       cnicFrontImageUrl,
       cnicBackImageUrl,
+      faceRegistered: Boolean(documents.selfie),
       submittedAt: new Date(),
     });
 

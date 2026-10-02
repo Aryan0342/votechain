@@ -1,6 +1,16 @@
 const adminRepository = require('../repositories/adminRepository');
 const electionRepository = require('../repositories/electionRepository');
 const voteService = require('./voteService');
+const verificationService = require('./verificationService');
+const documentRepository = require('../repositories/documentRepository');
+const { DOCUMENT_KINDS } = require('../models/VerificationDocument');
+
+/** URL segment → stored document kind. */
+const DOCUMENT_PATHS = Object.freeze({
+  cnicFront: DOCUMENT_KINDS.CNIC_FRONT,
+  cnicBack: DOCUMENT_KINDS.CNIC_BACK,
+  selfie: DOCUMENT_KINDS.SELFIE,
+});
 const AppError = require('../utils/AppError');
 const {
   APPROVAL_STATUSES,
@@ -52,7 +62,30 @@ class AdminService {
       throw new AppError('Voter not found', 404);
     }
 
-    return voter.toJSON();
+    const documents = await verificationService.listDocuments(voterId);
+    return { ...voter.toJSON(), documents };
+  }
+
+  /**
+   * Binary image of a voter's identity document.
+   * @param {string} voterId
+   * @param {string} documentName cnicFront | cnicBack | selfie
+   * @returns {Promise<{ contentType: string, data: Buffer }>}
+   */
+  async getVoterDocument(voterId, documentName) {
+    const kind = DOCUMENT_PATHS[documentName];
+
+    if (!kind || !(await adminRepository.findVoterById(voterId))) {
+      throw new AppError('Document not found', 404);
+    }
+
+    const document = await documentRepository.findWithData(voterId, kind);
+
+    if (!document) {
+      throw new AppError('Document not found', 404);
+    }
+
+    return { contentType: document.contentType, data: document.data };
   }
 
   /**

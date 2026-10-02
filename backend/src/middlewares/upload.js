@@ -51,6 +51,29 @@ const upload = multer({
   },
 });
 
+const imageMimeTypes = new Set(['image/jpeg', 'image/png', 'image/webp']);
+const MAX_IMAGE_BYTES = 3 * 1024 * 1024;
+
+/**
+ * In-memory upload for identity images that are persisted to MongoDB
+ * (the container filesystem is not durable across deploys).
+ */
+const imageUpload = multer({
+  storage: multer.memoryStorage(),
+  fileFilter(_req, file, cb) {
+    if (imageMimeTypes.has(file.mimetype)) {
+      cb(null, true);
+      return;
+    }
+
+    cb(new AppError('Images must be JPEG, PNG or WebP', 400), false);
+  },
+  limits: {
+    fileSize: MAX_IMAGE_BYTES,
+    files: 3,
+  },
+});
+
 /**
  * Maps multer errors to operational AppError instances.
  * @param {Error} error
@@ -63,7 +86,11 @@ function handleMulterError(error, _req, _res, next) {
     if (error.code === 'LIMIT_FILE_SIZE') {
       return next(
         new AppError(
-          `File too large. Maximum size is ${env.upload.maxFileSizeMb}MB`,
+          `File too large. Maximum size is ${
+            error.field && ['cnicFront', 'cnicBack', 'selfie'].includes(error.field)
+              ? 3
+              : env.upload.maxFileSizeMb
+          }MB`,
           400,
         ),
       );
@@ -77,6 +104,7 @@ function handleMulterError(error, _req, _res, next) {
 
 module.exports = {
   upload,
+  imageUpload,
   uploadRoot,
   handleMulterError,
 };

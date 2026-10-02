@@ -43,6 +43,22 @@ const adminController = {
   }),
 
   /**
+   * GET /api/v1/admin/voters/:id/documents/:document
+   */
+  getVoterDocument: asyncHandler(async (req, res) => {
+    const { contentType, data } = await adminService.getVoterDocument(
+      req.params.id,
+      req.params.document,
+    );
+
+    res.set({
+      'Content-Type': contentType,
+      'Cache-Control': 'private, no-store',
+    });
+    return res.send(data);
+  }),
+
+  /**
    * PATCH /api/v1/admin/voters/:id/approve
    */
   approveVoter: asyncHandler(async (req, res) => {

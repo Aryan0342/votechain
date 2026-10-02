@@ -2,7 +2,7 @@ const express = require('express');
 const verificationController = require('../controllers/verificationController');
 const { authenticate } = require('../middlewares/auth');
 const validate = require('../middlewares/validate');
-const { upload } = require('../middlewares/upload');
+const { upload, imageUpload } = require('../middlewares/upload');
 const { submitVerificationValidator } = require('../validators/verificationValidator');
 
 const router = express.Router();
@@ -13,6 +13,19 @@ router.post(
   upload.single('image'),
   verificationController.extractCnic,
 );
+
+router.post(
+  '/documents',
+  authenticate,
+  imageUpload.fields([
+    { name: 'cnicFront', maxCount: 1 },
+    { name: 'cnicBack', maxCount: 1 },
+    { name: 'selfie', maxCount: 1 },
+  ]),
+  verificationController.uploadDocuments,
+);
+
+router.get('/documents', authenticate, verificationController.listDocuments);
 
 router.post(
   '/submit',

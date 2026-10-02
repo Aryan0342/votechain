@@ -29,6 +29,33 @@ const verificationController = {
   }),
 
   /**
+   * POST /api/v1/verification/documents (multipart: cnicFront, cnicBack, selfie)
+   */
+  uploadDocuments: asyncHandler(async (req, res) => {
+    const documents = await verificationService.uploadDocuments(
+      req.auth.sub,
+      req.files,
+    );
+
+    return sendSuccess(res, {
+      message: 'Documents uploaded successfully',
+      data: { documents },
+    });
+  }),
+
+  /**
+   * GET /api/v1/verification/documents
+   */
+  listDocuments: asyncHandler(async (req, res) => {
+    const documents = await verificationService.listDocuments(req.auth.sub);
+
+    return sendSuccess(res, {
+      message: 'Documents retrieved successfully',
+      data: { documents },
+    });
+  }),
+
+  /**
    * POST /api/v1/verification/submit
    */
   submitVerification: asyncHandler(async (req, res) => {

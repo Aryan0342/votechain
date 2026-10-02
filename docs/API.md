@@ -394,3 +394,15 @@ Each election's votes form a hash chain in MongoDB: `receiptHash = SHA-256(previ
 Election list/detail responses include `hasVoted` (voters) or `votesCast` (admins). `GET /api/v1/admin/stats` includes `votesCast`.
 
 **Errors:** `403` not an approved/verified voter · `404` election or candidate not found · `409` already voted or voting not open.
+
+---
+
+## Verification documents
+
+| Method | Path | Who | Purpose |
+|--------|------|-----|---------|
+| `POST` | `/api/v1/verification/documents` | Authenticated user | `multipart/form-data` with any of `cnicFront`, `cnicBack`, `selfie` (JPEG/PNG/WebP, ≤ 3 MB each). Re-uploading replaces. `409` once verification is pending/verified |
+| `GET` | `/api/v1/verification/documents` | Authenticated user | `{ documents: { cnicFront, cnicBack, selfie } }`, each `{ size, uploadedAt }` or `null` |
+| `GET` | `/api/v1/admin/voters/:id/documents/:document` | Admin | Raw image (`document` = `cnicFront` \| `cnicBack` \| `selfie`), `Cache-Control: private, no-store` |
+
+Images are stored in MongoDB (`verificationdocuments` collection), never on the container disk, and are never exposed through public URLs. `POST /verification/submit` now only needs `{ cnicNumber }` and returns `422` until both CNIC images are uploaded; `faceRegistered` is set when a liveness selfie exists. `GET /admin/voters/:id` includes the same `documents` summary.

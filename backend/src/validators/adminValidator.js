@@ -32,6 +32,13 @@ const listVotersValidator = [
 
 const voterIdValidator = [voterIdParam];
 
+const voterDocumentValidator = [
+  voterIdParam,
+  param('document')
+    .isIn(['cnicFront', 'cnicBack', 'selfie'])
+    .withMessage('Unknown document'),
+];
+
 const rejectVoterValidator = [
   voterIdParam,
   body('reason')
@@ -45,5 +52,6 @@ const rejectVoterValidator = [
 module.exports = {
   listVotersValidator,
   voterIdValidator,
+  voterDocumentValidator,
   rejectVoterValidator,
 };

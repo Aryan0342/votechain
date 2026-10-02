@@ -41,7 +41,7 @@ class VerificationRepository {
         cnicBackImageUrl: submission.cnicBackImageUrl,
         verificationStatus: 'pending',
         approvalStatus: 'pending',
-        faceRegistered: true,
+        faceRegistered: submission.faceRegistered,
         verificationSubmittedAt: submission.submittedAt,
         $unset: { rejectionReason: 1, reviewedAt: 1, reviewedBy: 1 },
       },

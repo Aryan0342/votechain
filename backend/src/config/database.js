@@ -12,6 +12,11 @@ async function connectDatabase() {
     autoIndex: !env.isProduction,
   });
 
+  // Vote uniqueness (one vote per voter, one vote per chain slot) is enforced
+  // by these indexes, so they must exist even when autoIndex is off.
+  const { Vote } = require('../models/Vote');
+  await Vote.createIndexes();
+
   return connection;
 }
 

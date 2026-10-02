@@ -1,0 +1,79 @@
+const mongoose = require('mongoose');
+const { Vote } = require('../models/Vote');
+
+/**
+ * Data access layer for cast votes.
+ */
+class VoteRepository {
+  /**
+   * @param {string} electionId
+   * @param {string} voterId
+   * @returns {Promise<import('mongoose').Document|null>}
+   */
+  async findByElectionAndVoter(electionId, voterId) {
+    return Vote.findOne({ election: electionId, voter: voterId });
+  }
+
+  /**
+   * @param {string} voterId
+   * @returns {Promise<import('mongoose').Document[]>}
+   */
+  async findByVoter(voterId) {
+    return Vote.find({ voter: voterId }).select('election');
+  }
+
+  /**
+   * Last vote in an election's chain.
+   * @param {string} electionId
+   * @returns {Promise<import('mongoose').Document|null>}
+   */
+  async findLatest(electionId) {
+    return Vote.findOne({ election: electionId }).sort({ sequence: -1 });
+  }
+
+  /**
+   * @param {object} data
+   * @returns {Promise<import('mongoose').Document>}
+   */
+  async create(data) {
+    return Vote.create(data);
+  }
+
+  /**
+   * Full chain in order, for ledger verification.
+   * @param {string} electionId
+   * @returns {Promise<import('mongoose').Document[]>}
+   */
+  async findChain(electionId) {
+    return Vote.find({ election: electionId }).sort({ sequence: 1 });
+  }
+
+  /**
+   * Vote counts per candidate.
+   * @param {string} electionId
+   * @returns {Promise<Array<{ _id: import('mongoose').Types.ObjectId, count: number }>>}
+   */
+  async countByCandidate(electionId) {
+    return Vote.aggregate([
+      { $match: { election: new mongoose.Types.ObjectId(electionId) } },
+      { $group: { _id: '$candidateId', count: { $sum: 1 } } },
+    ]);
+  }
+
+  /**
+   * Vote counts per election.
+   * @returns {Promise<Array<{ _id: import('mongoose').Types.ObjectId, count: number }>>}
+   */
+  async countByElection() {
+    return Vote.aggregate([{ $group: { _id: '$election', count: { $sum: 1 } } }]);
+  }
+
+  /**
+   * @returns {Promise<number>}
+   */
+  async countAll() {
+    return Vote.countDocuments();
+  }
+}
+
+module.exports = new VoteRepository();

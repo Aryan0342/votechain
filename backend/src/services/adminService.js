@@ -1,5 +1,6 @@
 const adminRepository = require('../repositories/adminRepository');
 const electionRepository = require('../repositories/electionRepository');
+const voteService = require('./voteService');
 const AppError = require('../utils/AppError');
 const {
   APPROVAL_STATUSES,
@@ -100,9 +101,10 @@ class AdminService {
    * @returns {Promise<object>}
    */
   async getStats() {
-    const [voters, elections] = await Promise.all([
+    const [voters, elections, votesCast] = await Promise.all([
       adminRepository.countVoters(),
       electionRepository.findAllForStats(),
+      voteService.totalVotes(),
     ]);
 
     const electionCounts = Object.values(ELECTION_PHASES).reduce(
@@ -114,7 +116,7 @@ class AdminService {
       electionCounts[election.phase] += 1;
     });
 
-    return { voters, elections: electionCounts };
+    return { voters, elections: electionCounts, votesCast };
   }
 
   /**

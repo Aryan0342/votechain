@@ -361,3 +361,36 @@ Each election includes a computed `phase`: `draft`, `upcoming`, `active`, `ended
 - Once voting starts (`active` / `ended`), candidates and the start date are locked and the election cannot return to draft.
 - Only published elections can be closed; closed elections cannot be modified.
 - Only drafts can be deleted.
+
+---
+
+## Voting
+
+| Method | Path | Who | Purpose |
+|--------|------|-----|---------|
+| `POST` | `/api/v1/elections/:id/votes` | Voter (approved + verified) | Body `{ "candidateId": "..." }`. Casts the voter's single vote while the election phase is `active`. Returns `{ receipt }` |
+| `GET` | `/api/v1/elections/:id/votes/me` | Voter | The voter's receipt for that election (`404` if not voted) |
+| `GET` | `/api/v1/elections/:id/results` | Admin any time; voters after `ended` / `closed` | `{ results: { totalVotes, candidates: [{ candidateId, name, party, votes, percentage }], ledger? } }` — `ledger` (admins only) is `{ valid, length, latestHash, brokenAt }` |
+
+**Receipt**
+
+```json
+{
+  "receiptId": "…",
+  "electionId": "…",
+  "electionTitle": "Student Council 2026",
+  "candidateId": "…",
+  "candidateName": "Sara",
+  "candidateParty": "Green",
+  "sequence": 12,
+  "receiptHash": "64-char hex SHA-256",
+  "previousHash": "64-char hex SHA-256",
+  "castAt": "2026-10-02T10:15:00.000Z"
+}
+```
+
+Each election's votes form a hash chain in MongoDB: `receiptHash = SHA-256(previousHash | electionId | voterId | candidateId | sequence | castAt)`, starting from 64 zeros. Changing any stored vote breaks the chain, which `results.ledger.valid` reports. This is a tamper-evident ledger, not an on-chain blockchain.
+
+Election list/detail responses include `hasVoted` (voters) or `votesCast` (admins). `GET /api/v1/admin/stats` includes `votesCast`.
+
+**Errors:** `403` not an approved/verified voter · `404` election or candidate not found · `409` already voted or voting not open.

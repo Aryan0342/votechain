@@ -1,5 +1,6 @@
 const express = require('express');
 const electionController = require('../controllers/electionController');
+const voteController = require('../controllers/voteController');
 const { authenticate, authorize } = require('../middlewares/auth');
 const validate = require('../middlewares/validate');
 const { ROLES } = require('../models/User');
@@ -11,6 +12,7 @@ const {
   addCandidateValidator,
   updateCandidateValidator,
   candidateIdValidator,
+  castVoteValidator,
 } = require('../validators/electionValidator');
 
 const router = express.Router();
@@ -69,6 +71,24 @@ router.delete(
   adminOnly,
   validate(candidateIdValidator),
   electionController.removeCandidate,
+);
+
+router.post(
+  '/:id/votes',
+  validate(castVoteValidator),
+  voteController.castVote,
+);
+
+router.get(
+  '/:id/votes/me',
+  validate(electionIdValidator),
+  voteController.getMyReceipt,
+);
+
+router.get(
+  '/:id/results',
+  validate(electionIdValidator),
+  voteController.getResults,
 );
 
 module.exports = router;

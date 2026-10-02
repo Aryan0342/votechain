@@ -10,7 +10,7 @@ const electionController = {
    * GET /api/v1/elections
    */
   list: asyncHandler(async (req, res) => {
-    const elections = await electionService.list(req.auth.role);
+    const elections = await electionService.list(req.auth.role, req.auth.sub);
 
     return sendSuccess(res, {
       message: 'Elections retrieved successfully',
@@ -22,7 +22,7 @@ const electionController = {
    * GET /api/v1/elections/:id
    */
   get: asyncHandler(async (req, res) => {
-    const election = await electionService.get(req.params.id, req.auth.role);
+    const election = await electionService.get(req.params.id, req.auth.role, req.auth.sub);
 
     return sendSuccess(res, {
       message: 'Election retrieved successfully',

@@ -1,4 +1,5 @@
 const electionRepository = require('../repositories/electionRepository');
+const voteService = require('./voteService');
 const AppError = require('../utils/AppError');
 const {
   ELECTION_STATUSES,
@@ -14,36 +15,56 @@ const MIN_CANDIDATES_TO_PUBLISH = 2;
  */
 class ElectionService {
   /**
-   * Admins see every election; voters only see published or closed ones.
+   * Admins see every election with vote counts; voters only see published or
+   * closed ones, each flagged with whether they have voted.
    * @param {string} role
+   * @param {string} userId
    * @returns {Promise<object[]>}
    */
-  async list(role) {
-    const query = ADMIN_ROLES.includes(role)
+  async list(role, userId) {
+    const isAdmin = ADMIN_ROLES.includes(role);
+    const query = isAdmin
       ? {}
       : { status: { $in: [ELECTION_STATUSES.PUBLISHED, ELECTION_STATUSES.CLOSED] } };
 
     const elections = await electionRepository.findAll(query);
-    return elections.map((election) => election.toJSON());
+
+    if (isAdmin) {
+      const counts = await voteService.countsByElection();
+      return elections.map((election) => ({
+        ...election.toJSON(),
+        votesCast: counts.get(election._id.toString()) || 0,
+      }));
+    }
+
+    const voted = await voteService.votedElectionIds(userId);
+    return elections.map((election) => ({
+      ...election.toJSON(),
+      hasVoted: voted.has(election._id.toString()),
+    }));
   }
 
   /**
    * @param {string} id
    * @param {string} role
+   * @param {string} userId
    * @returns {Promise<object>}
    */
-  async get(id, role) {
+  async get(id, role, userId) {
     const election = await electionRepository.findById(id);
+    const isAdmin = ADMIN_ROLES.includes(role);
 
-    if (
-      !election ||
-      (!ADMIN_ROLES.includes(role) &&
-        election.status === ELECTION_STATUSES.DRAFT)
-    ) {
+    if (!election || (!isAdmin && election.status === ELECTION_STATUSES.DRAFT)) {
       throw new AppError('Election not found', 404);
     }
 
-    return election.toJSON();
+    if (isAdmin) {
+      const counts = await voteService.countsByElection();
+      return { ...election.toJSON(), votesCast: counts.get(id) || 0 };
+    }
+
+    const voted = await voteService.votedElectionIds(userId);
+    return { ...election.toJSON(), hasVoted: voted.has(id) };
   }
 
   /**

@@ -85,6 +85,11 @@ const updateCandidateValidator = [
 ];
 const candidateIdValidator = [electionIdParam, candidateIdParam];
 
+const castVoteValidator = [
+  electionIdParam,
+  body('candidateId').isMongoId().withMessage('A valid candidate is required'),
+];
+
 module.exports = {
   electionIdValidator,
   createElectionValidator,
@@ -93,4 +98,5 @@ module.exports = {
   addCandidateValidator,
   updateCandidateValidator,
   candidateIdValidator,
+  castVoteValidator,
 };

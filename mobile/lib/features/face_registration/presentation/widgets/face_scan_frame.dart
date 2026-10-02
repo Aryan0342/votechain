@@ -5,7 +5,7 @@ import '../../../../theme/app_colors.dart';
 import '../../../../theme/app_radius.dart';
 import '../../../../theme/app_spacing.dart';
 
-/// Oval face scan frame with placeholder preview — mock camera.
+/// Oval face scan frame showing a live camera [preview] or a placeholder.
 class FaceScanFrame extends StatelessWidget {
   const FaceScanFrame({
     super.key,
@@ -15,6 +15,7 @@ class FaceScanFrame extends StatelessWidget {
     this.onTap,
     this.showLiveBadge = false,
     this.label = 'Live Preview',
+    this.preview,
   });
 
   final String imageUrl;
@@ -23,6 +24,9 @@ class FaceScanFrame extends StatelessWidget {
   final VoidCallback? onTap;
   final bool showLiveBadge;
   final String label;
+
+  /// Live camera preview (or captured photo); replaces [imageUrl] when set.
+  final Widget? preview;
 
   @override
   Widget build(BuildContext context) {
@@ -62,36 +66,40 @@ class FaceScanFrame extends StatelessWidget {
                     child: Stack(
                       fit: StackFit.expand,
                       children: [
-                        CachedNetworkImage(
-                          imageUrl: imageUrl,
-                          fit: BoxFit.cover,
-                          placeholder: (_, __) => ColoredBox(
-                            color: AppColors.surfaceContainerHigh,
-                            child: Icon(
-                              Icons.face_outlined,
-                              size: 72,
-                              color: AppColors.onSurfaceVariant.withValues(
-                                alpha: 0.5,
+                        if (preview != null)
+                          preview!
+                        else
+                          CachedNetworkImage(
+                            imageUrl: imageUrl,
+                            fit: BoxFit.cover,
+                            placeholder: (_, __) => ColoredBox(
+                              color: AppColors.surfaceContainerHigh,
+                              child: Icon(
+                                Icons.face_outlined,
+                                size: 72,
+                                color: AppColors.onSurfaceVariant.withValues(
+                                  alpha: 0.5,
+                                ),
+                              ),
+                            ),
+                            errorWidget: (_, __, ___) => ColoredBox(
+                              color: AppColors.surfaceContainerHigh,
+                              child: Icon(
+                                Icons.face_outlined,
+                                size: 72,
+                                color: AppColors.onSurfaceVariant.withValues(
+                                  alpha: 0.5,
+                                ),
                               ),
                             ),
                           ),
-                          errorWidget: (_, __, ___) => ColoredBox(
-                            color: AppColors.surfaceContainerHigh,
-                            child: Icon(
-                              Icons.face_outlined,
-                              size: 72,
-                              color: AppColors.onSurfaceVariant.withValues(
-                                alpha: 0.5,
-                              ),
-                            ),
-                          ),
-                        ),
-                        if (!isCaptured)
+                        if (!isCaptured && preview == null)
                           Center(
                             child: Icon(
                               Icons.visibility_outlined,
                               size: 40,
-                              color: AppColors.onSurface.withValues(alpha: 0.35),
+                              color:
+                                  AppColors.onSurface.withValues(alpha: 0.35),
                             ),
                           ),
                         CustomPaint(painter: _CornerBracketPainter()),
@@ -140,6 +148,7 @@ class FaceScanFrame extends StatelessWidget {
         const SizedBox(height: AppSpacing.sm),
         Text(
           label,
+          textAlign: TextAlign.center,
           style: textTheme.labelLarge?.copyWith(
             color: AppColors.onSurfaceVariant,
           ),

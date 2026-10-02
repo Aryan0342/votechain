@@ -21,16 +21,15 @@ import '../face_registration_routes.dart';
 import '../../data/face_registration_assets.dart';
 import '../providers/face_registration_providers.dart';
 
-/// Face registration success — proceeds to admin approval pending.
+/// Liveness passed and documents uploaded — submits for admin approval.
 class FaceVerificationCompletePage extends ConsumerWidget {
   const FaceVerificationCompletePage({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final state = ref.watch(faceRegistrationFlowControllerProvider);
-    final result = state.result;
+    final faceState = ref.watch(faceRegistrationFlowControllerProvider);
+    final verificationState = ref.watch(verificationFlowControllerProvider);
     final textTheme = Theme.of(context).textTheme;
-    final confidence = result?.matchConfidence ?? 0.97;
 
     return Scaffold(
       backgroundColor: AppColors.surfaceContainerLowest,
@@ -76,7 +75,9 @@ class FaceVerificationCompletePage extends ConsumerWidget {
                   VoteChainPageHeader(
                     title: 'Verification Complete',
                     subtitle:
-                        'Your face profile has been securely registered. You can now proceed to administrator approval.',
+                        'Your liveness check passed and your CNIC photos and '
+                        'selfie were uploaded. Submit them for administrator '
+                        'approval.',
                     maxSubtitleWidth: double.infinity,
                   ),
                   const SizedBox(height: AppSpacing.lg),
@@ -92,7 +93,7 @@ class FaceVerificationCompletePage extends ConsumerWidget {
                               size: 20,
                             ),
                             const SizedBox(width: AppSpacing.sm),
-                            Text('Biometric Match', style: textTheme.labelLarge),
+                            Text('Liveness Check', style: textTheme.labelLarge),
                           ],
                         ),
                         Container(
@@ -112,7 +113,7 @@ class FaceVerificationCompletePage extends ConsumerWidget {
                             ),
                           ),
                           child: Text(
-                            '${(confidence * 100).round()}% Match',
+                            'Passed',
                             style: textTheme.labelLarge?.copyWith(
                               color: AppColors.primaryDisplay,
                             ),
@@ -122,10 +123,9 @@ class FaceVerificationCompletePage extends ConsumerWidget {
                     ),
                   ),
                   const SizedBox(height: AppSpacing.xl),
-                  if (ref.watch(verificationFlowControllerProvider).errorMessage !=
-                      null) ...[
+                  if (verificationState.errorMessage != null) ...[
                     Text(
-                      ref.watch(verificationFlowControllerProvider).errorMessage!,
+                      verificationState.errorMessage!,
                       textAlign: TextAlign.center,
                       style: textTheme.labelMedium?.copyWith(
                         color: AppColors.error,
@@ -136,14 +136,18 @@ class FaceVerificationCompletePage extends ConsumerWidget {
                   VoteChainPrimaryButton(
                     label: 'Continue to Approval',
                     icon: AppIcons.arrowForward,
-                    isLoading:
-                        ref.watch(verificationFlowControllerProvider).isSubmitting,
+                    isLoading: verificationState.isSubmitting,
+                    loadingLabel: verificationState.isUploadingDocuments
+                        ? 'Uploading documents...'
+                        : 'Submitting...',
                     onPressed: () async {
                       final verificationController = ref.read(
                         verificationFlowControllerProvider.notifier,
                       );
                       final status =
-                          await verificationController.submitVerification();
+                          await verificationController.submitVerification(
+                        selfiePath: faceState.selfiePath,
+                      );
                       if (!context.mounted || status == null) return;
 
                       final sessionUser = ref.read(authSessionProvider);
@@ -167,8 +171,14 @@ class FaceVerificationCompletePage extends ConsumerWidget {
                     },
                   ),
                   const SizedBox(height: AppSpacing.md),
-                  if (ref.watch(verificationFlowControllerProvider).errorMessage !=
-                      null) ...[
+                  if (verificationState.needsCnicRecapture) ...[
+                    VoteChainSecondaryButton(
+                      label: 'Recapture CNIC Photo',
+                      onPressed: () =>
+                          context.go(VerificationRoutes.uploadCnic),
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                  ] else if (verificationState.errorMessage != null) ...[
                     VoteChainSecondaryButton(
                       label: 'Fix CNIC Details',
                       onPressed: () => context.go(VerificationRoutes.review),
@@ -177,8 +187,12 @@ class FaceVerificationCompletePage extends ConsumerWidget {
                   ],
                   VoteChainSecondaryButton(
                     label: 'Register Face Again',
-                    onPressed: () =>
-                        context.go(FaceRegistrationRoutes.register),
+                    onPressed: () {
+                      ref
+                          .read(faceRegistrationFlowControllerProvider.notifier)
+                          .reset();
+                      context.go(FaceRegistrationRoutes.register);
+                    },
                   ),
                   const SizedBox(height: AppSpacing.lg),
                 ],

@@ -1,6 +1,9 @@
+import 'dart:typed_data';
+
 import 'package:dio/dio.dart';
 
 import '../../../../core/constants/api_endpoints.dart';
+import '../domain/entities/verification_documents.dart';
 import '../domain/entities/verification_status_result.dart';
 import '../domain/failures/verification_failure.dart';
 
@@ -10,20 +13,70 @@ class VerificationRemoteDataSource {
 
   final Dio _dio;
 
-  /// Submits CNIC and face registration data for admin review.
+  static const Duration _uploadTimeout = Duration(seconds: 90);
+
+  /// Submits the CNIC number for admin review (documents uploaded earlier).
   Future<VerificationStatusResult> submitVerification(
     VerificationSubmission submission,
   ) async {
     final response = await _dio.post<Map<String, dynamic>>(
       ApiEndpoints.verificationSubmit,
-      data: {
-        'cnicNumber': submission.cnicNumber,
-        'cnicFrontImageUrl': submission.cnicFrontImageUrl,
-        'cnicBackImageUrl': submission.cnicBackImageUrl,
-      },
+      data: submission.toJson(),
     );
 
     return _parseStatus(response.data);
+  }
+
+  /// Uploads prepared JPEG [files] as multipart/form-data.
+  Future<VerificationDocumentsStatus> uploadDocuments(
+    Map<VerificationDocumentType, Uint8List> files, {
+    ProgressCallback? onSendProgress,
+  }) async {
+    final formData = FormData();
+    for (final entry in files.entries) {
+      formData.files.add(
+        MapEntry(
+          entry.key.fieldName,
+          MultipartFile.fromBytes(
+            entry.value,
+            filename: '${entry.key.fieldName}.jpg',
+            contentType: DioMediaType('image', 'jpeg'),
+          ),
+        ),
+      );
+    }
+
+    final response = await _dio.post<Map<String, dynamic>>(
+      ApiEndpoints.verificationDocuments,
+      data: formData,
+      options: Options(
+        sendTimeout: _uploadTimeout,
+        receiveTimeout: _uploadTimeout,
+      ),
+      onSendProgress: onSendProgress,
+    );
+
+    return _parseDocuments(response.data);
+  }
+
+  /// Fetches which verification documents the backend holds.
+  Future<VerificationDocumentsStatus> getDocuments() async {
+    final response = await _dio.get<Map<String, dynamic>>(
+      ApiEndpoints.verificationDocuments,
+    );
+
+    return _parseDocuments(response.data);
+  }
+
+  VerificationDocumentsStatus _parseDocuments(Map<String, dynamic>? body) {
+    final data = _readDataMap(body);
+    final documents = data['documents'];
+    if (documents is! Map<String, dynamic>) {
+      throw const VerificationFailure(
+        'Unexpected response from verification API.',
+      );
+    }
+    return VerificationDocumentsStatus.fromJson(documents);
   }
 
   /// Fetches the authenticated user's verification status.

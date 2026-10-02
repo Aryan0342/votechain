@@ -1,75 +1,38 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../data/mock/mock_face_registration_repository.dart';
+import '../../../verification/domain/entities/verification_documents.dart';
+import '../../../verification/presentation/providers/verification_providers.dart';
+import '../../data/mlkit_face_registration_repository.dart';
 import '../../domain/entities/face_processing_step.dart';
 import '../../domain/entities/face_registration_result.dart';
+import '../../domain/failures/face_registration_failure.dart';
 import '../../domain/repositories/face_registration_repository.dart';
 
 final faceRegistrationRepositoryProvider =
-    Provider<FaceRegistrationRepository>(
-  (ref) => MockFaceRegistrationRepository(),
-);
+    Provider<FaceRegistrationRepository>((ref) {
+  final repository = MlKitFaceRegistrationRepository();
+  ref.onDispose(repository.close);
+  return repository;
+});
 
-/// Shared face registration flow state (mock pipeline).
+/// Shared face registration flow state (liveness selfie → validation).
 class FaceRegistrationFlowState {
   const FaceRegistrationFlowState({
-    this.isCaptured = false,
-    this.isProcessing = false,
-    this.processingProgress = 0,
-    this.activeStep = FaceProcessingStep.faceDetected,
+    this.selfiePath,
     this.result,
-    this.processingError,
-    this.faceAligned = false,
-    this.liveStatus = LiveVerificationStatus.idle,
-    this.liveErrorMessage,
-    this.verificationAttempts = 0,
-    this.simulateDuplicateFailure = false,
+    this.isValidating = false,
+    this.validationError,
   });
 
-  final bool isCaptured;
-  final bool isProcessing;
-  final double processingProgress;
-  final FaceProcessingStep activeStep;
-  final FaceRegistrationResult? result;
-  final String? processingError;
-  final bool faceAligned;
-  final LiveVerificationStatus liveStatus;
-  final String? liveErrorMessage;
-  final int verificationAttempts;
-  final bool simulateDuplicateFailure;
+  /// Still selfie captured after the live liveness challenge passed.
+  final String? selfiePath;
 
-  FaceRegistrationFlowState copyWith({
-    bool? isCaptured,
-    bool? isProcessing,
-    double? processingProgress,
-    FaceProcessingStep? activeStep,
-    FaceRegistrationResult? result,
-    String? processingError,
-    bool? faceAligned,
-    LiveVerificationStatus? liveStatus,
-    String? liveErrorMessage,
-    int? verificationAttempts,
-    bool? simulateDuplicateFailure,
-    bool clearProcessingError = false,
-    bool clearLiveError = false,
-  }) {
-    return FaceRegistrationFlowState(
-      isCaptured: isCaptured ?? this.isCaptured,
-      isProcessing: isProcessing ?? this.isProcessing,
-      processingProgress: processingProgress ?? this.processingProgress,
-      activeStep: activeStep ?? this.activeStep,
-      result: result ?? this.result,
-      processingError:
-          clearProcessingError ? null : processingError ?? this.processingError,
-      faceAligned: faceAligned ?? this.faceAligned,
-      liveStatus: liveStatus ?? this.liveStatus,
-      liveErrorMessage:
-          clearLiveError ? null : liveErrorMessage ?? this.liveErrorMessage,
-      verificationAttempts: verificationAttempts ?? this.verificationAttempts,
-      simulateDuplicateFailure:
-          simulateDuplicateFailure ?? this.simulateDuplicateFailure,
-    );
-  }
+  /// Set once the still selfie was validated (exactly one face).
+  final FaceRegistrationResult? result;
+  final bool isValidating;
+  final String? validationError;
+
+  bool get hasSelfie => selfiePath != null;
 }
 
 class FaceRegistrationFlowController
@@ -79,118 +42,49 @@ class FaceRegistrationFlowController
 
   final FaceRegistrationRepository _repository;
 
-  void mockCaptureFace() {
-    state = state.copyWith(isCaptured: true, clearProcessingError: true);
+  /// Stores the selfie captured after a passed liveness challenge.
+  void setCapturedSelfie(String path) {
+    state = FaceRegistrationFlowState(selfiePath: path);
   }
 
-  void mockAlignFace() {
-    state = state.copyWith(faceAligned: true, clearLiveError: true);
-  }
-
-  void toggleSimulateDuplicateFailure(bool value) {
-    final mock = _repository;
-    if (mock is MockFaceRegistrationRepository) {
-      mock.setSimulateDuplicateFailure(value);
+  /// Runs face detection on the captured still selfie.
+  Future<bool> validateSelfie() async {
+    final path = state.selfiePath;
+    if (path == null) {
+      state = const FaceRegistrationFlowState(
+        validationError:
+            'No selfie was captured. Please complete the liveness check.',
+      );
+      return false;
     }
-    state = state.copyWith(simulateDuplicateFailure: value);
-  }
+    if (state.result?.selfiePath == path) return true;
 
-  Future<bool> runProcessingPipeline() async {
-    state = state.copyWith(
-      isProcessing: true,
-      processingProgress: 0.12,
-      activeStep: FaceProcessingStep.faceDetected,
-      clearProcessingError: true,
-    );
-
-    await Future<void>.delayed(const Duration(milliseconds: 700));
-    if (!mounted) return false;
-    state = state.copyWith(
-      processingProgress: 0.35,
-      activeStep: FaceProcessingStep.generatingEmbedding,
-    );
-
-    await Future<void>.delayed(const Duration(milliseconds: 900));
-    if (!mounted) return false;
-    state = state.copyWith(
-      processingProgress: 0.62,
-      activeStep: FaceProcessingStep.checkingDuplicate,
-    );
-
+    state = FaceRegistrationFlowState(selfiePath: path, isValidating: true);
     try {
-      final result = await _repository.processFaceEmbedding();
+      final result = await _repository.validateSelfie(path);
       if (!mounted) return false;
-
-      state = state.copyWith(
-        processingProgress: 0.82,
-        activeStep: FaceProcessingStep.encryptingProfile,
-      );
-
-      await Future<void>.delayed(const Duration(milliseconds: 800));
-      if (!mounted) return false;
-
-      state = state.copyWith(
-        isProcessing: false,
-        processingProgress: 1,
-        result: result,
-      );
+      state = FaceRegistrationFlowState(selfiePath: path, result: result);
       return true;
-    } on FaceRegistrationException catch (e) {
-      state = state.copyWith(
-        isProcessing: false,
-        processingError: e.message,
+    } on FaceRegistrationFailure catch (error) {
+      if (!mounted) return false;
+      state = FaceRegistrationFlowState(
+        selfiePath: path,
+        validationError: error.message,
       );
       return false;
     } catch (_) {
-      state = state.copyWith(
-        isProcessing: false,
-        processingError: 'Face processing failed. Please try again.',
+      if (!mounted) return false;
+      state = FaceRegistrationFlowState(
+        selfiePath: path,
+        validationError: 'Could not check your selfie. Please try again.',
       );
       return false;
     }
   }
 
-  Future<bool> verifyLiveFace() async {
-    state = state.copyWith(
-      liveStatus: LiveVerificationStatus.verifying,
-      clearLiveError: true,
-    );
-
-    final aligned = state.faceAligned;
-    final success = await _repository.verifyLiveFace(faceAligned: aligned);
-    if (!mounted) return false;
-
-    if (success) {
-      state = state.copyWith(liveStatus: LiveVerificationStatus.success);
-      return true;
-    }
-
-    final attempts = state.verificationAttempts + 1;
-    state = state.copyWith(
-      liveStatus: LiveVerificationStatus.failure,
-      verificationAttempts: attempts,
-      liveErrorMessage: aligned
-          ? 'Liveness check failed. Please try again.'
-          : 'Face not centered. Align your face inside the frame and retry.',
-    );
-    return false;
-  }
-
-  void resetLiveVerification() {
-    state = state.copyWith(
-      liveStatus: LiveVerificationStatus.idle,
-      faceAligned: false,
-      clearLiveError: true,
-    );
-  }
-
-  void resetProcessing() {
-    state = state.copyWith(
-      isProcessing: false,
-      processingProgress: 0,
-      activeStep: FaceProcessingStep.faceDetected,
-      clearProcessingError: true,
-    );
+  /// Discards the captured selfie so the liveness check runs again.
+  void reset() {
+    state = const FaceRegistrationFlowState();
   }
 }
 
@@ -201,15 +95,71 @@ final faceRegistrationFlowControllerProvider = StateNotifierProvider<
   ),
 );
 
-double progressForFaceStep(FaceProcessingStep step) {
-  switch (step) {
-    case FaceProcessingStep.faceDetected:
-      return 0.35;
-    case FaceProcessingStep.generatingEmbedding:
-      return 0.55;
-    case FaceProcessingStep.checkingDuplicate:
-      return 0.72;
-    case FaceProcessingStep.encryptingProfile:
-      return 0.82;
-  }
+/// What the processing screen shows, derived from face + upload state.
+class FaceProcessingView {
+  const FaceProcessingView({
+    required this.activeStep,
+    required this.progress,
+    this.failedStep,
+    this.errorMessage,
+    this.needsCnicRecapture = false,
+  });
+
+  final FaceProcessingStep activeStep;
+  final double progress;
+  final FaceProcessingStep? failedStep;
+  final String? errorMessage;
+  final bool needsCnicRecapture;
+
+  bool get isFailed => failedStep != null;
+  bool get isComplete => activeStep == FaceProcessingStep.complete;
 }
+
+final faceProcessingViewProvider = Provider<FaceProcessingView>((ref) {
+  final face = ref.watch(faceRegistrationFlowControllerProvider);
+  final upload = ref.watch(verificationFlowControllerProvider);
+
+  if (face.validationError != null) {
+    return FaceProcessingView(
+      activeStep: FaceProcessingStep.faceDetected,
+      progress: 0.1,
+      failedStep: FaceProcessingStep.faceDetected,
+      errorMessage: face.validationError,
+    );
+  }
+  if (face.result == null) {
+    return const FaceProcessingView(
+      activeStep: FaceProcessingStep.faceDetected,
+      progress: 0.1,
+    );
+  }
+
+  switch (upload.uploadStage) {
+    case VerificationUploadStage.idle:
+    case VerificationUploadStage.preparing:
+      return const FaceProcessingView(
+        activeStep: FaceProcessingStep.optimizingImages,
+        progress: 0.3,
+      );
+    case VerificationUploadStage.uploading:
+      return FaceProcessingView(
+        activeStep: FaceProcessingStep.uploadingDocuments,
+        progress: 0.4 + upload.uploadProgress * 0.55,
+      );
+    case VerificationUploadStage.uploaded:
+      return const FaceProcessingView(
+        activeStep: FaceProcessingStep.complete,
+        progress: 1,
+      );
+    case VerificationUploadStage.failed:
+      return FaceProcessingView(
+        activeStep: FaceProcessingStep.uploadingDocuments,
+        progress: 0.4,
+        failedStep: upload.needsCnicRecapture
+            ? FaceProcessingStep.optimizingImages
+            : FaceProcessingStep.uploadingDocuments,
+        errorMessage: upload.errorMessage,
+        needsCnicRecapture: upload.needsCnicRecapture,
+      );
+  }
+});

@@ -17,8 +17,23 @@ Future<void> navigateWithVerificationRestore(
   final storage = ref.read(verificationProgressStorageProvider);
   final flow = ref.read(verificationFlowControllerProvider.notifier);
 
-  final savedProgress = await storage.loadForUser(user.id);
+  final loaded = await storage.loadForUser(user.id);
   flow.bindUser(user.id);
+
+  // Captured CNIC photos live in app cache and may have been cleared; send the
+  // user back to recapture any missing side instead of failing at submit.
+  final savedProgress = await loaded?.reconcileWithLocalFiles();
+  if (savedProgress != null && savedProgress.missingImages) {
+    await storage.save(
+      userId: user.id,
+      step: savedProgress.step,
+      extraction: savedProgress.extraction,
+      frontUploaded: savedProgress.frontUploaded,
+      backUploaded: savedProgress.backUploaded,
+      cnicFrontImagePath: savedProgress.cnicFrontImagePath,
+      cnicBackImagePath: savedProgress.cnicBackImagePath,
+    );
+  }
 
   if (savedProgress == null) {
     // Fresh user or mismatched prior session — start clean at Upload CNIC.

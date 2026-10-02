@@ -1,10 +1,9 @@
 import '../entities/face_registration_result.dart';
 
-/// Contract for face registration — mock implementation only.
+/// Contract for validating the liveness selfie captured on-device.
 abstract interface class FaceRegistrationRepository {
-  Future<FaceRegistrationResult> processFaceEmbedding();
-
-  Future<bool> verifyLiveFace({required bool faceAligned});
-
-  Future<bool> checkDuplicateRegistration();
+  /// Confirms the still selfie at [selfiePath] contains exactly one face.
+  ///
+  /// Throws a `FaceRegistrationFailure` with a readable message otherwise.
+  Future<FaceRegistrationResult> validateSelfie(String selfiePath);
 }

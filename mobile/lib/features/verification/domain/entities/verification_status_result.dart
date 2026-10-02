@@ -37,14 +37,13 @@ class VerificationStatusResult {
 }
 
 /// Payload for submitting a completed verification package.
+///
+/// CNIC images and the selfie are uploaded beforehand through the documents
+/// endpoint; the submit call only carries the CNIC number.
 class VerificationSubmission {
-  const VerificationSubmission({
-    required this.cnicNumber,
-    required this.cnicFrontImageUrl,
-    required this.cnicBackImageUrl,
-  });
+  const VerificationSubmission({required this.cnicNumber});
 
   final String cnicNumber;
-  final String cnicFrontImageUrl;
-  final String cnicBackImageUrl;
+
+  Map<String, dynamic> toJson() => {'cnicNumber': cnicNumber};
 }

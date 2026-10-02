@@ -18,15 +18,18 @@ import '../providers/face_registration_providers.dart';
 import '../widgets/face_guideline_tile.dart';
 import '../widgets/face_scan_frame.dart';
 
-/// Face capture onboarding — mock preview only (step 3 of 4).
+/// Face liveness onboarding (step 3 of 4) — starts the live camera check.
 class FaceRegistrationPage extends ConsumerWidget {
   const FaceRegistrationPage({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final state = ref.watch(faceRegistrationFlowControllerProvider);
-    final controller = ref.read(faceRegistrationFlowControllerProvider.notifier);
     final textTheme = Theme.of(context).textTheme;
+
+    void startLivenessCheck() {
+      ref.read(faceRegistrationFlowControllerProvider.notifier).reset();
+      context.go(FaceRegistrationRoutes.liveVerify);
+    }
 
     return Scaffold(
       backgroundColor: AppColors.surfaceContainerLowest,
@@ -51,7 +54,9 @@ class FaceRegistrationPage extends ConsumerWidget {
             ),
             const SizedBox(height: AppSpacing.sm),
             Text(
-              'Your facial profile will be securely used for voter verification.',
+              'A quick liveness check confirms a real person is present. '
+              'Your selfie is reviewed by an administrator together with '
+              'your CNIC.',
               style: textTheme.bodyLarge?.copyWith(
                 color: AppColors.onSurfaceVariant,
               ),
@@ -60,8 +65,7 @@ class FaceRegistrationPage extends ConsumerWidget {
             Center(
               child: FaceScanFrame(
                 imageUrl: FaceRegistrationAssets.capturePlaceholder,
-                isCaptured: state.isCaptured,
-                onTap: controller.mockCaptureFace,
+                onTap: startLivenessCheck,
               ),
             ),
             const SizedBox(height: AppSpacing.lg),
@@ -90,7 +94,7 @@ class FaceRegistrationPage extends ConsumerWidget {
               runSpacing: AppSpacing.sm,
               children: const [
                 FaceTrustBadge(label: 'Stored Securely'),
-                FaceTrustBadge(label: 'AI Face Recognition'),
+                FaceTrustBadge(label: 'Liveness Check'),
                 FaceTrustBadge(label: 'Used Only For Voting'),
               ],
             ),
@@ -98,30 +102,15 @@ class FaceRegistrationPage extends ConsumerWidget {
             VoteChainPrimaryButton(
               label: 'Capture Face',
               icon: AppIcons.face,
-              onPressed: state.isCaptured
-                  ? () => context.go(FaceRegistrationRoutes.processing)
-                  : controller.mockCaptureFace,
+              onPressed: startLivenessCheck,
             ),
             const SizedBox(height: AppSpacing.md),
             Text(
-              'By proceeding, you agree to encrypted biometric processing.',
+              'By proceeding, you agree to on-device face detection and to '
+              'your selfie being uploaded for administrator review.',
               textAlign: TextAlign.center,
               style: textTheme.bodySmall?.copyWith(
                 color: AppColors.onSurfaceVariant,
-              ),
-            ),
-            const SizedBox(height: AppSpacing.md),
-            TextButton(
-              onPressed: () => controller.toggleSimulateDuplicateFailure(
-                !state.simulateDuplicateFailure,
-              ),
-              child: Text(
-                state.simulateDuplicateFailure
-                    ? 'Test mode: duplicate failure ON'
-                    : 'Test mode: duplicate failure OFF',
-                style: textTheme.labelMedium?.copyWith(
-                  color: AppColors.onSurfaceVariant,
-                ),
               ),
             ),
             const SizedBox(height: AppSpacing.lg),

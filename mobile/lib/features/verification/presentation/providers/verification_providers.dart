@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
@@ -7,12 +8,12 @@ import '../../../../core/network/dio_client.dart';
 import '../../data/verification_remote_data_source.dart';
 import '../../data/verification_repository_impl.dart';
 import '../../domain/entities/cnic_extraction.dart';
+import '../../domain/entities/verification_documents.dart';
 import '../../domain/entities/verification_status_result.dart';
 import '../../domain/entities/verification_phase.dart';
 import '../../domain/failures/verification_failure.dart';
 import '../../domain/repositories/verification_repository.dart';
 import '../../data/local_ocr_repository_impl.dart';
-import '../../data/verification_assets.dart';
 import '../../data/verification_progress_storage.dart';
 import '../../domain/entities/verification_local_step.dart';
 import '../controllers/ocr_controller.dart';
@@ -37,20 +38,26 @@ class VerificationFlowState {
   const VerificationFlowState({
     this.frontUploaded = false,
     this.backUploaded = false,
-    this.cnicFrontImageUrl,
-    this.cnicBackImageUrl,
+    this.cnicFrontImagePath,
+    this.cnicBackImagePath,
     this.isScanning = false,
     this.activeScanStep = ScanPipelineStep.uploadComplete,
     this.extraction,
     this.manuallyEditedFields = const {},
     this.isSubmitting = false,
     this.errorMessage,
+    this.uploadStage = VerificationUploadStage.idle,
+    this.uploadProgress = 0,
+    this.documentsUploaded = false,
+    this.needsCnicRecapture = false,
   });
 
   final bool frontUploaded;
   final bool backUploaded;
-  final String? cnicFrontImageUrl;
-  final String? cnicBackImageUrl;
+
+  /// Local paths of the captured CNIC photos (uploaded before submit).
+  final String? cnicFrontImagePath;
+  final String? cnicBackImagePath;
   final bool isScanning;
   final ScanPipelineStep activeScanStep;
   final CnicExtraction? extraction;
@@ -60,38 +67,64 @@ class VerificationFlowState {
   final bool isSubmitting;
   final String? errorMessage;
 
+  /// Progress of the documents upload (CNIC front/back + selfie).
+  final VerificationUploadStage uploadStage;
+  final double uploadProgress;
+
+  /// True once the backend holds the current CNIC photos and selfie.
+  final bool documentsUploaded;
+
+  /// A CNIC photo is missing locally and must be captured again.
+  final bool needsCnicRecapture;
+
   bool get canContinueUpload => frontUploaded && backUploaded;
+
+  bool get isUploadingDocuments =>
+      uploadStage == VerificationUploadStage.preparing ||
+      uploadStage == VerificationUploadStage.uploading;
 
   bool get canSubmitVerification =>
       extraction != null &&
-      cnicFrontImageUrl != null &&
-      cnicBackImageUrl != null;
+      cnicFrontImagePath != null &&
+      cnicBackImagePath != null;
 
   VerificationFlowState copyWith({
     bool? frontUploaded,
     bool? backUploaded,
-    String? cnicFrontImageUrl,
-    String? cnicBackImageUrl,
+    String? cnicFrontImagePath,
+    String? cnicBackImagePath,
     bool? isScanning,
     ScanPipelineStep? activeScanStep,
     CnicExtraction? extraction,
     Set<String>? manuallyEditedFields,
     bool? isSubmitting,
     String? errorMessage,
+    VerificationUploadStage? uploadStage,
+    double? uploadProgress,
+    bool? documentsUploaded,
+    bool? needsCnicRecapture,
     bool clearError = false,
+    bool clearFrontImage = false,
+    bool clearBackImage = false,
   }) {
     return VerificationFlowState(
       frontUploaded: frontUploaded ?? this.frontUploaded,
       backUploaded: backUploaded ?? this.backUploaded,
-      cnicFrontImageUrl: cnicFrontImageUrl ?? this.cnicFrontImageUrl,
-      cnicBackImageUrl: cnicBackImageUrl ?? this.cnicBackImageUrl,
+      cnicFrontImagePath: clearFrontImage
+          ? null
+          : cnicFrontImagePath ?? this.cnicFrontImagePath,
+      cnicBackImagePath:
+          clearBackImage ? null : cnicBackImagePath ?? this.cnicBackImagePath,
       isScanning: isScanning ?? this.isScanning,
       activeScanStep: activeScanStep ?? this.activeScanStep,
       extraction: extraction ?? this.extraction,
-      manuallyEditedFields:
-          manuallyEditedFields ?? this.manuallyEditedFields,
+      manuallyEditedFields: manuallyEditedFields ?? this.manuallyEditedFields,
       isSubmitting: isSubmitting ?? this.isSubmitting,
       errorMessage: clearError ? null : errorMessage ?? this.errorMessage,
+      uploadStage: uploadStage ?? this.uploadStage,
+      uploadProgress: uploadProgress ?? this.uploadProgress,
+      documentsUploaded: documentsUploaded ?? this.documentsUploaded,
+      needsCnicRecapture: needsCnicRecapture ?? this.needsCnicRecapture,
     );
   }
 }
@@ -100,12 +133,15 @@ class VerificationFlowController extends StateNotifier<VerificationFlowState> {
   VerificationFlowController(
     this._repository,
     this._ocrController,
-    this._progressStorage,
-  ) : super(const VerificationFlowState());
+    this._progressStorage, {
+    Future<bool> Function(String path)? fileExists,
+  })  : _fileExists = fileExists ?? ((path) => File(path).exists()),
+        super(const VerificationFlowState());
 
   final VerificationRepository _repository;
   final OcrController _ocrController;
   final VerificationProgressStorage _progressStorage;
+  final Future<bool> Function(String path) _fileExists;
   final ImagePicker _imagePicker = ImagePicker();
   XFile? _frontImage;
 
@@ -133,7 +169,10 @@ class VerificationFlowController extends StateNotifier<VerificationFlowState> {
     _frontImage = image;
     state = state.copyWith(
       frontUploaded: true,
-      cnicFrontImageUrl: VerificationAssets.mockCnicFrontUrl,
+      cnicFrontImagePath: image.path,
+      documentsUploaded: false,
+      uploadStage: VerificationUploadStage.idle,
+      needsCnicRecapture: false,
       clearError: true,
     );
     await _persistProgress(step: VerificationLocalStep.upload);
@@ -148,7 +187,10 @@ class VerificationFlowController extends StateNotifier<VerificationFlowState> {
 
     state = state.copyWith(
       backUploaded: true,
-      cnicBackImageUrl: VerificationAssets.mockCnicBackUrl,
+      cnicBackImagePath: image.path,
+      documentsUploaded: false,
+      uploadStage: VerificationUploadStage.idle,
+      needsCnicRecapture: false,
       clearError: true,
     );
     await _persistProgress(step: VerificationLocalStep.upload);
@@ -157,14 +199,24 @@ class VerificationFlowController extends StateNotifier<VerificationFlowState> {
   Future<void> restoreSavedProgress(VerificationSavedProgress? saved) async {
     if (saved == null) return;
 
-    state = state.copyWith(
+    final frontPath = saved.cnicFrontImagePath;
+    _frontImage =
+        saved.frontUploaded && frontPath != null ? XFile(frontPath) : null;
+
+    state = VerificationFlowState(
       frontUploaded: saved.frontUploaded,
       backUploaded: saved.backUploaded,
-      cnicFrontImageUrl: saved.cnicFrontImageUrl,
-      cnicBackImageUrl: saved.cnicBackImageUrl,
+      cnicFrontImagePath: saved.cnicFrontImagePath,
+      cnicBackImagePath: saved.cnicBackImagePath,
       extraction: saved.extraction,
+      needsCnicRecapture: saved.missingImages,
+      errorMessage: saved.missingImages ? _missingCnicPhotoMessage : null,
     );
   }
+
+  static const _missingCnicPhotoMessage =
+      'Your saved CNIC photo is no longer available on this device. '
+      'Please capture the missing side again.';
 
   Future<void> clearSavedProgress() => _progressStorage.clear();
 
@@ -183,8 +235,8 @@ class VerificationFlowController extends StateNotifier<VerificationFlowState> {
       extraction: extraction ?? state.extraction,
       frontUploaded: state.frontUploaded,
       backUploaded: state.backUploaded,
-      cnicFrontImageUrl: state.cnicFrontImageUrl,
-      cnicBackImageUrl: state.cnicBackImageUrl,
+      cnicFrontImagePath: state.cnicFrontImagePath,
+      cnicBackImagePath: state.cnicBackImagePath,
     );
   }
 
@@ -212,7 +264,8 @@ class VerificationFlowController extends StateNotifier<VerificationFlowState> {
     state = state.copyWith(activeScanStep: ScanPipelineStep.detectingDocument);
     if (!mounted) return;
 
-    state = state.copyWith(activeScanStep: ScanPipelineStep.extractingInformation);
+    state =
+        state.copyWith(activeScanStep: ScanPipelineStep.extractingInformation);
 
     try {
       final extraction = await _ocrController.extractFromImage(frontImage);
@@ -352,15 +405,118 @@ class VerificationFlowController extends StateNotifier<VerificationFlowState> {
     }
   }
 
-  /// Submits the completed verification package to the backend.
-  Future<VerificationStatusResult?> submitVerification() async {
-    final extraction = state.extraction;
-    final frontUrl = state.cnicFrontImageUrl;
-    final backUrl = state.cnicBackImageUrl;
+  /// Marks missing CNIC photos so the user is sent back to recapture them.
+  ///
+  /// Returns true when both CNIC photos still exist on disk.
+  Future<bool> _ensureCnicPhotosAvailable() async {
+    final frontPath = state.cnicFrontImagePath;
+    final backPath = state.cnicBackImagePath;
+    final frontOk = frontPath != null && await _fileExists(frontPath);
+    final backOk = backPath != null && await _fileExists(backPath);
+    if (frontOk && backOk) return true;
+    if (!mounted) return false;
 
-    if (extraction == null || frontUrl == null || backUrl == null) {
+    if (!frontOk) _frontImage = null;
+    state = state.copyWith(
+      frontUploaded: frontOk,
+      backUploaded: backOk,
+      clearFrontImage: !frontOk,
+      clearBackImage: !backOk,
+      documentsUploaded: false,
+      needsCnicRecapture: true,
+      uploadStage: VerificationUploadStage.failed,
+      isSubmitting: false,
+      errorMessage: _missingCnicPhotoMessage,
+    );
+    await _persistProgress(step: VerificationLocalStep.upload);
+    return false;
+  }
+
+  /// Forgets a previous upload (e.g. after a new selfie was captured).
+  void resetDocumentUpload() {
+    state = state.copyWith(
+      uploadStage: VerificationUploadStage.idle,
+      uploadProgress: 0,
+      documentsUploaded: false,
+      needsCnicRecapture: false,
+      clearError: true,
+    );
+  }
+
+  /// Compresses and uploads CNIC front/back and the liveness [selfiePath].
+  Future<bool> uploadDocuments({required String selfiePath}) async {
+    if (state.isUploadingDocuments) return false;
+
+    state = state.copyWith(
+      uploadStage: VerificationUploadStage.preparing,
+      uploadProgress: 0,
+      documentsUploaded: false,
+      needsCnicRecapture: false,
+      clearError: true,
+    );
+
+    if (!await _ensureCnicPhotosAvailable()) return false;
+
+    try {
+      final documents = await _repository.uploadDocuments(
+        VerificationDocumentFiles(
+          cnicFrontPath: state.cnicFrontImagePath,
+          cnicBackPath: state.cnicBackImagePath,
+          selfiePath: selfiePath,
+        ),
+        onStage: (stage) {
+          if (mounted) state = state.copyWith(uploadStage: stage);
+        },
+        onProgress: (progress) {
+          if (mounted) state = state.copyWith(uploadProgress: progress);
+        },
+      );
+      if (!mounted) return false;
+
+      if (!documents.isComplete) {
+        state = state.copyWith(
+          uploadStage: VerificationUploadStage.failed,
+          errorMessage:
+              'The server did not confirm all documents. Please try again.',
+        );
+        return false;
+      }
+
       state = state.copyWith(
-        errorMessage: 'Verification data is incomplete. Please restart the flow.',
+        uploadStage: VerificationUploadStage.uploaded,
+        uploadProgress: 1,
+        documentsUploaded: true,
+      );
+      return true;
+    } on VerificationFailure catch (error) {
+      if (!mounted) return false;
+      state = state.copyWith(
+        uploadStage: VerificationUploadStage.failed,
+        errorMessage: error.message,
+      );
+      return false;
+    } catch (_) {
+      if (!mounted) return false;
+      state = state.copyWith(
+        uploadStage: VerificationUploadStage.failed,
+        errorMessage: 'Unable to upload your documents. Please try again.',
+      );
+      return false;
+    }
+  }
+
+  /// Submits the completed verification package to the backend.
+  ///
+  /// Uploads the CNIC photos and [selfiePath] first if they are not already
+  /// on the server, then submits `{ cnicNumber }`.
+  Future<VerificationStatusResult?> submitVerification({
+    String? selfiePath,
+  }) async {
+    final extraction = state.extraction;
+    if (extraction == null) {
+      state = state.copyWith(
+        errorMessage:
+            'Verification data is incomplete. Please restart the flow.',
       );
       return null;
     }
@@ -369,8 +525,7 @@ class VerificationFlowController extends StateNotifier<VerificationFlowState> {
     if (!CnicExtraction.isValidCnic(normalized.cnicNumber)) {
       state = state.copyWith(
         extraction: normalized,
-        errorMessage:
-            'CNIC is missing or invalid. Go back and enter your CNIC '
+        errorMessage: 'CNIC is missing or invalid. Go back and enter your CNIC '
             '(35202-1234567-1) on the review screen.',
       );
       return null;
@@ -379,28 +534,50 @@ class VerificationFlowController extends StateNotifier<VerificationFlowState> {
     state = state.copyWith(
       extraction: normalized,
       isSubmitting: true,
+      needsCnicRecapture: false,
       clearError: true,
     );
+
+    if (!state.documentsUploaded) {
+      if (selfiePath == null) {
+        state = state.copyWith(
+          isSubmitting: false,
+          errorMessage:
+              'Your selfie is missing. Please repeat the face liveness check.',
+        );
+        return null;
+      }
+      final uploaded = await uploadDocuments(selfiePath: selfiePath);
+      if (!mounted) return null;
+      if (!uploaded) {
+        state = state.copyWith(isSubmitting: false);
+        return null;
+      }
+      state = state.copyWith(isSubmitting: true);
+    }
+
     try {
       final status = await _repository.submitVerification(
-        VerificationSubmission(
-          cnicNumber: normalized.cnicNumber,
-          cnicFrontImageUrl: frontUrl,
-          cnicBackImageUrl: backUrl,
-        ),
+        VerificationSubmission(cnicNumber: normalized.cnicNumber),
       );
+      if (!mounted) return status;
       state = state.copyWith(isSubmitting: false);
       await _progressStorage.clear();
       return status;
     } on VerificationFailure catch (error) {
+      if (!mounted) return null;
       state = state.copyWith(
         isSubmitting: false,
+        // The server may reject missing documents (422) — re-upload on retry.
+        documentsUploaded: false,
         errorMessage: error.message,
       );
       return null;
     } catch (_) {
+      if (!mounted) return null;
       state = state.copyWith(
         isSubmitting: false,
+        documentsUploaded: false,
         errorMessage: 'Unable to submit verification. Please try again.',
       );
       return null;

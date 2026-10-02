@@ -10,12 +10,15 @@ import '../../../../shared/widgets/votechain_primary_button.dart';
 import '../../../../shared/widgets/votechain_secondary_button.dart';
 import '../../../../theme/app_colors.dart';
 import '../../../../theme/app_spacing.dart';
+import '../../../verification/presentation/providers/verification_providers.dart';
+import '../../../verification/presentation/verification_routes.dart';
 import '../../domain/entities/face_processing_step.dart';
 import '../face_registration_routes.dart';
 import '../providers/face_registration_providers.dart';
 import '../widgets/face_processing_widgets.dart';
 
-/// AI face embedding pipeline — auto-advances on success (mock).
+/// Validates the liveness selfie, then compresses and uploads the CNIC photos
+/// and selfie. Advances to the completion screen only when all succeed.
 class AiFaceProcessingPage extends ConsumerStatefulWidget {
   const AiFaceProcessingPage({super.key});
 
@@ -25,6 +28,8 @@ class AiFaceProcessingPage extends ConsumerStatefulWidget {
 }
 
 class _AiFaceProcessingPageState extends ConsumerState<AiFaceProcessingPage> {
+  bool _running = false;
+
   @override
   void initState() {
     super.initState();
@@ -32,31 +37,50 @@ class _AiFaceProcessingPageState extends ConsumerState<AiFaceProcessingPage> {
   }
 
   Future<void> _runPipeline() async {
-    final controller = ref.read(faceRegistrationFlowControllerProvider.notifier);
-    final ok = await controller.runProcessingPipeline();
-    if (!mounted) return;
-    if (ok) {
-      context.go(FaceRegistrationRoutes.liveVerify);
+    if (_running || !mounted) return;
+    final faceState = ref.read(faceRegistrationFlowControllerProvider);
+    final selfiePath = faceState.selfiePath;
+    if (selfiePath == null) {
+      context.go(FaceRegistrationRoutes.register);
+      return;
     }
+
+    _running = true;
+    try {
+      final verification = ref.read(verificationFlowControllerProvider.notifier)
+        ..resetDocumentUpload();
+
+      final faceOk = await ref
+          .read(faceRegistrationFlowControllerProvider.notifier)
+          .validateSelfie();
+      if (!mounted || !faceOk) return;
+
+      final uploaded = await verification.uploadDocuments(
+        selfiePath: selfiePath,
+      );
+      if (!mounted || !uploaded) return;
+
+      context.go(FaceRegistrationRoutes.complete);
+    } finally {
+      _running = false;
+    }
+  }
+
+  void _restartFaceCheck() {
+    ref.read(faceRegistrationFlowControllerProvider.notifier).reset();
+    context.go(FaceRegistrationRoutes.register);
   }
 
   @override
   Widget build(BuildContext context) {
-    final state = ref.watch(faceRegistrationFlowControllerProvider);
-    final controller = ref.read(faceRegistrationFlowControllerProvider.notifier);
+    final view = ref.watch(faceProcessingViewProvider);
     final textTheme = Theme.of(context).textTheme;
-    final progress = state.processingError != null
-        ? progressForFaceStep(FaceProcessingStep.checkingDuplicate)
-        : (state.processingProgress > 0
-            ? state.processingProgress
-            : progressForFaceStep(state.activeStep));
-    final failed = state.processingError != null;
 
     return Scaffold(
       backgroundColor: AppColors.surfaceContainerLowest,
       appBar: VoteChainAppBar(
         showBack: true,
-        onBack: () => context.go(FaceRegistrationRoutes.register),
+        onBack: _restartFaceCheck,
       ),
       body: SafeArea(
         child: SingleChildScrollView(
@@ -71,59 +95,73 @@ class _AiFaceProcessingPageState extends ConsumerState<AiFaceProcessingPage> {
                 children: [
                   const SizedBox(height: AppSpacing.xl),
                   Text(
-                    'Creating Secure Face Profile',
+                    'Preparing Your Verification',
                     textAlign: TextAlign.center,
                     style: textTheme.displayMedium,
                   ),
                   const SizedBox(height: AppSpacing.md),
                   Text(
-                    'Our AI is securely processing your facial features.',
+                    'Checking your selfie and securely uploading your CNIC '
+                    'photos for administrator review.',
                     textAlign: TextAlign.center,
                     style: textTheme.bodyLarge?.copyWith(
                       color: AppColors.onSurfaceVariant,
                     ),
                   ),
                   const SizedBox(height: AppSpacing.xxl),
-                  FaceProcessingRing(progress: progress),
+                  FaceProcessingRing(progress: view.progress),
                   const SizedBox(height: AppSpacing.xxl),
                   FaceProcessingStepTile(
                     step: FaceProcessingStep.faceDetected,
-                    activeStep: state.activeStep,
-                    title: 'Face Detected',
+                    activeStep: view.activeStep,
+                    failedStep: view.failedStep,
+                    title: 'Face Detected in Selfie',
                   ),
                   FaceProcessingStepTile(
-                    step: FaceProcessingStep.generatingEmbedding,
-                    activeStep: state.activeStep,
-                    title: 'Generating Face Embedding',
+                    step: FaceProcessingStep.optimizingImages,
+                    activeStep: view.activeStep,
+                    failedStep: view.failedStep,
+                    title: 'Optimizing Photos',
                   ),
                   FaceProcessingStepTile(
-                    step: FaceProcessingStep.checkingDuplicate,
-                    activeStep: state.activeStep,
-                    title: 'Checking Duplicate Registration',
-                    isFailed: failed,
+                    step: FaceProcessingStep.uploadingDocuments,
+                    activeStep: view.activeStep,
+                    failedStep: view.failedStep,
+                    title: 'Uploading CNIC Photos & Selfie',
                   ),
                   FaceProcessingStepTile(
-                    step: FaceProcessingStep.encryptingProfile,
-                    activeStep: state.activeStep,
-                    title: 'Encrypting Biometric Profile',
+                    step: FaceProcessingStep.complete,
+                    activeStep: view.activeStep,
+                    failedStep: view.failedStep,
+                    title: 'Ready for Admin Review',
                   ),
-                  if (failed) ...[
+                  if (view.isFailed) ...[
                     const SizedBox(height: AppSpacing.lg),
-                    VoteChainFormError(message: state.processingError!),
+                    if (view.errorMessage != null)
+                      VoteChainFormError(message: view.errorMessage!),
                     const SizedBox(height: AppSpacing.md),
-                    VoteChainSecondaryButton(
-                      label: 'Retry Processing',
-                      onPressed: () {
-                        controller.resetProcessing();
-                        _runPipeline();
-                      },
-                    ),
-                    const SizedBox(height: AppSpacing.sm),
-                    VoteChainPrimaryButton(
-                      label: 'Back to Capture',
-                      onPressed: () =>
-                          context.go(FaceRegistrationRoutes.register),
-                    ),
+                    if (view.needsCnicRecapture)
+                      VoteChainPrimaryButton(
+                        label: 'Recapture CNIC Photo',
+                        onPressed: () =>
+                            context.go(VerificationRoutes.uploadCnic),
+                      )
+                    else if (view.failedStep == FaceProcessingStep.faceDetected)
+                      VoteChainPrimaryButton(
+                        label: 'Repeat Liveness Check',
+                        onPressed: _restartFaceCheck,
+                      )
+                    else ...[
+                      VoteChainPrimaryButton(
+                        label: 'Retry Upload',
+                        onPressed: _runPipeline,
+                      ),
+                      const SizedBox(height: AppSpacing.sm),
+                      VoteChainSecondaryButton(
+                        label: 'Back to Capture',
+                        onPressed: _restartFaceCheck,
+                      ),
+                    ],
                   ],
                   const SizedBox(height: AppSpacing.xl),
                   const FacePrivacyNote(),

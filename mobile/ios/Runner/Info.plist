@@ -22,6 +22,10 @@
 	<string>????</string>
 	<key>CFBundleVersion</key>
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
+	<key>NSCameraUsageDescription</key>
+	<string>VoteChain uses the camera to photograph your CNIC and to run an on-device liveness check for identity verification.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>VoteChain lets you choose a photo of your CNIC from your library for identity verification.</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>UILaunchStoryboardName</key>

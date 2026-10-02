@@ -5,24 +5,37 @@ import '../../../../theme/app_radius.dart';
 import '../../../../theme/app_spacing.dart';
 import '../../domain/entities/face_processing_step.dart';
 
-/// AI face processing step row.
+/// Face processing pipeline step row.
 class FaceProcessingStepTile extends StatelessWidget {
   const FaceProcessingStepTile({
     super.key,
     required this.step,
     required this.activeStep,
     required this.title,
-    this.isFailed = false,
+    this.failedStep,
   });
 
   final FaceProcessingStep step;
   final FaceProcessingStep activeStep;
   final String title;
-  final bool isFailed;
 
-  bool get _isComplete => !isFailed && step.index < activeStep.index;
-  bool get _isActive => !isFailed && step == activeStep;
-  bool get _isFailedStep => isFailed && step == FaceProcessingStep.checkingDuplicate;
+  /// Step that failed, if the pipeline stopped with an error.
+  final FaceProcessingStep? failedStep;
+
+  bool get _isFailed => failedStep != null;
+  bool get _isComplete => _isFailed
+      ? step.index < failedStep!.index
+      : step.index < activeStep.index;
+  bool get _isActive =>
+      !_isFailed &&
+      step == activeStep &&
+      activeStep != FaceProcessingStep.complete;
+  bool get _isFailedStep => _isFailed && step == failedStep;
+  bool get _isDone =>
+      _isComplete ||
+      (!_isFailed &&
+          step == FaceProcessingStep.complete &&
+          activeStep == FaceProcessingStep.complete);
 
   @override
   Widget build(BuildContext context) {
@@ -33,7 +46,7 @@ class FaceProcessingStepTile extends StatelessWidget {
       child: Row(
         children: [
           _StepIcon(
-            isComplete: _isComplete,
+            isComplete: _isDone,
             isActive: _isActive,
             isFailed: _isFailedStep,
           ),
@@ -46,7 +59,7 @@ class FaceProcessingStepTile extends StatelessWidget {
                     ? AppColors.error
                     : _isActive
                         ? AppColors.primaryDisplay
-                        : _isComplete
+                        : _isDone
                             ? AppColors.onSurface
                             : AppColors.onSurfaceVariant,
                 fontWeight: _isActive ? FontWeight.w700 : FontWeight.w600,
@@ -186,7 +199,9 @@ class FacePrivacyNote extends StatelessWidget {
           const SizedBox(width: AppSpacing.md),
           Expanded(
             child: Text(
-              'We never store your original image. Only encrypted biometric features are securely stored on the sovereign ledger for identity verification.',
+              'Your CNIC photos and selfie are compressed on your device and '
+              'sent over a secure connection for administrator review. They '
+              'are never written to the blockchain.',
               style: textTheme.bodySmall?.copyWith(
                 color: AppColors.onSurfaceVariant,
                 height: 1.5,

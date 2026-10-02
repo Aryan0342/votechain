@@ -1,12 +1,11 @@
-/// Mock face registration outcome returned after AI processing.
+/// A liveness selfie that passed the on-device checks.
 class FaceRegistrationResult {
   const FaceRegistrationResult({
-    required this.embeddingId,
-    required this.matchConfidence,
-    required this.isDuplicateFree,
+    required this.selfiePath,
+    required this.capturedAt,
   });
 
-  final String embeddingId;
-  final double matchConfidence;
-  final bool isDuplicateFree;
+  /// Local path of the captured selfie (uploaded later for admin review).
+  final String selfiePath;
+  final DateTime capturedAt;
 }

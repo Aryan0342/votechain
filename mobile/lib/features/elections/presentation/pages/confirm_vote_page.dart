@@ -1,5 +1,6 @@
 // Stitch: confirm-vote.png (+ recording-vote.png while submitting)
 
+import '../../../../shared/widgets/votechain_content_text.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -156,14 +157,14 @@ class _ConfirmBody extends StatelessWidget {
                 ringColor: AppColors.primaryDisplay,
               ),
               const SizedBox(height: AppSpacing.md),
-              Text(
+              ContentText(
                 candidate.name,
                 textAlign: TextAlign.center,
                 style: textTheme.displayMedium,
               ),
               if (candidate.party != null) ...[
                 const SizedBox(height: AppSpacing.xs),
-                Text(
+                ContentText(
                   candidate.party!.toUpperCase(),
                   textAlign: TextAlign.center,
                   style: textTheme.bodyMedium?.copyWith(
@@ -184,7 +185,7 @@ class _ConfirmBody extends StatelessWidget {
                   ),
                   const SizedBox(width: AppSpacing.sm),
                   Flexible(
-                    child: Text(
+                    child: ContentText(
                       election.title,
                       style: textTheme.bodyMedium?.copyWith(
                         color: AppColors.onSurfaceVariant,

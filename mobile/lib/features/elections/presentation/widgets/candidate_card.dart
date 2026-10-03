@@ -1,3 +1,4 @@
+import '../../../../shared/widgets/votechain_content_text.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../shared/widgets/votechain_initials_avatar.dart';
@@ -86,10 +87,10 @@ class CandidateCard extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: AppSpacing.md),
-                  Text(candidate.name, style: textTheme.headlineMedium),
+                  ContentText(candidate.name, style: textTheme.headlineMedium),
                   if (candidate.party != null) ...[
                     const SizedBox(height: AppSpacing.xs),
-                    Text(
+                    ContentText(
                       candidate.party!.toUpperCase(),
                       style: textTheme.labelLarge?.copyWith(
                         color: AppColors.primaryDisplay,

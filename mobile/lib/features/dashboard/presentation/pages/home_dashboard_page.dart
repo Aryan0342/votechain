@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../shared/widgets/votechain_content_text.dart';
 import '../../../../shared/widgets/votechain_language_sheet.dart';
 import '../../../../shared/widgets/votechain_status_badge.dart';
 import '../../../../shared/widgets/votechain_surface_card.dart';
@@ -16,6 +17,7 @@ import '../../../authentication/presentation/auth_routes.dart';
 import '../../../authentication/presentation/providers/auth_providers.dart';
 import '../../../elections/domain/entities/election.dart';
 import '../../../elections/presentation/elections_routes.dart';
+import '../../../elections/presentation/formatters/election_formatters.dart';
 import '../../../elections/presentation/providers/election_list_filter.dart';
 import '../../../elections/presentation/providers/election_providers.dart';
 import '../../../../l10n/l10n.dart';
@@ -78,12 +80,9 @@ class HomeDashboardPage extends ConsumerWidget {
               Row(
                 children: [
                   Expanded(
-                    child: Text(
-                      _greeting(
-                          context.l10n, now, _firstName(context.l10n, user)),
-                      style: textTheme.headlineLarge?.copyWith(
-                        color: AppColors.primaryDisplay,
-                      ),
+                    child: _Greeting(
+                      template: _greeting(context.l10n, now, _nameMark),
+                      name: _firstName(context.l10n, user),
                     ),
                   ),
                   const LanguageButton(),
@@ -106,8 +105,10 @@ class HomeDashboardPage extends ConsumerWidget {
                 ),
               ),
               const SizedBox(height: AppSpacing.lg),
+              _ActiveElectionCard(elections: elections, now: now),
+              const SizedBox(height: AppSpacing.md),
               _IdentityCard(user: user),
-              const SizedBox(height: AppSpacing.lg),
+              const SizedBox(height: AppSpacing.md),
               _StatsRow(elections: elections),
               const SizedBox(height: AppSpacing.xl),
               Text(
@@ -140,6 +141,10 @@ class HomeDashboardPage extends ConsumerWidget {
       ),
     );
   }
+
+  /// Stands in for the name while the greeting is built, so the name can be
+  /// styled on its own.
+  static const _nameMark = '\u{FFFC}';
 
   static String _greeting(AppLocalizations l10n, DateTime now, String name) {
     if (now.hour < 12) return l10n.homeGreetingMorning(name);
@@ -181,9 +186,9 @@ class _IdentityCard extends StatelessWidget {
             verified
                 ? context.l10n.homeIdentityVerifiedTitle
                 : context.l10n.homeIdentityReviewTitle,
-            style: textTheme.displaySmall,
+            style: textTheme.titleLarge,
           ),
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.sm),
           _CheckRow(label: context.l10n.homeCheckIdentity, done: verified),
           _CheckRow(
             label: context.l10n.homeCheckFace,
@@ -350,6 +355,141 @@ class _QuickAction extends StatelessWidget {
                   ),
                 ),
                 const Icon(AppIcons.chevronRight),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// "Good evening, Usman": the name stays in the Latin face (and keeps normal
+/// line spacing) when it is English, even on an Urdu screen.
+class _Greeting extends StatelessWidget {
+  const _Greeting({required this.template, required this.name});
+
+  final String template;
+  final String name;
+
+  @override
+  Widget build(BuildContext context) {
+    final base = Theme.of(context).textTheme.headlineLarge?.copyWith(
+          color: AppColors.primaryDisplay,
+        );
+    final parts = template.split(HomeDashboardPage._nameMark);
+    if (parts.length != 2) return Text(template, style: base);
+
+    final nameStyle = contentStyle(context, name, base)?.copyWith(
+      fontWeight: FontWeight.w700,
+    );
+    // Keeps the name together as one left-to-right unit inside Urdu text.
+    final lri = String.fromCharCode(0x2066);
+    final pdi = String.fromCharCode(0x2069);
+
+    return Text.rich(
+      TextSpan(
+        style: base,
+        children: [
+          TextSpan(text: parts[0]),
+          TextSpan(
+            text: hasUrduScript(name) ? name : '$lri$name$pdi',
+            style: nameStyle,
+          ),
+          TextSpan(text: parts[1]),
+        ],
+      ),
+    );
+  }
+}
+
+/// The first thing a voter wants: is there an election I can vote in now?
+class _ActiveElectionCard extends StatelessWidget {
+  const _ActiveElectionCard({required this.elections, required this.now});
+
+  final AsyncValue<List<Election>> elections;
+  final DateTime now;
+
+  @override
+  Widget build(BuildContext context) {
+    final list = elections.valueOrNull;
+    if (list == null) return const SizedBox.shrink();
+
+    final active = list.where((e) => e.phase == ElectionPhase.active).toList();
+    final textTheme = Theme.of(context).textTheme;
+
+    if (active.isEmpty) {
+      return VoteChainSurfaceCard(
+        padding: const EdgeInsets.all(AppSpacing.md),
+        child: Row(
+          children: [
+            const Icon(AppIcons.event, color: AppColors.textSecondary),
+            const SizedBox(width: AppSpacing.md),
+            Expanded(
+              child: Text(
+                context.l10n.homeNoActive,
+                style: textTheme.bodyMedium?.copyWith(
+                  color: AppColors.onSurfaceVariant,
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    // An election the voter can still vote in comes first.
+    active.sort((a, b) => (a.hasVoted ? 1 : 0).compareTo(b.hasVoted ? 1 : 0));
+    final election = active.first;
+
+    return VoteChainSurfaceCard(
+      color: AppColors.primaryDisplay.withValues(alpha: 0.06),
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          borderRadius: AppRadius.cardBorder,
+          onTap: () => context.go(ElectionsRoutes.details(election.id)),
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.xs),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                VoteChainStatusBadge(
+                  label: context.l10n.homeStatActive,
+                  color: AppColors.primaryDisplay,
+                  icon: AppIcons.howToVote,
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                ContentText(
+                  election.title,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: textTheme.titleLarge,
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                Text(
+                  ElectionFormatters.timing(context.l10n, election, now),
+                  style: textTheme.bodySmall?.copyWith(
+                    color: AppColors.onSurfaceVariant,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        context.l10n.homeViewActive,
+                        style: textTheme.labelLarge?.copyWith(
+                          color: AppColors.primaryDisplay,
+                        ),
+                      ),
+                    ),
+                    const Icon(
+                      AppIcons.chevronRight,
+                      color: AppColors.primaryDisplay,
+                    ),
+                  ],
+                ),
               ],
             ),
           ),

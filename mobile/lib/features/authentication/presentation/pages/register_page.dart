@@ -121,6 +121,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                   VoteChainTextField(
                     label: context.l10n.phoneLabel,
                     hint: '+92 300 0000000',
+                    latinInput: true,
                     icon: AppIcons.call,
                     focusNode: _nodes[_RegisterField.phone],
                     errorText: errorFor(_RegisterField.phone),

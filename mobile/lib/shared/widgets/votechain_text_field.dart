@@ -23,6 +23,7 @@ class VoteChainTextField extends StatelessWidget {
     this.suffix,
     this.inputFormatters,
     this.autofillHints,
+    this.latinInput = false,
   });
 
   final String label;
@@ -39,6 +40,11 @@ class VoteChainTextField extends StatelessWidget {
   final Widget? suffix;
   final List<TextInputFormatter>? inputFormatters;
   final Iterable<String>? autofillHints;
+
+  /// For phone numbers and similar Latin-only input: keeps the text running
+  /// left-to-right (so "+92 300 1234567" is not scrambled inside a right-to-left
+  /// screen) while still aligning it to the screen's reading side.
+  final bool latinInput;
 
   @override
   Widget build(BuildContext context) {
@@ -104,6 +110,11 @@ class VoteChainTextField extends StatelessWidget {
                   onSubmitted: onSubmitted,
                   inputFormatters: inputFormatters,
                   autofillHints: autofillHints,
+                  textDirection: latinInput ? TextDirection.ltr : null,
+                  textAlign: latinInput &&
+                          Directionality.of(context) == TextDirection.rtl
+                      ? TextAlign.right
+                      : TextAlign.start,
                   style: textTheme.bodyMedium,
                   decoration: InputDecoration(
                     hintText: hint,

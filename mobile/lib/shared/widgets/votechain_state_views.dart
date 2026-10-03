@@ -56,7 +56,8 @@ class VoteChainMessageView extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     final title = isError ? context.l10n.commonSomethingWrong : this.title;
-    final actionLabel = isError ? context.l10n.commonTryAgain : this.actionLabel;
+    final actionLabel =
+        isError ? context.l10n.commonTryAgain : this.actionLabel;
 
     return Center(
       child: Padding(

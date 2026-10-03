@@ -42,7 +42,7 @@ class VoteChainTextButton extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         mainAxisSize: expanded ? MainAxisSize.max : MainAxisSize.min,
         children: [
-          Text(label),
+          Flexible(child: Text(label, textAlign: TextAlign.center)),
           if (icon != null) ...[
             const SizedBox(width: AppSpacing.sm),
             Icon(icon, size: 20),

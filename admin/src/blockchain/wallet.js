@@ -88,6 +88,28 @@ export async function connectWallet() {
   return { account: await signer.getAddress(), signer };
 }
 
+/**
+ * Reconnects silently (no popup) when MetaMask already allows this site and
+ * is on Sepolia. Returns null if the admin still needs to click Connect.
+ * @returns {Promise<{ account: string, signer: import('ethers').JsonRpcSigner }|null>}
+ */
+export async function restoreWallet() {
+  if (!isMetaMaskInstalled()) return null;
+
+  try {
+    const accounts = await window.ethereum.request({ method: 'eth_accounts' });
+    if (!accounts?.length) return null;
+
+    const chainId = await window.ethereum.request({ method: 'eth_chainId' });
+    if (chainId !== SEPOLIA.hexChainId) return null;
+
+    const signer = await new BrowserProvider(window.ethereum).getSigner();
+    return { account: await signer.getAddress(), signer };
+  } catch {
+    return null;
+  }
+}
+
 async function ensureSepolia() {
   const current = await window.ethereum.request({ method: 'eth_chainId' });
   if (current === SEPOLIA.hexChainId) return;
@@ -191,6 +213,49 @@ export async function closeElectionOnChain(signer, address, electionId) {
   const tx = await contract.closeElection(toChainId(electionId));
   await tx.wait();
   return tx.hash;
+}
+
+/**
+ * Records the election on-chain as part of publishing it: opens MetaMask to
+ * connect (if needed) and to confirm the transaction. Resolves without
+ * sending anything when the blockchain is not configured or the election is
+ * already on-chain, so publishing can be retried safely.
+ * @returns {Promise<string|null>} txHash, or null when nothing was sent
+ */
+export async function recordElectionForPublish(election) {
+  const address = await resolveContractAddress();
+  if (!address) return null;
+
+  if (!isMetaMaskInstalled()) {
+    throw new Error('MetaMask is required to publish: the election is recorded on the blockchain first.');
+  }
+
+  try {
+    const { signer, account } = await connectWallet();
+    const chain = await readElection(address, election._id);
+
+    if (chain.exists) {
+      const recorded = election.candidates.every((candidate) =>
+        chain.candidates.includes(toChainId(candidate._id)),
+      );
+      if (!recorded || chain.candidates.length !== election.candidates.length) {
+        throw new Error(
+          'This election is already on the blockchain with different candidates, which cannot be changed. Restore the original candidates.',
+        );
+      }
+      return null;
+    }
+
+    if (account.toLowerCase() !== chain.owner.toLowerCase()) {
+      throw new Error('Switch MetaMask to the contract owner wallet (the one that deployed the contract).');
+    }
+
+    const hash = await createElectionOnChain(signer, address, election);
+    saveTx(election._id, 'create', hash);
+    return hash;
+  } catch (error) {
+    throw describeChainError(error);
+  }
 }
 
 /** Turns wallet/contract errors into a short message for the admin. */

@@ -141,7 +141,7 @@ class CandidateCard extends StatelessWidget {
                                   ],
                                   if (manifesto != null) ...[
                                     const SizedBox(height: AppSpacing.sm),
-                                    Text(
+                                    ContentText(
                                       '"$manifesto"',
                                       maxLines: 2,
                                       overflow: TextOverflow.ellipsis,
@@ -241,8 +241,12 @@ class CandidateCard extends StatelessWidget {
                   ),
                 ),
                 PositionedDirectional(
-                  end: AppSpacing.md,
-                  bottom: AppSpacing.lg,
+                  // With a picture the stamp lands on the symbol, as a rubber
+                  // stamp would on a paper ballot; otherwise bottom corner.
+                  start: hasSymbolImage ? AppSpacing.xs : null,
+                  end: hasSymbolImage ? null : AppSpacing.md,
+                  top: hasSymbolImage ? 76 : null,
+                  bottom: hasSymbolImage ? null : AppSpacing.lg,
                   child: IgnorePointer(child: _VoteStamp(visible: selected)),
                 ),
               ],

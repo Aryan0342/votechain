@@ -43,6 +43,7 @@ class CandidateCard extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     final layout = context.appLayout;
     final manifesto = candidate.manifesto;
+    final hasSymbolImage = CandidateSymbolTile.hasImage(candidate.symbolImage);
 
     return Semantics(
       selected: selected,
@@ -82,81 +83,111 @@ class CandidateCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: [
-                          VoteChainInitialsAvatar(
-                            initials: candidate.initials,
-                            size: 56,
-                            showCheck: selected,
-                          ),
-                          const SizedBox(width: AppSpacing.md),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                ContentText(
-                                  candidate.name,
-                                  style: textTheme.headlineMedium,
-                                ),
-                                if (candidate.party != null)
-                                  ContentText(
-                                    candidate.party!.toUpperCase(),
-                                    style: textTheme.labelLarge?.copyWith(
-                                      color: AppColors.primaryDisplay,
-                                      letterSpacing: context.tracking(1),
-                                    ),
-                                  ),
-                              ],
-                            ),
-                          ),
-                          Icon(
-                            selected
-                                ? AppIcons.radioChecked
-                                : AppIcons.radioUnchecked,
-                            color: selected
-                                ? AppColors.primaryDisplay
-                                : AppColors.textSecondary,
-                          ),
-                        ],
-                      ),
-                      if (CandidateSymbolTile.hasImage(
-                          candidate.symbolImage)) ...[
-                        const SizedBox(height: AppSpacing.md),
+                      if (hasSymbolImage)
+                        // With a picture the symbol leads, as on a paper ballot:
+                        // [symbol] [name, party, symbol name] [radio].
                         Row(
+                          crossAxisAlignment: CrossAxisAlignment.center,
                           children: [
                             CandidateSymbolTile(
                               dataUri: candidate.symbolImage,
-                              size: 72,
-                              semanticLabel: candidate.symbol,
+                              size: 88,
+                              semanticLabel: candidate.symbol == null
+                                  ? context.l10n.candidateSymbolTitle
+                                  : context.l10n.candidateSymbol(
+                                      candidate.symbol!,
+                                    ),
                             ),
                             const SizedBox(width: AppSpacing.md),
                             Expanded(
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
+                                  ContentText(
+                                    candidate.name,
+                                    style: textTheme.headlineMedium,
+                                  ),
+                                  if (candidate.party != null)
+                                    ContentText(
+                                      candidate.party!.toUpperCase(),
+                                      style: textTheme.labelLarge?.copyWith(
+                                        color: AppColors.primaryDisplay,
+                                        letterSpacing: context.tracking(1),
+                                      ),
+                                    ),
+                                  const SizedBox(height: AppSpacing.xs),
                                   Text(
                                     context.l10n.candidateSymbolTitle,
-                                    style: textTheme.labelMedium,
+                                    style: textTheme.labelSmall,
                                   ),
                                   if (candidate.symbol != null)
                                     ContentText(
                                       candidate.symbol!,
-                                      style: textTheme.titleMedium,
+                                      style: textTheme.bodyMedium?.copyWith(
+                                        color: AppColors.onSurfaceVariant,
+                                      ),
                                     ),
                                 ],
                               ),
                             ),
+                            Icon(
+                              selected
+                                  ? AppIcons.radioChecked
+                                  : AppIcons.radioUnchecked,
+                              color: selected
+                                  ? AppColors.primaryDisplay
+                                  : AppColors.textSecondary,
+                            ),
+                          ],
+                        )
+                      else ...[
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            VoteChainInitialsAvatar(
+                              initials: candidate.initials,
+                              size: 56,
+                              showCheck: selected,
+                            ),
+                            const SizedBox(width: AppSpacing.md),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  ContentText(
+                                    candidate.name,
+                                    style: textTheme.headlineMedium,
+                                  ),
+                                  if (candidate.party != null)
+                                    ContentText(
+                                      candidate.party!.toUpperCase(),
+                                      style: textTheme.labelLarge?.copyWith(
+                                        color: AppColors.primaryDisplay,
+                                        letterSpacing: context.tracking(1),
+                                      ),
+                                    ),
+                                ],
+                              ),
+                            ),
+                            Icon(
+                              selected
+                                  ? AppIcons.radioChecked
+                                  : AppIcons.radioUnchecked,
+                              color: selected
+                                  ? AppColors.primaryDisplay
+                                  : AppColors.textSecondary,
+                            ),
                           ],
                         ),
-                      ] else if (candidate.symbol != null) ...[
-                        const SizedBox(height: AppSpacing.sm),
-                        Text(
-                          context.l10n.candidateSymbol(
-                            '\u2066${candidate.symbol!}\u2069',
+                        if (candidate.symbol != null) ...[
+                          const SizedBox(height: AppSpacing.sm),
+                          Text(
+                            context.l10n.candidateSymbol(
+                              '\u2066${candidate.symbol!}\u2069',
+                            ),
+                            style: textTheme.labelMedium,
                           ),
-                          style: textTheme.labelMedium,
-                        ),
+                        ],
                       ],
                       if (manifesto != null) ...[
                         const SizedBox(height: AppSpacing.sm),

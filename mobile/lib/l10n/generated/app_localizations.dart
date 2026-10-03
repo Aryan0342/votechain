@@ -1139,7 +1139,7 @@ abstract class AppLocalizations {
   /// No description provided for @candidateSymbol.
   ///
   /// In en, this message translates to:
-  /// **'Symbol: {symbol}'**
+  /// **'Election symbol: {symbol}'**
   String candidateSymbol(String symbol);
 
   /// No description provided for @candidateManifesto.

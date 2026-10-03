@@ -30,7 +30,7 @@ class VoteChainSecondaryButton extends StatelessWidget {
           expanded ? double.infinity : 0,
           AppSpacing.touchTargetMin + AppSpacing.xs,
         ),
-        side: const BorderSide(color: AppColors.brandSecondary, width: 2),
+        side: const BorderSide(color: AppColors.brandSecondary, width: 1.25),
         shape: const RoundedRectangleBorder(
           borderRadius: AppRadius.buttonBorder,
         ),

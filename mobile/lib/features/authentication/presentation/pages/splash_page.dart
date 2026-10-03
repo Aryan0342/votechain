@@ -210,10 +210,7 @@ class _AnimatedLogo extends StatelessWidget {
               duration: 2000.ms,
               curve: Curves.easeInOut,
             ),
-        const VoteChainLogo(size: 150)
-            .animate()
-            .fadeIn(duration: 450.ms)
-            .scale(
+        const VoteChainLogo(size: 150).animate().fadeIn(duration: 450.ms).scale(
               begin: const Offset(0.7, 0.7),
               duration: 650.ms,
               curve: Curves.easeOutBack,

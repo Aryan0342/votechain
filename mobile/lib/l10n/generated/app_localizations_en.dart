@@ -583,7 +583,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String candidateSymbol(String symbol) {
-    return 'Symbol: $symbol';
+    return 'Election symbol: $symbol';
   }
 
   @override

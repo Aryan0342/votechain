@@ -143,11 +143,18 @@ class _ConfirmBody extends StatelessWidget {
         VoteChainSurfaceCard(
           child: Column(
             children: [
-              VoteChainInitialsAvatar(
-                initials: candidate.initials,
-                size: 104,
-                ringColor: AppColors.primaryDisplay,
-              ),
+              if (CandidateSymbolTile.hasImage(candidate.symbolImage))
+                CandidateSymbolTile(
+                  dataUri: candidate.symbolImage,
+                  size: 120,
+                  semanticLabel: candidate.symbol,
+                )
+              else
+                VoteChainInitialsAvatar(
+                  initials: candidate.initials,
+                  size: 104,
+                  ringColor: AppColors.primaryDisplay,
+                ),
               const SizedBox(height: AppSpacing.md),
               ContentText(
                 candidate.name,
@@ -165,12 +172,17 @@ class _ConfirmBody extends StatelessWidget {
                   ),
                 ),
               ],
-              if (CandidateSymbolTile.hasImage(candidate.symbolImage)) ...[
-                const SizedBox(height: AppSpacing.md),
-                CandidateSymbolTile(
-                  dataUri: candidate.symbolImage,
-                  size: 72,
-                  semanticLabel: candidate.symbol,
+              if (candidate.symbol != null) ...[
+                const SizedBox(height: AppSpacing.xs),
+                Text(
+                  context.l10n.candidateSymbol(
+                    String.fromCharCodes(
+                      [0x2066, ...candidate.symbol!.codeUnits, 0x2069],
+                    ),
+                  ),
+                  style: textTheme.bodySmall?.copyWith(
+                    color: AppColors.textSecondary,
+                  ),
                 ),
               ],
               const SizedBox(height: AppSpacing.md),

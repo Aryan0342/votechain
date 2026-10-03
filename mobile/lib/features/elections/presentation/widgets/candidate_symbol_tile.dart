@@ -62,7 +62,17 @@ class _CandidateSymbolTileState extends State<CandidateSymbolTile> {
   @override
   Widget build(BuildContext context) {
     final bytes = _bytes;
-    if (bytes == null) return const SizedBox.shrink();
+    // No picture at all: show nothing. A picture that cannot be read still
+    // gets its tile, with an icon, so the layout does not jump.
+    if (!CandidateSymbolTile.hasImage(widget.dataUri)) {
+      return const SizedBox.shrink();
+    }
+
+    final fallback = Icon(
+      Icons.how_to_vote_rounded,
+      size: widget.size * 0.45,
+      color: const Color(0xFF64748B),
+    );
 
     return Semantics(
       image: true,
@@ -70,17 +80,20 @@ class _CandidateSymbolTileState extends State<CandidateSymbolTile> {
       child: Container(
         width: widget.size,
         height: widget.size,
-        padding: EdgeInsets.all(widget.size * 0.1),
+        padding: EdgeInsets.all(widget.size * 0.12),
         decoration: BoxDecoration(
           color: const Color(0xFFF3F6FC),
           borderRadius: BorderRadius.circular(AppRadius.lg),
+          border: Border.all(color: const Color(0xFFD7DEEA)),
         ),
-        child: Image.memory(
-          bytes,
-          fit: BoxFit.contain,
-          gaplessPlayback: true,
-          errorBuilder: (_, __, ___) => const SizedBox.shrink(),
-        ),
+        child: bytes == null
+            ? Center(child: fallback)
+            : Image.memory(
+                bytes,
+                fit: BoxFit.contain,
+                gaplessPlayback: true,
+                errorBuilder: (_, __, ___) => Center(child: fallback),
+              ),
       ),
     );
   }

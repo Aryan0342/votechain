@@ -48,6 +48,7 @@ class ContentText extends StatelessWidget {
   Widget build(BuildContext context) {
     return Text(
       data,
+      textDirection: hasUrduScript(data) ? null : TextDirection.ltr,
       style: contentStyle(context, data, style),
       maxLines: maxLines,
       overflow: overflow,

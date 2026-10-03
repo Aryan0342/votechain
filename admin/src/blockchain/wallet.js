@@ -88,6 +88,28 @@ export async function connectWallet() {
   return { account: await signer.getAddress(), signer };
 }
 
+/**
+ * Reconnects silently (no popup) when MetaMask already allows this site and
+ * is on Sepolia. Returns null if the admin still needs to click Connect.
+ * @returns {Promise<{ account: string, signer: import('ethers').JsonRpcSigner }|null>}
+ */
+export async function restoreWallet() {
+  if (!isMetaMaskInstalled()) return null;
+
+  try {
+    const accounts = await window.ethereum.request({ method: 'eth_accounts' });
+    if (!accounts?.length) return null;
+
+    const chainId = await window.ethereum.request({ method: 'eth_chainId' });
+    if (chainId !== SEPOLIA.hexChainId) return null;
+
+    const signer = await new BrowserProvider(window.ethereum).getSigner();
+    return { account: await signer.getAddress(), signer };
+  } catch {
+    return null;
+  }
+}
+
 async function ensureSepolia() {
   const current = await window.ethereum.request({ method: 'eth_chainId' });
   if (current === SEPOLIA.hexChainId) return;

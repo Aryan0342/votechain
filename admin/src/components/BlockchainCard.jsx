@@ -10,6 +10,7 @@ import {
   isMetaMaskInstalled,
   readElection,
   resolveContractAddress,
+  restoreWallet,
   saveContractAddress,
   saveTx,
   savedTxs,
@@ -69,6 +70,27 @@ export default function BlockchainCard({ election }) {
       active = false;
     };
   }, [refresh]);
+
+  // Pick up an already-approved MetaMask account so a reload does not ask the
+  // admin to connect again; follow account/network switches in MetaMask.
+  useEffect(() => {
+    let active = true;
+    const sync = () =>
+      restoreWallet().then((restored) => {
+        if (active) setWallet(restored);
+      });
+
+    sync();
+    const ethereum = window.ethereum;
+    ethereum?.on?.('accountsChanged', sync);
+    ethereum?.on?.('chainChanged', sync);
+
+    return () => {
+      active = false;
+      ethereum?.removeListener?.('accountsChanged', sync);
+      ethereum?.removeListener?.('chainChanged', sync);
+    };
+  }, []);
 
   const run = async (name, action) => {
     setBusy(name);

@@ -107,20 +107,20 @@ abstract class AppLocalizations {
   /// No description provided for @splashTagline.
   ///
   /// In en, this message translates to:
-  /// **'Secure, transparent and intelligent mobile voting'**
+  /// **'Secure, transparent mobile voting'**
   String get splashTagline;
 
   /// No description provided for @splashStatus.
   ///
   /// In en, this message translates to:
-  /// **'Setting up a secure connection…'**
+  /// **'Preparing VoteChain…'**
   String get splashStatus;
 
-  /// No description provided for @splashFooter.
+  /// No description provided for @splashSlow.
   ///
   /// In en, this message translates to:
-  /// **'Encrypted and secure'**
-  String get splashFooter;
+  /// **'Still getting things ready…'**
+  String get splashSlow;
 
   /// No description provided for @commonSkip.
   ///
@@ -137,7 +137,7 @@ abstract class AppLocalizations {
   /// No description provided for @commonGetStarted.
   ///
   /// In en, this message translates to:
-  /// **'Get Started'**
+  /// **'Get started'**
   String get commonGetStarted;
 
   /// No description provided for @commonContinue.
@@ -167,31 +167,31 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingBody1.
   ///
   /// In en, this message translates to:
-  /// **'No queues and no travel. Cast your vote from anywhere, at any time while the election is open.'**
+  /// **'No queues or travel. Vote from wherever you are while the election is open.'**
   String get onboardingBody1;
 
   /// No description provided for @onboardingTitle2.
   ///
   /// In en, this message translates to:
-  /// **'Verify once, vote with confidence'**
+  /// **'Verify once. Vote with confidence.'**
   String get onboardingTitle2;
 
   /// No description provided for @onboardingBody2.
   ///
   /// In en, this message translates to:
-  /// **'Keep your CNIC ready. We check your ID and your face once, so that only you can vote in your name.'**
+  /// **'Keep your CNIC ready. We verify your identity and face once to protect your vote.'**
   String get onboardingBody2;
 
   /// No description provided for @onboardingTitle3.
   ///
   /// In en, this message translates to:
-  /// **'Your vote cannot be changed'**
+  /// **'Once cast, your vote is final'**
   String get onboardingTitle3;
 
   /// No description provided for @onboardingBody3.
   ///
   /// In en, this message translates to:
-  /// **'Every vote is saved on a public blockchain. You get a receipt and can check it yourself at any time.'**
+  /// **'Your vote is recorded on blockchain. You receive a receipt so you can verify the transaction yourself.'**
   String get onboardingBody3;
 
   /// No description provided for @onboardingHaveAccount.
@@ -251,13 +251,13 @@ abstract class AppLocalizations {
   /// No description provided for @loginTitle.
   ///
   /// In en, this message translates to:
-  /// **'Welcome Back'**
+  /// **'Welcome back'**
   String get loginTitle;
 
   /// No description provided for @loginSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Log in to continue your secure voting journey.'**
+  /// **'Log in to continue voting securely.'**
   String get loginSubtitle;
 
   /// No description provided for @identifierLabel.
@@ -269,7 +269,7 @@ abstract class AppLocalizations {
   /// No description provided for @identifierHint.
   ///
   /// In en, this message translates to:
-  /// **'Enter your credentials'**
+  /// **'Enter email or CNIC'**
   String get identifierHint;
 
   /// No description provided for @passwordLabel.
@@ -281,19 +281,19 @@ abstract class AppLocalizations {
   /// No description provided for @rememberMe.
   ///
   /// In en, this message translates to:
-  /// **'Remember Me'**
+  /// **'Remember me'**
   String get rememberMe;
 
   /// No description provided for @forgotPasswordLink.
   ///
   /// In en, this message translates to:
-  /// **'Forgot Password?'**
+  /// **'Forgot password?'**
   String get forgotPasswordLink;
 
   /// No description provided for @loginButton.
   ///
   /// In en, this message translates to:
-  /// **'Login'**
+  /// **'Log in'**
   String get loginButton;
 
   /// No description provided for @loginLoading.
@@ -323,13 +323,13 @@ abstract class AppLocalizations {
   /// No description provided for @registerTitle.
   ///
   /// In en, this message translates to:
-  /// **'Create Your Account'**
+  /// **'Create your account'**
   String get registerTitle;
 
   /// No description provided for @registerSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Register to take part in secure blockchain-based elections.'**
+  /// **'Enter your details to get started.'**
   String get registerSubtitle;
 
   /// No description provided for @fullNameLabel.
@@ -395,20 +395,26 @@ abstract class AppLocalizations {
   /// No description provided for @forgotTitle.
   ///
   /// In en, this message translates to:
-  /// **'Forgot Password?'**
+  /// **'Forgot password?'**
   String get forgotTitle;
 
   /// No description provided for @forgotSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Enter your registered email address or CNIC. We\'ll send you a secure password reset link.'**
+  /// **'Enter your registered email or CNIC.'**
   String get forgotSubtitle;
 
   /// No description provided for @forgotHint.
   ///
   /// In en, this message translates to:
-  /// **'e.g. john@example.com'**
+  /// **'Email or CNIC'**
   String get forgotHint;
+
+  /// No description provided for @forgotUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Password reset is not available yet.'**
+  String get forgotUnavailable;
 
   /// No description provided for @sendResetLink.
   ///

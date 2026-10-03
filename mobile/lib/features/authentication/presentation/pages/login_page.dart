@@ -1,11 +1,9 @@
 // Stitch: VoteChain Login (e2cca143)
 
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../../shared/widgets/votechain_background.dart';
 import '../../../../shared/widgets/votechain_form_error.dart';
 import '../../../../shared/widgets/votechain_inline_link.dart';
 import '../../../../shared/widgets/votechain_page_header.dart';
@@ -15,7 +13,6 @@ import '../../../../shared/widgets/votechain_text_field.dart';
 import '../../../../theme/app_colors.dart';
 import '../../../../theme/app_icons.dart';
 import '../../../../theme/app_spacing.dart';
-import '../../data/auth_assets.dart';
 import '../../../verification/presentation/verification_restore_navigation.dart';
 import '../auth_routes.dart';
 import '../providers/auth_controllers.dart';
@@ -35,7 +32,6 @@ class LoginPage extends ConsumerWidget {
       backgroundColor: AppColors.surfaceContainerLowest,
       body: Stack(
         children: [
-          VoteChainBackgroundIllustration(imageUrl: AuthAssets.loginBackground),
           SafeArea(
             child: SingleChildScrollView(
               padding: const EdgeInsets.symmetric(
@@ -48,18 +44,27 @@ class LoginPage extends ConsumerWidget {
                   child: Column(
                     children: [
                       const SizedBox(height: AppSpacing.lg),
-                      CachedNetworkImage(
-                        imageUrl: AuthAssets.loginLogo,
-                        width: 96,
-                        height: 96,
-                        fit: BoxFit.contain,
-                        errorWidget: (_, __, ___) => Icon(
+                      // Drawn in code (same badge as the splash), so it is there
+                      // offline and there is no image to wait for.
+                      Container(
+                        width: 72,
+                        height: 72,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: AppColors.surfaceContainer,
+                          border: Border.all(
+                            color:
+                                AppColors.primaryDisplay.withValues(alpha: 0.6),
+                            width: 1.5,
+                          ),
+                        ),
+                        child: const Icon(
                           AppIcons.shield,
-                          size: 72,
+                          size: 34,
                           color: AppColors.primaryDisplay,
                         ),
                       ),
-                      const SizedBox(height: AppSpacing.lg),
+                      const SizedBox(height: 28),
                       VoteChainPageHeader(
                         title: context.l10n.loginTitle,
                         subtitle: context.l10n.loginSubtitle,
@@ -79,7 +84,7 @@ class LoginPage extends ConsumerWidget {
                           AutofillHints.email,
                         ],
                       ),
-                      const SizedBox(height: AppSpacing.md),
+                      const SizedBox(height: 20),
                       VoteChainPasswordField(
                         label: context.l10n.passwordLabel,
                         hint: '••••••••',
@@ -169,9 +174,7 @@ class LoginPage extends ConsumerWidget {
                         alignLinkToBaseline: true,
                         onTap: () => context.push(AuthRoutes.register),
                       ),
-                      const SizedBox(height: AppSpacing.xxl),
-                      const VoteChainSecurityFooter(),
-                      const SizedBox(height: AppSpacing.lg),
+                      const SizedBox(height: AppSpacing.xl),
                     ],
                   ),
                 ),

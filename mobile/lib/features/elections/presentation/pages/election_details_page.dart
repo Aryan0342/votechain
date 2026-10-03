@@ -103,7 +103,8 @@ class _DetailsBody extends StatelessWidget {
               child: _StatTile(
                 icon: AppIcons.verifiedUser,
                 label: context.l10n.detailsStatus,
-                value: ElectionFormatters.phaseLabel(context.l10n, election.phase),
+                value:
+                    ElectionFormatters.phaseLabel(context.l10n, election.phase),
                 valueColor: phaseColor,
               ),
             ),
@@ -213,13 +214,15 @@ class _DetailsAction extends StatelessWidget {
     final List<Widget> actions;
     switch (election.primaryAction) {
       case ElectionAction.vote:
-        actions = [VoteChainPrimaryButton(
-          label: context.l10n.actionCastVote,
-          icon: AppIcons.howToVote,
-          onPressed: election.candidates.isEmpty
-              ? null
-              : () => context.go(ElectionsRoutes.ballot(election.id)),
-        )];
+        actions = [
+          VoteChainPrimaryButton(
+            label: context.l10n.actionCastVote,
+            icon: AppIcons.howToVote,
+            onPressed: election.candidates.isEmpty
+                ? null
+                : () => context.go(ElectionsRoutes.ballot(election.id)),
+          )
+        ];
       case ElectionAction.viewReceipt:
         actions = [
           VoteChainSecondaryButton(
@@ -320,9 +323,7 @@ class _TimelineRow extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(top: AppSpacing.xs),
             child: Icon(
-              highlighted
-                  ? AppIcons.radioChecked
-                  : AppIcons.radioUnchecked,
+              highlighted ? AppIcons.radioChecked : AppIcons.radioUnchecked,
               size: AppSpacing.md + 2,
               color: color,
             ),

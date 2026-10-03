@@ -12,14 +12,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appName => 'VoteChain';
 
   @override
-  String get splashTagline =>
-      'Secure, transparent and intelligent mobile voting';
+  String get splashTagline => 'Secure, transparent mobile voting';
 
   @override
-  String get splashStatus => 'Setting up a secure connection…';
+  String get splashStatus => 'Preparing VoteChain…';
 
   @override
-  String get splashFooter => 'Encrypted and secure';
+  String get splashSlow => 'Still getting things ready…';
 
   @override
   String get commonSkip => 'Skip';
@@ -28,7 +27,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonNext => 'Next';
 
   @override
-  String get commonGetStarted => 'Get Started';
+  String get commonGetStarted => 'Get started';
 
   @override
   String get commonContinue => 'Continue';
@@ -44,21 +43,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingBody1 =>
-      'No queues and no travel. Cast your vote from anywhere, at any time while the election is open.';
+      'No queues or travel. Vote from wherever you are while the election is open.';
 
   @override
-  String get onboardingTitle2 => 'Verify once, vote with confidence';
+  String get onboardingTitle2 => 'Verify once. Vote with confidence.';
 
   @override
   String get onboardingBody2 =>
-      'Keep your CNIC ready. We check your ID and your face once, so that only you can vote in your name.';
+      'Keep your CNIC ready. We verify your identity and face once to protect your vote.';
 
   @override
-  String get onboardingTitle3 => 'Your vote cannot be changed';
+  String get onboardingTitle3 => 'Once cast, your vote is final';
 
   @override
   String get onboardingBody3 =>
-      'Every vote is saved on a public blockchain. You get a receipt and can check it yourself at any time.';
+      'Your vote is recorded on blockchain. You receive a receipt so you can verify the transaction yourself.';
 
   @override
   String get onboardingHaveAccount => 'I already have an account';
@@ -93,28 +92,28 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your data is encrypted and secured using blockchain technology.';
 
   @override
-  String get loginTitle => 'Welcome Back';
+  String get loginTitle => 'Welcome back';
 
   @override
-  String get loginSubtitle => 'Log in to continue your secure voting journey.';
+  String get loginSubtitle => 'Log in to continue voting securely.';
 
   @override
   String get identifierLabel => 'Email or CNIC';
 
   @override
-  String get identifierHint => 'Enter your credentials';
+  String get identifierHint => 'Enter email or CNIC';
 
   @override
   String get passwordLabel => 'Password';
 
   @override
-  String get rememberMe => 'Remember Me';
+  String get rememberMe => 'Remember me';
 
   @override
-  String get forgotPasswordLink => 'Forgot Password?';
+  String get forgotPasswordLink => 'Forgot password?';
 
   @override
-  String get loginButton => 'Login';
+  String get loginButton => 'Log in';
 
   @override
   String get loginLoading => 'Securing connection…';
@@ -129,11 +128,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get registerStep => 'Personal Information';
 
   @override
-  String get registerTitle => 'Create Your Account';
+  String get registerTitle => 'Create your account';
 
   @override
-  String get registerSubtitle =>
-      'Register to take part in secure blockchain-based elections.';
+  String get registerSubtitle => 'Enter your details to get started.';
 
   @override
   String get fullNameLabel => 'Full Name';
@@ -167,14 +165,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get loginLink => 'Login';
 
   @override
-  String get forgotTitle => 'Forgot Password?';
+  String get forgotTitle => 'Forgot password?';
 
   @override
-  String get forgotSubtitle =>
-      'Enter your registered email address or CNIC. We\'ll send you a secure password reset link.';
+  String get forgotSubtitle => 'Enter your registered email or CNIC.';
 
   @override
-  String get forgotHint => 'e.g. john@example.com';
+  String get forgotHint => 'Email or CNIC';
+
+  @override
+  String get forgotUnavailable => 'Password reset is not available yet.';
 
   @override
   String get sendResetLink => 'Send Reset Link';

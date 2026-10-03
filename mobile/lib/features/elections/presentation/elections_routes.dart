@@ -43,9 +43,7 @@ abstract final class ElectionsRoutes {
   static String confirm(String electionId, String candidateId) =>
       '${ballot(electionId)}/confirm/$candidateId';
 
-  static String receipt(String electionId) =>
-      '${details(electionId)}/receipt';
+  static String receipt(String electionId) => '${details(electionId)}/receipt';
 
-  static String results(String electionId) =>
-      '${details(electionId)}/results';
+  static String results(String electionId) => '${details(electionId)}/results';
 }

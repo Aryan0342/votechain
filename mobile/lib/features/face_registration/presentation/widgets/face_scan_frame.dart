@@ -24,6 +24,7 @@ class FaceScanFrame extends StatelessWidget {
   final bool isAligned;
   final VoidCallback? onTap;
   final bool showLiveBadge;
+
   /// Defaults to the translated "Live Preview".
   final String? label;
 

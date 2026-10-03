@@ -23,10 +23,12 @@ class ElectionResultsPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final results = ref.watch(electionResultsProvider(electionId));
     // Title is a nicety — results render even if this lookup fails.
-    final title = ref.watch(electionDetailProvider(electionId)).valueOrNull?.title;
+    final title =
+        ref.watch(electionDetailProvider(electionId)).valueOrNull?.title;
 
     return Scaffold(
-      appBar: VoteChainAppBar(showBack: true, centerTitle: context.l10n.resultsTitle),
+      appBar: VoteChainAppBar(
+          showBack: true, centerTitle: context.l10n.resultsTitle),
       body: results.when(
         loading: () => const VoteChainLoadingView(),
         error: (error, _) => VoteChainMessageView.error(
@@ -57,7 +59,8 @@ class _ResultsBody extends StatelessWidget {
         vertical: AppSpacing.lg,
       ),
       children: [
-        Text(title ?? context.l10n.homeElectionResults, style: textTheme.displayMedium),
+        Text(title ?? context.l10n.homeElectionResults,
+            style: textTheme.displayMedium),
         const SizedBox(height: AppSpacing.sm),
         Row(
           children: [
@@ -111,7 +114,8 @@ class _ResultRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    final color = isLeader ? AppColors.primaryDisplay : AppColors.brandSecondary;
+    final color =
+        isLeader ? AppColors.primaryDisplay : AppColors.brandSecondary;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,

@@ -45,7 +45,8 @@ class ElectionsListPage extends ConsumerWidget {
     }
 
     return Scaffold(
-      appBar: VoteChainAppBar(showBack: true, centerTitle: context.l10n.electionsTitle),
+      appBar: VoteChainAppBar(
+          showBack: true, centerTitle: context.l10n.electionsTitle),
       body: RefreshIndicator(
         color: AppColors.primaryDisplay,
         onRefresh: refresh,
@@ -61,7 +62,8 @@ class ElectionsListPage extends ConsumerWidget {
               ),
               sliver: SliverList.list(
                 children: [
-                  Text(context.l10n.electionsAvailable, style: textTheme.displayMedium),
+                  Text(context.l10n.electionsAvailable,
+                      style: textTheme.displayMedium),
                   const SizedBox(height: AppSpacing.lg),
                   TextField(
                     onChanged: queryController.setSearch,

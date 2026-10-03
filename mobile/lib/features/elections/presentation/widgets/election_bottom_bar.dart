@@ -29,7 +29,8 @@ class ElectionBottomBar extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               for (var i = 0; i < children.length; i++) ...[
-                if (i > 0) const SizedBox(height: AppSpacing.sm + AppSpacing.xs),
+                if (i > 0)
+                  const SizedBox(height: AppSpacing.sm + AppSpacing.xs),
                 children[i],
               ],
             ],

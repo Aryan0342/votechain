@@ -12,7 +12,6 @@ import '../../../../shared/widgets/votechain_password_field.dart';
 import '../../../../shared/widgets/votechain_primary_button.dart';
 import '../../../../shared/widgets/votechain_scroll_form.dart';
 import '../../../../shared/widgets/votechain_step_indicator.dart';
-import '../../../../shared/widgets/votechain_surface_card.dart';
 import '../../../../shared/widgets/votechain_text_field.dart';
 import '../../../../theme/app_colors.dart';
 import '../../../../theme/app_icons.dart';
@@ -93,58 +92,55 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
               maxSubtitleWidth: double.infinity,
             ),
             const SizedBox(height: AppSpacing.lg),
-            VoteChainSurfaceCard(
-              color: AppColors.surfaceContainer.withValues(alpha: 0.7),
-              child: Column(
-                children: [
-                  VoteChainTextField(
-                    label: context.l10n.fullNameLabel,
-                    hint: context.l10n.fullNameHint,
-                    icon: AppIcons.person,
-                    focusNode: _nodes[_RegisterField.name],
-                    errorText: errorFor(_RegisterField.name),
-                    onChanged: controller.setFullName,
-                    textInputAction: TextInputAction.next,
-                  ),
-                  const SizedBox(height: AppSpacing.lg),
-                  VoteChainTextField(
-                    label: context.l10n.emailLabel,
-                    hint: 'example@email.com',
-                    icon: AppIcons.mail,
-                    focusNode: _nodes[_RegisterField.email],
-                    errorText: errorFor(_RegisterField.email),
-                    keyboardType: TextInputType.emailAddress,
-                    onChanged: controller.setEmail,
-                    textInputAction: TextInputAction.next,
-                  ),
-                  const SizedBox(height: AppSpacing.lg),
-                  PhoneField(
-                    label: context.l10n.phoneLabel,
-                    focusNode: _nodes[_RegisterField.phone],
-                    errorText: errorFor(_RegisterField.phone),
-                    onChanged: controller.setPhone,
-                    textInputAction: TextInputAction.next,
-                  ),
-                  const SizedBox(height: AppSpacing.lg),
-                  VoteChainPasswordField(
-                    label: context.l10n.passwordLabel,
-                    hint: context.l10n.passwordHint,
-                    focusNode: _nodes[_RegisterField.password],
-                    errorText: errorFor(_RegisterField.password),
-                    onChanged: controller.setPassword,
-                    textInputAction: TextInputAction.next,
-                  ),
-                  const SizedBox(height: AppSpacing.lg),
-                  VoteChainPasswordField(
-                    label: context.l10n.confirmPasswordLabel,
-                    hint: context.l10n.confirmPasswordHint,
-                    focusNode: _nodes[_RegisterField.confirm],
-                    errorText: errorFor(_RegisterField.confirm),
-                    onChanged: controller.setConfirmPassword,
-                    textInputAction: TextInputAction.done,
-                  ),
-                ],
-              ),
+            Column(
+              children: [
+                VoteChainTextField(
+                  label: context.l10n.fullNameLabel,
+                  hint: context.l10n.fullNameHint,
+                  icon: AppIcons.person,
+                  focusNode: _nodes[_RegisterField.name],
+                  errorText: errorFor(_RegisterField.name),
+                  onChanged: controller.setFullName,
+                  textInputAction: TextInputAction.next,
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                VoteChainTextField(
+                  label: context.l10n.emailLabel,
+                  hint: 'example@email.com',
+                  icon: AppIcons.mail,
+                  focusNode: _nodes[_RegisterField.email],
+                  errorText: errorFor(_RegisterField.email),
+                  keyboardType: TextInputType.emailAddress,
+                  onChanged: controller.setEmail,
+                  textInputAction: TextInputAction.next,
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                PhoneField(
+                  label: context.l10n.phoneLabel,
+                  focusNode: _nodes[_RegisterField.phone],
+                  errorText: errorFor(_RegisterField.phone),
+                  onChanged: controller.setPhone,
+                  textInputAction: TextInputAction.next,
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                VoteChainPasswordField(
+                  label: context.l10n.passwordLabel,
+                  hint: context.l10n.passwordHint,
+                  focusNode: _nodes[_RegisterField.password],
+                  errorText: errorFor(_RegisterField.password),
+                  onChanged: controller.setPassword,
+                  textInputAction: TextInputAction.next,
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                VoteChainPasswordField(
+                  label: context.l10n.confirmPasswordLabel,
+                  hint: context.l10n.confirmPasswordHint,
+                  focusNode: _nodes[_RegisterField.confirm],
+                  errorText: errorFor(_RegisterField.confirm),
+                  onChanged: controller.setConfirmPassword,
+                  textInputAction: TextInputAction.done,
+                ),
+              ],
             ),
             if (state.errorMessage != null && errorField == null) ...[
               const SizedBox(height: AppSpacing.md),

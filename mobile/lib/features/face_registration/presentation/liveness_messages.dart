@@ -4,7 +4,8 @@ import '../domain/liveness/liveness_challenge.dart';
 import 'providers/live_face_verification_controller.dart';
 
 /// User-facing instruction for the current liveness state.
-String livenessInstruction(AppLocalizations l10n, LiveFaceVerificationState state) {
+String livenessInstruction(
+    AppLocalizations l10n, LiveFaceVerificationState state) {
   switch (state.cameraStatus) {
     case FaceCameraStatus.initializing:
     case FaceCameraStatus.paused:
@@ -70,7 +71,8 @@ String? _hintMessage(AppLocalizations l10n, LivenessHint hint) {
 }
 
 /// Explanation shown when an attempt fails or the camera cannot start.
-String? livenessErrorMessage(AppLocalizations l10n, LiveFaceVerificationState state) {
+String? livenessErrorMessage(
+    AppLocalizations l10n, LiveFaceVerificationState state) {
   final raw = state.errorMessage;
   if (raw != null) return localizeMessage(l10n, raw);
 

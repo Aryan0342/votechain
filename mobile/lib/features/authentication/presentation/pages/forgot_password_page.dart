@@ -1,6 +1,5 @@
 // Stitch: Forgot Password (8032ec75)
 
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -14,9 +13,7 @@ import '../../../../shared/widgets/votechain_text_button.dart';
 import '../../../../shared/widgets/votechain_text_field.dart';
 import '../../../../theme/app_colors.dart';
 import '../../../../theme/app_icons.dart';
-import '../../../../theme/app_radius.dart';
 import '../../../../theme/app_spacing.dart';
-import '../../data/auth_assets.dart';
 import '../auth_routes.dart';
 import '../providers/auth_controllers.dart';
 import '../../../../l10n/l10n.dart';
@@ -33,6 +30,7 @@ class ForgotPasswordPage extends ConsumerWidget {
     return Scaffold(
       backgroundColor: AppColors.surfaceContainerLowest,
       appBar: VoteChainAppBar(
+        showBrand: true,
         showBack: true,
         onBack: () => context.go(AuthRoutes.login),
       ),
@@ -43,29 +41,26 @@ class ForgotPasswordPage extends ConsumerWidget {
               wrapInSafeArea: false,
               child: Column(
                 children: [
-                  // The artwork has its own square background; round its corners
-                  // so it looks intentional against the page.
-                  ClipRRect(
-                    borderRadius: AppRadius.cardBorder,
-                    child: CachedNetworkImage(
-                      imageUrl: AuthAssets.forgotPasswordHero,
-                      width: 256,
-                      height: 256,
-                      fit: BoxFit.contain,
-                      errorWidget: (_, __, ___) => Icon(
-                        AppIcons.shieldLock,
-                        size: 120,
-                        color: AppColors.brandSecondary.withValues(
-                          alpha: 0.6,
-                        ),
-                      ),
+                  const SizedBox(height: AppSpacing.lg),
+                  Container(
+                    width: 72,
+                    height: 72,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: AppColors.surfaceContainer,
+                      border: Border.all(color: AppColors.outlineVariant),
+                    ),
+                    child: const Icon(
+                      Icons.lock_reset_rounded,
+                      size: 34,
+                      color: AppColors.primaryDisplay,
                     ),
                   ),
-                  const SizedBox(height: AppSpacing.lg),
+                  const SizedBox(height: 28),
                   VoteChainPageHeader(
                     title: context.l10n.forgotTitle,
                     subtitle: context.l10n.forgotSubtitle,
-                    maxSubtitleWidth: 360,
+                    maxSubtitleWidth: 330,
                   ),
                   const SizedBox(height: AppSpacing.xl),
                   VoteChainFormErrorBlock(message: state.errorMessage),
@@ -83,7 +78,17 @@ class ForgotPasswordPage extends ConsumerWidget {
                     icon: AppIcons.send,
                     isLoading: state.isSubmitting,
                     loadingLabel: context.l10n.sendingLabel,
-                    onPressed: () => controller.submit(),
+                    // There is no reset service yet: say so up front instead
+                    // of letting the voter press and then fail.
+                    onPressed: null,
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  Text(
+                    context.l10n.forgotUnavailable,
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: AppColors.textSecondary,
+                        ),
                   ),
                   const SizedBox(height: AppSpacing.md),
                   VoteChainTextButton(

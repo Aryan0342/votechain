@@ -44,7 +44,8 @@ class VoteReceiptPage extends ConsumerWidget {
         : ref.watch(voteReceiptProvider(electionId));
 
     return Scaffold(
-      appBar: VoteChainAppBar(showBack: true, centerTitle: context.l10n.receiptTitle),
+      appBar: VoteChainAppBar(
+          showBack: true, centerTitle: context.l10n.receiptTitle),
       body: receipt.when(
         loading: () => const VoteChainLoadingView(),
         error: (error, _) => VoteChainMessageView.error(

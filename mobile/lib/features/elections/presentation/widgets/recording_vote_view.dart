@@ -60,7 +60,9 @@ class RecordingVoteView extends StatelessWidget {
                   size: AppSpacing.xxl,
                   color: AppColors.primaryDisplay,
                 )
-                    .animate(onPlay: (controller) => controller.repeat(reverse: true))
+                    .animate(
+                        onPlay: (controller) =>
+                            controller.repeat(reverse: true))
                     .fade(
                       begin: 0.6,
                       end: 1,

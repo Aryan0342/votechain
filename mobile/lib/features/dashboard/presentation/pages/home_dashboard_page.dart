@@ -79,7 +79,8 @@ class HomeDashboardPage extends ConsumerWidget {
                 children: [
                   Expanded(
                     child: Text(
-                      _greeting(context.l10n, now, _firstName(context.l10n, user)),
+                      _greeting(
+                          context.l10n, now, _firstName(context.l10n, user)),
                       style: textTheme.headlineLarge?.copyWith(
                         color: AppColors.primaryDisplay,
                       ),

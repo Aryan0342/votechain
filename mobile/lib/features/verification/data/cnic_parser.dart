@@ -288,8 +288,7 @@ class CnicParser {
       final windows = [
         lines[i],
         if (i + 1 < lines.length) '${lines[i]} ${lines[i + 1]}',
-        if (i + 2 < lines.length)
-          '${lines[i]} ${lines[i + 1]} ${lines[i + 2]}',
+        if (i + 2 < lines.length) '${lines[i]} ${lines[i + 1]} ${lines[i + 2]}',
         if (i + 3 < lines.length)
           '${lines[i]} ${lines[i + 1]} ${lines[i + 2]} ${lines[i + 3]}',
       ];
@@ -306,8 +305,7 @@ class CnicParser {
       final windows = [
         lines[i],
         if (i + 1 < lines.length) '${lines[i]}${lines[i + 1]}',
-        if (i + 2 < lines.length)
-          '${lines[i]}${lines[i + 1]}${lines[i + 2]}',
+        if (i + 2 < lines.length) '${lines[i]}${lines[i + 1]}${lines[i + 2]}',
       ];
       for (final window in windows) {
         final matched = _matchCnic(window);
@@ -479,7 +477,9 @@ class CnicParser {
 
       for (var j = i + 1; j < lines.length && j <= i + 5; j++) {
         final next = lines[j];
-        if (_isAnyLabel(next) || _isNoiseLine(next) || _matchCnic(next) != null) {
+        if (_isAnyLabel(next) ||
+            _isNoiseLine(next) ||
+            _matchCnic(next) != null) {
           break;
         }
         if (_datePattern.hasMatch(next)) break;
@@ -531,10 +531,8 @@ class CnicParser {
   }
 
   String _collapseRepeatedNamePhrase(String name) {
-    final words = name
-        .split(RegExp(r'\s+'))
-        .where((w) => w.isNotEmpty)
-        .toList();
+    final words =
+        name.split(RegExp(r'\s+')).where((w) => w.isNotEmpty).toList();
     if (words.length < 2) return name;
 
     // Keep collapsing while the sequence is exactly phrase + phrase.
@@ -550,12 +548,10 @@ class CnicParser {
       words.removeRange(mid, words.length);
     }
 
-    return words
-        .map((part) {
-          final upper = part.toUpperCase();
-          return '${upper[0]}${upper.substring(1).toLowerCase()}';
-        })
-        .join(' ');
+    return words.map((part) {
+      final upper = part.toUpperCase();
+      return '${upper[0]}${upper.substring(1).toLowerCase()}';
+    }).join(' ');
   }
 
   String _joinNameParts(List<String> parts) {
@@ -569,14 +565,11 @@ class CnicParser {
         joined = '$joined $next';
       }
     }
-    final titled = joined
-        .split(RegExp(r'\s+'))
-        .where((w) => w.isNotEmpty)
-        .map((part) {
-          final upper = part.toUpperCase();
-          return '${upper[0]}${upper.substring(1).toLowerCase()}';
-        })
-        .join(' ');
+    final titled =
+        joined.split(RegExp(r'\s+')).where((w) => w.isNotEmpty).map((part) {
+      final upper = part.toUpperCase();
+      return '${upper[0]}${upper.substring(1).toLowerCase()}';
+    }).join(' ');
     return _collapseRepeatedNamePhrase(titled);
   }
 
@@ -683,8 +676,7 @@ class CnicParser {
       final toTheRight = box.left >= labelBox.right - 8;
       final below = box.top >= labelBox.top - 4 &&
           box.top <= labelBox.bottom + (labelBox.height * 2.8);
-      final alignedX =
-          (box.left - labelBox.left).abs() <= labelBox.width * 1.5;
+      final alignedX = (box.left - labelBox.left).abs() <= labelBox.width * 1.5;
 
       if (!(sameRow && toTheRight) && !(below && alignedX)) continue;
 

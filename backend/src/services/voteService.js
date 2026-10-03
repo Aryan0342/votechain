@@ -15,6 +15,9 @@ const {
 const ADMIN_ROLES = [ROLES.ADMIN, ROLES.SUPER_ADMIN];
 const RESULT_PHASES = [ELECTION_PHASES.ENDED, ELECTION_PHASES.CLOSED];
 const MAX_APPEND_ATTEMPTS = 25;
+const RETRY_INTERVAL_MS = 30 * 1000;
+const RETRY_BATCH = 20;
+const STUCK_AFTER_MS = 2 * 60 * 1000;
 
 /**
  * Business logic for casting votes and reading results.
@@ -72,9 +75,12 @@ class VoteService {
    * blockchain failure never fails the voter's request: the vote is left
    * 'pending' and can be pushed later with syncPending.
    * @param {import('mongoose').Document} vote
+   * @param {{ quiet?: boolean }} [options] quiet: do not log failures (the
+   *   retry loop reports them once per cycle)
+   * @returns {Promise<string|null>} failure reason, or null on success
    */
-  async recordOnBlockchain(vote) {
-    if (!blockchainService.enabled) return;
+  async recordOnBlockchain(vote, { quiet = false } = {}) {
+    if (!blockchainService.enabled) return null;
 
     try {
       const { txHash, wait } = await blockchainService.recordVote(
@@ -102,11 +108,104 @@ class VoteService {
         .catch((error) => {
           console.error('[Blockchain] Confirmation failed:', error.shortMessage || error.message);
         });
+      return null;
     } catch (error) {
-      console.error('[Blockchain] Could not record vote:', error.shortMessage || error.message);
+      // The contract refuses a second vote per voter: this vote is already on
+      // the chain (e.g. we missed the confirmation), so there is nothing to retry.
+      const revertName = blockchainService.revertName(error);
+
+      if (revertName === 'AlreadyVoted') {
+        vote.chainStatus = 'confirmed';
+        await vote.save();
+        return null;
+      }
+
+      const reason = revertName || error.shortMessage || error.message;
+      if (!quiet) console.error('[Blockchain] Could not record vote:', reason);
       vote.chainStatus = 'pending';
       await vote.save();
+      return reason;
     }
+  }
+
+  /**
+   * One pass of the background retry: settles votes whose transaction was
+   * never confirmed, then sends votes that never reached the blockchain
+   * (RPC outage, election not yet on-chain, ...).
+   * @returns {Promise<{ sent: number, waiting: number, reason: string|null }>}
+   */
+  async retryPendingVotes() {
+    const summary = { sent: 0, waiting: 0, reason: null };
+    if (!blockchainService.enabled) return summary;
+
+    const stuck = await voteRepository.findStuckSubmitted(
+      new Date(Date.now() - STUCK_AFTER_MS),
+      RETRY_BATCH,
+    );
+
+    for (const vote of stuck) {
+      try {
+        const status = vote.txHash
+          ? await blockchainService.getTxStatus(vote.txHash)
+          : { success: false };
+
+        if (status.success) {
+          vote.chainStatus = 'confirmed';
+          vote.blockNumber = status.blockNumber;
+        } else {
+          // Reverted, dropped or never recorded: send it again from scratch.
+          vote.chainStatus = 'pending';
+          vote.txHash = undefined;
+        }
+        await vote.save();
+      } catch (error) {
+        // One bad vote must not block the others; it is retried next cycle.
+        console.error('[Blockchain] Could not settle vote:', error.shortMessage || error.message);
+      }
+    }
+
+    const pending = await voteRepository.findAllPending(RETRY_BATCH);
+
+    for (const vote of pending) {
+      const reason = await this.recordOnBlockchain(vote, { quiet: true });
+
+      if (reason === null) {
+        summary.sent += 1;
+      } else {
+        summary.waiting += 1;
+        summary.reason = reason;
+      }
+    }
+
+    return summary;
+  }
+
+  /**
+   * Starts the background retry. Safe to call once at boot; cycles never
+   * overlap and a failing cycle never stops the loop.
+   * @returns {() => void} stop function
+   */
+  startBlockchainRetry() {
+    if (!blockchainService.enabled) return () => {};
+
+    let running = false;
+    const timer = setInterval(async () => {
+      if (running) return;
+      running = true;
+
+      try {
+        const { sent, waiting, reason } = await this.retryPendingVotes();
+        if (sent) console.log(`[Blockchain] Retry sent ${sent} pending vote(s) to the chain`);
+        if (waiting) console.warn(`[Blockchain] ${waiting} vote(s) still pending: ${reason}`);
+      } catch (error) {
+        console.error('[Blockchain] Retry failed:', error.shortMessage || error.message);
+      } finally {
+        running = false;
+      }
+    }, RETRY_INTERVAL_MS);
+
+    timer.unref();
+    return () => clearInterval(timer);
   }
 
   /**

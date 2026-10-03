@@ -89,26 +89,30 @@ class LoginPage extends ConsumerWidget {
                       ),
                       const SizedBox(height: AppSpacing.md),
                       Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          SizedBox(
-                            height: AppSpacing.touchTargetMin,
-                            child: Checkbox(
-                              value: state.rememberMe,
-                              onChanged: (v) =>
-                                  controller.setRememberMe(v ?? false),
-                              activeColor: AppColors.primaryDisplay,
-                              side: const BorderSide(
-                                color: AppColors.outlineVariant,
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              SizedBox(
+                                height: AppSpacing.touchTargetMin,
+                                child: Checkbox(
+                                  value: state.rememberMe,
+                                  onChanged: (v) =>
+                                      controller.setRememberMe(v ?? false),
+                                  activeColor: AppColors.primaryDisplay,
+                                  side: const BorderSide(
+                                    color: AppColors.outlineVariant,
+                                  ),
+                                ),
                               ),
-                            ),
-                          ),
-                          Flexible(
-                            child: Text(
-                              'Remember Me',
-                              style: textTheme.bodySmall?.copyWith(
-                                color: AppColors.onSurfaceVariant,
+                              Text(
+                                'Remember Me',
+                                style: textTheme.bodySmall?.copyWith(
+                                  color: AppColors.onSurfaceVariant,
+                                ),
                               ),
-                            ),
+                            ],
                           ),
                           TextButton(
                             style: TextButton.styleFrom(

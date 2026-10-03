@@ -77,7 +77,7 @@ function ElectionForm({ election, onSaved, submitLabel }) {
         maxLength={2000}
         placeholder="Who can vote, what the election is for…"
       />
-      <div className="grid-2">
+      <div className="datetime-pair">
         <DateTimeField
           label={startLocked ? 'Starts (locked — voting has started)' : 'Starts'}
           value={form.startDate}

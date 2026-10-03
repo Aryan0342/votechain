@@ -67,7 +67,13 @@ class VoteChainTextField extends StatelessWidget {
 
               return AnimatedContainer(
                 duration: const Duration(milliseconds: 200),
+                // Clip to the rounded border so nothing inside pokes past
+                // the corners.
+                clipBehavior: Clip.antiAlias,
                 decoration: BoxDecoration(
+                  // The fill lives here (not in the InputDecoration) so it
+                  // follows the rounded corners instead of being a square.
+                  color: AppColors.surfaceContainerLow,
                   borderRadius: AppRadius.inputBorder,
                   border: Border.all(
                     color: hasError
@@ -101,8 +107,8 @@ class VoteChainTextField extends StatelessWidget {
                   style: textTheme.bodyMedium,
                   decoration: InputDecoration(
                     hintText: hint,
-                    filled: true,
-                    fillColor: AppColors.surfaceContainerLow,
+                    filled: false,
+                    isDense: false,
                     contentPadding: const EdgeInsets.symmetric(
                       horizontal: AppSpacing.md,
                       vertical: AppSpacing.md,
@@ -111,6 +117,8 @@ class VoteChainTextField extends StatelessWidget {
                     enabledBorder: InputBorder.none,
                     focusedBorder: InputBorder.none,
                     errorBorder: InputBorder.none,
+                    focusedErrorBorder: InputBorder.none,
+                    disabledBorder: InputBorder.none,
                     prefixIcon: Icon(
                       icon,
                       color: focused

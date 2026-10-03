@@ -300,7 +300,7 @@
   "candidateMissingBody": "This candidate is no longer part of the election.",
   "candidateSelect": "Select Candidate",
   "candidateSymbolTitle": "Election symbol",
-  "candidateSymbol": "Symbol: {symbol}",
+  "candidateSymbol": "Election symbol: {symbol}",
   "@candidateSymbol": {
     "placeholders": {
       "symbol": {

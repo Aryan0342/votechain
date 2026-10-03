@@ -277,21 +277,32 @@ class _StatTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
 
+    // Compact: icon beside a small label and the value, instead of a tall tile.
     return VoteChainSurfaceCard(
-      padding: const EdgeInsets.all(AppSpacing.md),
-      child: Column(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.md,
+        vertical: AppSpacing.sm + AppSpacing.xs,
+      ),
+      child: Row(
         children: [
           Icon(icon, color: AppColors.primaryDisplay),
-          const SizedBox(height: AppSpacing.sm),
-          Text(
-            label.toUpperCase(),
-            textAlign: TextAlign.center,
-            style: textTheme.labelSmall,
-          ),
-          const SizedBox(height: AppSpacing.xs),
-          Text(
-            value,
-            style: textTheme.headlineMedium?.copyWith(color: valueColor),
+          const SizedBox(width: AppSpacing.sm + AppSpacing.xs),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: textTheme.labelMedium,
+                ),
+                Text(
+                  value,
+                  style: textTheme.titleLarge?.copyWith(color: valueColor),
+                ),
+              ],
+            ),
           ),
         ],
       ),

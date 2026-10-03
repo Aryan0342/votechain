@@ -169,7 +169,7 @@ class _ConfirmBody extends StatelessWidget {
                 const SizedBox(height: AppSpacing.md),
                 CandidateSymbolTile(
                   dataUri: candidate.symbolImage,
-                  size: 72,
+                  size: 88,
                   semanticLabel: candidate.symbol,
                 ),
               ],

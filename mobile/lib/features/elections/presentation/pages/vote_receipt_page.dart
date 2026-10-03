@@ -77,6 +77,16 @@ class _ReceiptBody extends StatelessWidget {
       );
   }
 
+  Future<void> _copyLink(BuildContext context, String link) async {
+    await Clipboard.setData(ClipboardData(text: link));
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        const SnackBar(content: Text('Etherscan link copied to clipboard')),
+      );
+  }
+
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
@@ -246,6 +256,31 @@ class _ReceiptBody extends StatelessWidget {
                         ),
                       ),
                     ),
+                    if (receipt.txHash != null)
+                      _ReceiptField(
+                        label: 'Ethereum Transaction (Sepolia)',
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: SelectableText(
+                                receipt.txHash!,
+                                style: hashStyle,
+                              ),
+                            ),
+                            if (receipt.explorerUrl != null)
+                              IconButton(
+                                tooltip: 'Copy Etherscan link',
+                                icon: const Icon(
+                                  AppIcons.link,
+                                  color: AppColors.primaryDisplay,
+                                  size: AppSpacing.lg - 4,
+                                ),
+                                onPressed: () =>
+                                    _copyLink(context, receipt.explorerUrl!),
+                              ),
+                          ],
+                        ),
+                      ),
                     _ReceiptField(
                       label: 'Previous Hash',
                       child: Text(

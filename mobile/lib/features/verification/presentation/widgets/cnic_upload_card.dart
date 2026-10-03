@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../theme/app_colors.dart';
 import '../../../../theme/app_radius.dart';
 import '../../../../theme/app_spacing.dart';
+import '../../../../l10n/l10n.dart';
 
 /// CNIC front/back upload drop zone — mock capture/upload.
 class CnicUploadCard extends StatelessWidget {
@@ -53,7 +54,9 @@ class CnicUploadCard extends StatelessWidget {
                   borderRadius: AppRadius.pillBorder,
                 ),
                 child: Text(
-                  isUploaded ? 'Uploaded' : 'Required',
+                  isUploaded
+                      ? context.l10n.cardUploaded
+                      : context.l10n.cardRequired,
                   style: textTheme.labelMedium?.copyWith(
                     color: AppColors.primaryDisplay,
                   ),
@@ -81,14 +84,12 @@ class CnicUploadCard extends StatelessWidget {
                 ),
                 const SizedBox(height: AppSpacing.md),
                 Text(
-                  isUploaded
-                      ? 'Document captured successfully'
-                      : 'Click to capture or upload',
+                  isUploaded ? context.l10n.cardCaptured : context.l10n.cardTap,
                   style: textTheme.labelLarge,
                 ),
                 const SizedBox(height: AppSpacing.xs),
                 Text(
-                  'Supported: JPG, PNG (Max 5MB)',
+                  context.l10n.cardSupported,
                   style: textTheme.labelMedium?.copyWith(
                     color: AppColors.onSurfaceVariant,
                   ),

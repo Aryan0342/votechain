@@ -8,6 +8,7 @@ import '../../../../theme/app_colors.dart';
 import '../../../../theme/app_icons.dart';
 import '../../../../theme/app_radius.dart';
 import '../../../../theme/app_spacing.dart';
+import '../../../../l10n/l10n.dart';
 
 /// Processing state shown while the ballot `POST` is in flight.
 class RecordingVoteView extends StatelessWidget {
@@ -27,14 +28,13 @@ class RecordingVoteView extends StatelessWidget {
       child: Column(
         children: [
           Text(
-            'Recording Your Vote',
+            context.l10n.recordingTitle,
             textAlign: TextAlign.center,
             style: textTheme.displayMedium,
           ),
           const SizedBox(height: AppSpacing.sm),
           Text(
-            'Please wait while your vote is securely recorded on the '
-            'tamper-evident VoteChain ledger.',
+            context.l10n.recordingBody,
             textAlign: TextAlign.center,
             style: textTheme.bodyMedium?.copyWith(
               color: AppColors.onSurfaceVariant,
@@ -47,12 +47,12 @@ class RecordingVoteView extends StatelessWidget {
             child: Stack(
               alignment: Alignment.center,
               children: [
-                const SizedBox.expand(
+                SizedBox.expand(
                   child: CircularProgressIndicator(
                     strokeWidth: 6,
                     color: AppColors.primaryDisplay,
                     backgroundColor: AppColors.surfaceContainerHigh,
-                    semanticsLabel: 'Recording your vote',
+                    semanticsLabel: context.l10n.recordingSemantics,
                   ),
                 ),
                 const Icon(
@@ -60,7 +60,9 @@ class RecordingVoteView extends StatelessWidget {
                   size: AppSpacing.xxl,
                   color: AppColors.primaryDisplay,
                 )
-                    .animate(onPlay: (controller) => controller.repeat(reverse: true))
+                    .animate(
+                        onPlay: (controller) =>
+                            controller.repeat(reverse: true))
                     .fade(
                       begin: 0.6,
                       end: 1,
@@ -71,17 +73,17 @@ class RecordingVoteView extends StatelessWidget {
             ),
           ),
           const SizedBox(height: AppSpacing.xxl),
-          const _RecordingStep(
-            label: 'Selection confirmed',
+          _RecordingStep(
+            label: context.l10n.recordingStepSelection,
             state: _StepState.done,
           ),
-          const _RecordingStep(
-            label: 'Recording on the VoteChain ledger',
-            caption: 'Chaining your ballot to the previous receipt…',
+          _RecordingStep(
+            label: context.l10n.recordingStepLedger,
+            caption: context.l10n.recordingCaption,
             state: _StepState.active,
           ),
-          const _RecordingStep(
-            label: 'Issuing your receipt',
+          _RecordingStep(
+            label: context.l10n.recordingStepReceipt,
             state: _StepState.pending,
           ),
           const SizedBox(height: AppSpacing.xl),
@@ -107,7 +109,7 @@ class RecordingVoteView extends StatelessWidget {
                 const SizedBox(width: AppSpacing.sm + AppSpacing.xs),
                 Expanded(
                   child: Text(
-                    'Your vote cannot be modified once confirmed.',
+                    context.l10n.recordingFooter,
                     textAlign: TextAlign.center,
                     style: textTheme.bodySmall?.copyWith(
                       color: AppColors.errorText,

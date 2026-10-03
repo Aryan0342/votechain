@@ -1,4 +1,6 @@
+import 'votechain_logo.dart';
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 import '../../theme/app_colors.dart';
 import '../../theme/app_icons.dart';
@@ -32,7 +34,7 @@ class VoteChainPageHeader extends StatelessWidget {
             color: titleColor ?? AppColors.onSurface,
           ),
         ),
-        const SizedBox(height: AppSpacing.xs),
+        const SizedBox(height: AppSpacing.sm),
         ConstrainedBox(
           constraints: BoxConstraints(maxWidth: maxSubtitleWidth),
           child: Text(
@@ -77,23 +79,32 @@ class VoteChainAppBar extends StatelessWidget implements PreferredSizeWidget {
       surfaceTintColor: Colors.transparent,
       leading: showBack
           ? IconButton(
+              // Spoken by screen readers, in the voter's language.
+              tooltip: MaterialLocalizations.of(context).backButtonTooltip,
               icon: const Icon(AppIcons.arrowBack),
               onPressed: onBack ?? () => Navigator.of(context).maybePop(),
             )
           : const SizedBox(width: AppSpacing.touchTargetMin),
       title: showBrand
-          ? Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(AppIcons.shield, color: AppColors.primaryDisplay),
-                const SizedBox(width: AppSpacing.sm),
-                Text(
-                  'VoteChain',
-                  style: textTheme.headlineMedium?.copyWith(
-                    color: AppColors.primaryDisplay,
+          // Scales down instead of overflowing at very large text sizes.
+          ? FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const VoteChainLogo(size: 30),
+                  const SizedBox(width: AppSpacing.sm),
+                  // The brand name is a wordmark: Latin Poppins in every language.
+                  Text(
+                    'VoteChain',
+                    style: GoogleFonts.poppins(
+                      fontSize: 20,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.primaryDisplay,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             )
           : Text(
               centerTitle,

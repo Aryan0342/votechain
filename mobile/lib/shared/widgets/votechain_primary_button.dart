@@ -43,7 +43,9 @@ class VoteChainPrimaryButton extends StatelessWidget {
           shape: const RoundedRectangleBorder(
             borderRadius: AppRadius.buttonBorder,
           ),
-          textStyle: AppTypography.buttonLabel.copyWith(
+          textStyle:
+              AppTypography.buttonLabelFor(Localizations.localeOf(context))
+                  .copyWith(
             color: AppColors.onPrimaryContainer,
           ),
         ),
@@ -63,14 +65,17 @@ class VoteChainPrimaryButton extends StatelessWidget {
                   ),
                   if (loadingLabel != null) ...[
                     const SizedBox(width: AppSpacing.sm),
-                    Text(loadingLabel!),
+                    Flexible(
+                        child:
+                            Text(loadingLabel!, textAlign: TextAlign.center)),
                   ],
                 ],
               )
             : Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Text(label),
+                  // Flexible: a longer translation wraps instead of overflowing.
+                  Flexible(child: Text(label, textAlign: TextAlign.center)),
                   if (icon != null) ...[
                     const SizedBox(width: AppSpacing.sm),
                     Icon(icon, size: 20),

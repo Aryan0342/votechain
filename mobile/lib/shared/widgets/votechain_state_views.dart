@@ -4,6 +4,8 @@ import '../../theme/app_colors.dart';
 import '../../theme/app_icons.dart';
 import '../../theme/app_spacing.dart';
 import 'votechain_secondary_button.dart';
+import '../../l10n/l10n.dart';
+import '../../l10n/error_messages.dart';
 
 /// Centered loading indicator for async screens.
 class VoteChainLoadingView extends StatelessWidget {
@@ -27,17 +29,18 @@ class VoteChainMessageView extends StatelessWidget {
     this.iconColor = AppColors.errorText,
     this.actionLabel,
     this.onAction,
-  });
+  }) : isError = false;
 
   /// Error view with a "Try again" action.
   const VoteChainMessageView.error({
     super.key,
     required this.message,
     this.onAction,
-  })  : title = 'Something went wrong',
+  })  : title = null,
         icon = AppIcons.error,
         iconColor = AppColors.errorText,
-        actionLabel = 'Try again';
+        actionLabel = null,
+        isError = true;
 
   final String message;
   final String? title;
@@ -46,9 +49,15 @@ class VoteChainMessageView extends StatelessWidget {
   final String? actionLabel;
   final VoidCallback? onAction;
 
+  /// The error variant fills in its (translated) title and "Try again".
+  final bool isError;
+
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+    final title = isError ? context.l10n.commonSomethingWrong : this.title;
+    final actionLabel =
+        isError ? context.l10n.commonTryAgain : this.actionLabel;
 
     return Center(
       child: Padding(
@@ -60,14 +69,14 @@ class VoteChainMessageView extends StatelessWidget {
             const SizedBox(height: AppSpacing.md),
             if (title != null) ...[
               Text(
-                title!,
+                title,
                 textAlign: TextAlign.center,
                 style: textTheme.headlineSmall,
               ),
               const SizedBox(height: AppSpacing.sm),
             ],
             Text(
-              message,
+              context.localize(message),
               textAlign: TextAlign.center,
               style: textTheme.bodySmall?.copyWith(
                 color: AppColors.onSurfaceVariant,
@@ -76,7 +85,7 @@ class VoteChainMessageView extends StatelessWidget {
             if (actionLabel != null && onAction != null) ...[
               const SizedBox(height: AppSpacing.lg),
               VoteChainSecondaryButton(
-                label: actionLabel!,
+                label: actionLabel,
                 onPressed: onAction,
                 expanded: false,
               ),

@@ -70,11 +70,12 @@ export default function ExistingCandidatesModal({ election, onClose, onSaved }) 
 
     try {
       for (const entry of candidates.filter((item) => selected.has(item.key))) {
-        const { name, party, symbol, manifesto } = entry.candidate;
+        const { name, party, symbol, symbolImage, manifesto } = entry.candidate;
         const { election: saved } = await electionApi.addCandidate(election._id, {
           name,
           party: party || '',
           symbol: symbol || '',
+          symbolImage: symbolImage || '',
           manifesto: manifesto || '',
         });
         latest = saved;

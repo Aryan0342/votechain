@@ -35,6 +35,8 @@ function electionFields(required) {
   ];
 }
 
+const SYMBOL_IMAGE_PATTERN = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/]+=*$/;
+
 /**
  * @param {boolean} required
  */
@@ -63,6 +65,14 @@ function candidateFields(required) {
       .trim()
       .isLength({ max: 2000 })
       .withMessage('Manifesto must not exceed 2000 characters'),
+    // Empty string removes the picture.
+    body('symbolImage')
+      .optional()
+      .isString()
+      .isLength({ max: 150000 })
+      .withMessage('Symbol image is too large')
+      .custom((value) => value === '' || SYMBOL_IMAGE_PATTERN.test(value))
+      .withMessage('Symbol image must be a PNG, JPEG or WebP picture'),
   ];
 }
 

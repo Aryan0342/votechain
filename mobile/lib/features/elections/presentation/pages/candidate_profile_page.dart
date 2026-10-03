@@ -1,5 +1,7 @@
 // Stitch: candidate-profile.png
 
+import '../../../../shared/widgets/votechain_content_text.dart';
+import '../widgets/candidate_symbol_tile.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -17,6 +19,7 @@ import '../../domain/entities/candidate.dart';
 import '../../domain/entities/election.dart';
 import '../providers/election_providers.dart';
 import '../widgets/election_bottom_bar.dart';
+import '../../../../l10n/l10n.dart';
 
 /// Candidate Profile — name, party, symbol and manifesto.
 class CandidateProfilePage extends ConsumerWidget {
@@ -34,9 +37,9 @@ class CandidateProfilePage extends ConsumerWidget {
     final election = ref.watch(electionDetailProvider(electionId));
 
     return Scaffold(
-      appBar: const VoteChainAppBar(
+      appBar: VoteChainAppBar(
         showBack: true,
-        centerTitle: 'Candidate Profile',
+        centerTitle: context.l10n.candidateProfileTitle,
       ),
       body: election.when(
         loading: () => const VoteChainLoadingView(),
@@ -47,9 +50,9 @@ class CandidateProfilePage extends ConsumerWidget {
         data: (data) {
           final candidate = data.candidateById(candidateId);
           if (candidate == null) {
-            return const VoteChainMessageView(
-              title: 'Candidate not found',
-              message: 'This candidate is no longer part of the election.',
+            return VoteChainMessageView(
+              title: context.l10n.candidateMissingTitle,
+              message: context.l10n.candidateMissingBody,
             );
           }
           return _ProfileBody(election: data, candidate: candidate);
@@ -66,7 +69,7 @@ class CandidateProfilePage extends ConsumerWidget {
                 children: [
                   Expanded(
                     child: VoteChainSecondaryButton(
-                      label: 'Back',
+                      label: context.l10n.commonBack,
                       onPressed: () => context.pop(),
                     ),
                   ),
@@ -74,7 +77,7 @@ class CandidateProfilePage extends ConsumerWidget {
                   Expanded(
                     flex: 2,
                     child: VoteChainPrimaryButton(
-                      label: 'Select Candidate',
+                      label: context.l10n.candidateSelect,
                       icon: AppIcons.checkCircle,
                       onPressed: () {
                         ref
@@ -119,18 +122,28 @@ class _ProfileBody extends StatelessWidget {
           ),
         ),
         const SizedBox(height: AppSpacing.lg),
-        Text(
+        ContentText(
           candidate.name,
           textAlign: TextAlign.center,
           style: textTheme.displayMedium,
         ),
         if (candidate.party != null) ...[
           const SizedBox(height: AppSpacing.xs),
-          Text(
+          ContentText(
             candidate.party!,
             textAlign: TextAlign.center,
             style: textTheme.titleLarge?.copyWith(
               color: AppColors.primaryDisplay,
+            ),
+          ),
+        ],
+        if (CandidateSymbolTile.hasImage(candidate.symbolImage)) ...[
+          const SizedBox(height: AppSpacing.md),
+          Center(
+            child: CandidateSymbolTile(
+              dataUri: candidate.symbolImage,
+              size: 96,
+              semanticLabel: candidate.symbol,
             ),
           ),
         ],
@@ -144,7 +157,10 @@ class _ProfileBody extends StatelessWidget {
             if (candidate.symbol != null)
               _MetaItem(
                 icon: AppIcons.flag,
-                label: 'Symbol: ${candidate.symbol}',
+                label: context.l10n.candidateSymbol(
+                  String.fromCharCodes(
+                      [0x2066, ...candidate.symbol!.codeUnits, 0x2069]),
+                ),
               ),
           ],
         ),
@@ -160,13 +176,13 @@ class _ProfileBody extends StatelessWidget {
                     color: AppColors.primaryDisplay,
                   ),
                   const SizedBox(width: AppSpacing.sm),
-                  Text('Manifesto', style: textTheme.headlineSmall),
+                  Text(context.l10n.candidateManifesto,
+                      style: textTheme.headlineSmall),
                 ],
               ),
               const SizedBox(height: AppSpacing.md),
               Text(
-                candidate.manifesto ??
-                    'This candidate has not published a manifesto.',
+                candidate.manifesto ?? context.l10n.candidateNoManifesto,
                 style: textTheme.bodySmall?.copyWith(
                   color: AppColors.onSurfaceVariant,
                   height: 1.6,

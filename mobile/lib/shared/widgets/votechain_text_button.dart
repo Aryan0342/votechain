@@ -4,7 +4,8 @@ import '../../theme/app_colors.dart';
 import '../../theme/app_radius.dart';
 import '../../theme/app_spacing.dart';
 
-/// Ghost / link-style text button — Stitch secondary auth links.
+/// Quiet secondary action that still looks like something to press: a soft
+/// blue button instead of loose blue text.
 class VoteChainTextButton extends StatelessWidget {
   const VoteChainTextButton({
     super.key,
@@ -19,6 +20,9 @@ class VoteChainTextButton extends StatelessWidget {
   final IconData? icon;
   final bool expanded;
 
+  /// Light blue on the dark blue tint: readable without shouting.
+  static const _foreground = Color(0xFF93C5FD);
+
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
@@ -26,27 +30,30 @@ class VoteChainTextButton extends StatelessWidget {
     final child = TextButton(
       onPressed: onPressed,
       style: TextButton.styleFrom(
-        foregroundColor: AppColors.brandSecondary,
+        foregroundColor: _foreground,
+        backgroundColor: AppColors.secondaryContainer,
         minimumSize: Size(
           expanded ? double.infinity : 0,
           AppSpacing.touchTargetMin,
         ),
-        shape: const RoundedRectangleBorder(
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+        shape: RoundedRectangleBorder(
           borderRadius: AppRadius.buttonBorder,
+          side: BorderSide(
+            color: AppColors.brandSecondary.withValues(alpha: 0.35),
+          ),
         ),
-        textStyle: textTheme.labelLarge?.copyWith(
-          color: AppColors.brandSecondary,
-        ),
+        textStyle: textTheme.labelLarge?.copyWith(color: _foreground),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         mainAxisSize: expanded ? MainAxisSize.max : MainAxisSize.min,
         children: [
-          Text(label),
           if (icon != null) ...[
-            const SizedBox(width: AppSpacing.sm),
             Icon(icon, size: 20),
+            const SizedBox(width: AppSpacing.sm),
           ],
+          Flexible(child: Text(label, textAlign: TextAlign.center)),
         ],
       ),
     );

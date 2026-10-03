@@ -299,7 +299,7 @@ function assertDateRange(startDate, endDate) {
 function pickCandidateFields(input) {
   const fields = {};
 
-  ['name', 'party', 'symbol', 'manifesto'].forEach((field) => {
+  ['name', 'party', 'symbol', 'symbolImage', 'manifesto'].forEach((field) => {
     if (input[field] !== undefined) {
       fields[field] = input[field];
     }

@@ -5,6 +5,7 @@ import '../../../../theme/app_colors.dart';
 import '../../../../theme/app_icons.dart';
 import '../../domain/entities/election.dart';
 import '../formatters/election_formatters.dart';
+import '../../../../l10n/l10n.dart';
 
 /// Phase badge (Active / Upcoming / Ended / Closed).
 class ElectionPhaseBadge extends StatelessWidget {
@@ -30,7 +31,7 @@ class ElectionPhaseBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return VoteChainStatusBadge(
-      label: label ?? ElectionFormatters.phaseLabel(phase),
+      label: label ?? ElectionFormatters.phaseLabel(context.l10n, phase),
       color: colorFor(phase),
       showDot: phase == ElectionPhase.active,
     );
@@ -43,8 +44,8 @@ class VotedBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const VoteChainStatusBadge(
-      label: 'Voted',
+    return VoteChainStatusBadge(
+      label: context.l10n.homeStatVoted,
       color: AppColors.brandSecondary,
       icon: AppIcons.checkCircleFilled,
     );

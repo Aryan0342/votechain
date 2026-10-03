@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter/services.dart';
 
 import '../../theme/app_colors.dart';
@@ -23,6 +24,8 @@ class VoteChainTextField extends StatelessWidget {
     this.suffix,
     this.inputFormatters,
     this.autofillHints,
+    this.latinInput = false,
+    this.prefix,
   });
 
   final String label;
@@ -40,6 +43,14 @@ class VoteChainTextField extends StatelessWidget {
   final List<TextInputFormatter>? inputFormatters;
   final Iterable<String>? autofillHints;
 
+  /// For phone numbers and similar Latin-only input: keeps the text running
+  /// left-to-right (so "+92 300 1234567" is not scrambled inside a right-to-left
+  /// screen) while still aligning it to the screen's reading side.
+  final bool latinInput;
+
+  /// Shown at the start of the field instead of [icon] (e.g. a country picker).
+  final Widget? prefix;
+
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
@@ -48,8 +59,8 @@ class VoteChainTextField extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: const EdgeInsets.only(
-            left: AppSpacing.xs,
+          padding: const EdgeInsetsDirectional.only(
+            start: AppSpacing.xs,
             bottom: AppSpacing.sm,
           ),
           child: Text(
@@ -94,38 +105,55 @@ class VoteChainTextField extends StatelessWidget {
                         ]
                       : null,
                 ),
-                child: TextField(
-                  controller: controller,
-                  focusNode: focusNode,
-                  keyboardType: keyboardType,
-                  textInputAction: textInputAction,
-                  obscureText: obscureText,
-                  onChanged: onChanged,
-                  onSubmitted: onSubmitted,
-                  inputFormatters: inputFormatters,
-                  autofillHints: autofillHints,
-                  style: textTheme.bodyMedium,
-                  decoration: InputDecoration(
-                    hintText: hint,
-                    filled: false,
-                    isDense: false,
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.md,
-                      vertical: AppSpacing.md,
+                child: Directionality(
+                  textDirection: latinInput
+                      ? TextDirection.ltr
+                      : Directionality.of(context),
+                  child: TextField(
+                    controller: controller,
+                    focusNode: focusNode,
+                    keyboardType: keyboardType,
+                    textInputAction: textInputAction,
+                    obscureText: obscureText,
+                    onChanged: onChanged,
+                    onSubmitted: onSubmitted,
+                    inputFormatters: inputFormatters,
+                    autofillHints: autofillHints,
+                    textDirection: latinInput ? TextDirection.ltr : null,
+                    style: latinInput
+                        ? GoogleFonts.inter(textStyle: textTheme.bodyMedium)
+                        : textTheme.bodyMedium,
+                    decoration: InputDecoration(
+                      hintText: hint,
+                      hintStyle: latinInput
+                          ? GoogleFonts.inter(
+                              textStyle: textTheme.bodyMedium,
+                              color: AppColors.onSurfaceVariant
+                                  .withValues(alpha: 0.6),
+                            )
+                          : null,
+                      hintTextDirection: latinInput ? TextDirection.ltr : null,
+                      filled: false,
+                      isDense: false,
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.md,
+                        vertical: AppSpacing.md,
+                      ),
+                      border: InputBorder.none,
+                      enabledBorder: InputBorder.none,
+                      focusedBorder: InputBorder.none,
+                      errorBorder: InputBorder.none,
+                      focusedErrorBorder: InputBorder.none,
+                      disabledBorder: InputBorder.none,
+                      prefixIcon: prefix ??
+                          Icon(
+                            icon,
+                            color: focused
+                                ? AppColors.primaryDisplay
+                                : AppColors.onSurfaceVariant,
+                          ),
+                      suffixIcon: suffix,
                     ),
-                    border: InputBorder.none,
-                    enabledBorder: InputBorder.none,
-                    focusedBorder: InputBorder.none,
-                    errorBorder: InputBorder.none,
-                    focusedErrorBorder: InputBorder.none,
-                    disabledBorder: InputBorder.none,
-                    prefixIcon: Icon(
-                      icon,
-                      color: focused
-                          ? AppColors.primaryDisplay
-                          : AppColors.onSurfaceVariant,
-                    ),
-                    suffixIcon: suffix,
                   ),
                 ),
               );
@@ -135,7 +163,7 @@ class VoteChainTextField extends StatelessWidget {
         if (hasError) ...[
           const SizedBox(height: AppSpacing.xs),
           Padding(
-            padding: const EdgeInsets.only(left: AppSpacing.xs),
+            padding: const EdgeInsetsDirectional.only(start: AppSpacing.xs),
             child: Text(
               errorText!,
               style: textTheme.labelMedium?.copyWith(color: AppColors.error),

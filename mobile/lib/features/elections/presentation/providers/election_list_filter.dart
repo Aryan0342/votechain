@@ -1,15 +1,26 @@
 import '../../domain/entities/election.dart';
+import '../../../../l10n/l10n.dart';
 
 /// Status filter chips on the Available Elections screen.
 enum ElectionListFilter {
-  all('All'),
-  active('Active'),
-  upcoming('Upcoming'),
-  ended('Ended');
+  all,
+  active,
+  upcoming,
+  ended;
 
-  const ElectionListFilter(this.label);
-
-  final String label;
+  /// The chip text in the voter's language.
+  String label(AppLocalizations l10n) {
+    switch (this) {
+      case ElectionListFilter.all:
+        return l10n.filterAll;
+      case ElectionListFilter.active:
+        return l10n.filterActive;
+      case ElectionListFilter.upcoming:
+        return l10n.filterUpcoming;
+      case ElectionListFilter.ended:
+        return l10n.filterEnded;
+    }
+  }
 
   static ElectionListFilter fromQuery(String? value) {
     return ElectionListFilter.values.firstWhere(

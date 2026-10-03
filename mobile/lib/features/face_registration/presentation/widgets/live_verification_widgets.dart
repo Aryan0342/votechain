@@ -40,7 +40,8 @@ class LiveVerificationCheckTile extends StatelessWidget {
           Icon(
             icon,
             size: 20,
-            color: isMet ? AppColors.primaryDisplay : AppColors.onSurfaceVariant,
+            color:
+                isMet ? AppColors.primaryDisplay : AppColors.onSurfaceVariant,
           ),
           const SizedBox(width: AppSpacing.md),
           Expanded(

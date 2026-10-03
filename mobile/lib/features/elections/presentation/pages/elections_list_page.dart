@@ -15,6 +15,7 @@ import '../elections_routes.dart';
 import '../providers/election_list_filter.dart';
 import '../providers/election_providers.dart';
 import '../widgets/election_card.dart';
+import '../../../../l10n/l10n.dart';
 
 /// Available Elections — searchable, filterable list for verified voters.
 class ElectionsListPage extends ConsumerWidget {
@@ -44,7 +45,8 @@ class ElectionsListPage extends ConsumerWidget {
     }
 
     return Scaffold(
-      appBar: const VoteChainAppBar(showBack: true, centerTitle: 'Elections'),
+      appBar: VoteChainAppBar(
+          showBack: true, centerTitle: context.l10n.electionsTitle),
       body: RefreshIndicator(
         color: AppColors.primaryDisplay,
         onRefresh: refresh,
@@ -60,13 +62,14 @@ class ElectionsListPage extends ConsumerWidget {
               ),
               sliver: SliverList.list(
                 children: [
-                  Text('Available Elections', style: textTheme.displayMedium),
+                  Text(context.l10n.electionsAvailable,
+                      style: textTheme.displayMedium),
                   const SizedBox(height: AppSpacing.lg),
                   TextField(
                     onChanged: queryController.setSearch,
                     textInputAction: TextInputAction.search,
-                    decoration: const InputDecoration(
-                      hintText: 'Search elections or candidates…',
+                    decoration: InputDecoration(
+                      hintText: context.l10n.electionsSearchHint,
                       prefixIcon: Icon(AppIcons.search),
                     ),
                   ),
@@ -99,12 +102,11 @@ class ElectionsListPage extends ConsumerWidget {
                       SliverFillRemaining(
                         hasScrollBody: false,
                         child: VoteChainMessageView(
-                          title: 'No elections found',
+                          title: context.l10n.electionsEmptyTitle,
                           message: query.search.isNotEmpty ||
                                   query.filter != ElectionListFilter.all
-                              ? 'Try a different filter or search term.'
-                              : 'There are no elections available right now. '
-                                  'Pull down to refresh.',
+                              ? context.l10n.electionsEmptyFiltered
+                              : context.l10n.electionsEmptyNone,
                           icon: AppIcons.ballot,
                           iconColor: AppColors.textSecondary,
                         ),
@@ -162,7 +164,7 @@ class _FilterChips extends StatelessWidget {
         children: [
           for (final filter in ElectionListFilter.values) ...[
             ChoiceChip(
-              label: Text(filter.label),
+              label: Text(filter.label(context.l10n)),
               selected: filter == selected,
               showCheckmark: false,
               onSelected: (_) => onSelected(filter),

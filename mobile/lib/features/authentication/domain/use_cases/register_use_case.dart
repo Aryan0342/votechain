@@ -1,4 +1,5 @@
 import '../entities/auth_user.dart';
+import '../phone_numbers.dart';
 import '../failures/auth_failure.dart';
 import '../repositories/auth_repository.dart';
 
@@ -18,8 +19,9 @@ class RegisterUseCase {
     if (!request.email.contains('@')) {
       throw const AuthFailure('Enter a valid email address.');
     }
-    if (request.phone.trim().isEmpty) {
-      throw const AuthFailure('Phone number is required.');
+    final phoneIssue = PhoneNumbers.check(request.phone);
+    if (phoneIssue != null) {
+      throw AuthFailure(PhoneNumbers.message(phoneIssue));
     }
     if (request.password.length < 8) {
       throw const AuthFailure('Password must be at least 8 characters.');

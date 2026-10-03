@@ -337,6 +337,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeVoterLabel => 'Voter';
 
   @override
+  String get homeViewActive => 'View active election';
+
+  @override
+  String get homeNoActive => 'No active elections right now';
+
+  @override
   String get homeQuickActions => 'Quick Actions';
 
   @override
@@ -634,7 +640,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get confirmAlreadyVoted => 'Already voted.';
 
   @override
-  String get confirmTitle => 'Confirm Your Vote';
+  String get confirmTitle => 'Review your vote';
 
   @override
   String get confirmRecordingTitle => 'Recording Vote';
@@ -646,13 +652,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get confirmMissingBody => 'Please go back and choose a candidate.';
 
   @override
-  String get confirmChangeSelection => 'Change Selection';
+  String get confirmChangeSelection => 'Change selection';
 
   @override
   String get confirmAbout => 'You are about to cast your official vote.';
 
   @override
-  String get confirmButton => 'Confirm Vote';
+  String get confirmButton => 'Confirm and cast vote';
 
   @override
   String get confirmImportant => 'Important';
@@ -690,13 +696,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String get receiptTitle => 'Receipt';
 
   @override
-  String get receiptHeading => 'Voting Receipt';
+  String get receiptHeading => 'Your vote has been recorded';
 
   @override
-  String get receiptOnChain => 'Recorded on the Ethereum blockchain';
+  String get receiptPending => 'Vote submitted';
 
   @override
-  String get receiptOnLedger => 'Recorded on the VoteChain ledger';
+  String get receiptDetails => 'View verification details';
+
+  @override
+  String get receiptCopy => 'Copy receipt';
+
+  @override
+  String get receiptCopied => 'Receipt copied to clipboard';
+
+  @override
+  String get receiptOnChain => 'Recorded securely on the Ethereum blockchain';
+
+  @override
+  String get receiptOnLedger =>
+      'Your vote is saved. Recording it on the blockchain is in progress.';
 
   @override
   String get receiptIssuer => 'Receipt issuer';

@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../../shared/widgets/votechain_content_text.dart';
 import '../../../../shared/widgets/votechain_page_header.dart';
 import '../../../../shared/widgets/votechain_primary_button.dart';
 import '../../../../shared/widgets/votechain_state_views.dart';
@@ -94,6 +95,29 @@ class _ReceiptBody extends StatelessWidget {
       );
   }
 
+  /// A plain-text copy of the receipt, for keeping or sending.
+  Future<void> _copyReceipt(BuildContext context) async {
+    final party = receipt.candidateParty;
+    final lines = [
+      'VoteChain',
+      receipt.electionTitle,
+      party == null
+          ? receipt.candidateName
+          : '${receipt.candidateName} · $party',
+      '#${receipt.sequence} · ${ElectionFormatters.dateTime(receipt.castAt)}',
+      if (receipt.txHash != null) receipt.txHash!,
+      if (receipt.explorerUrl != null) receipt.explorerUrl!,
+      receipt.receiptId,
+    ];
+    await Clipboard.setData(ClipboardData(text: lines.join('\n')));
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(content: Text(context.l10n.receiptCopied)),
+      );
+  }
+
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
@@ -102,197 +126,224 @@ class _ReceiptBody extends StatelessWidget {
     );
     final party = receipt.candidateParty;
 
+    final onChain = receipt.txHash != null;
+    final statusColor = onChain ? AppColors.primaryDisplay : AppColors.warning;
+
     return ListView(
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.screenHorizontal,
         vertical: AppSpacing.xl,
       ),
       children: [
+        // The first thing a voter must see: it worked.
+        Center(
+          child: Container(
+            width: 72,
+            height: 72,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: statusColor.withValues(alpha: 0.12),
+              border: Border.all(color: statusColor.withValues(alpha: 0.5)),
+            ),
+            child: Icon(
+              onChain
+                  ? AppIcons.checkCircleFilled
+                  : Icons.hourglass_top_rounded,
+              size: 36,
+              color: statusColor,
+            ),
+          ),
+        ),
+        const SizedBox(height: AppSpacing.lg),
         Text(
-          context.l10n.receiptHeading,
+          onChain ? context.l10n.receiptHeading : context.l10n.receiptPending,
           textAlign: TextAlign.center,
-          style: textTheme.displayMedium,
+          style: textTheme.headlineMedium,
         ),
         const SizedBox(height: AppSpacing.sm),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Container(
-              width: AppSpacing.sm,
-              height: AppSpacing.sm,
-              decoration: const BoxDecoration(
-                color: AppColors.primaryDisplay,
-                shape: BoxShape.circle,
-              ),
-            ),
-            const SizedBox(width: AppSpacing.sm),
-            Flexible(
-              child: Text(
-                receipt.txHash != null
-                    ? context.l10n.receiptOnChain
-                    : context.l10n.receiptOnLedger,
-                textAlign: TextAlign.center,
-                style: textTheme.bodySmall?.copyWith(
-                  color: AppColors.onSurfaceVariant,
-                ),
-              ),
-            ),
-          ],
+        Text(
+          onChain ? context.l10n.receiptOnChain : context.l10n.receiptOnLedger,
+          textAlign: TextAlign.center,
+          style: textTheme.bodyMedium?.copyWith(
+            color: AppColors.onSurfaceVariant,
+          ),
         ),
         const SizedBox(height: AppSpacing.xl),
         Container(
           decoration: BoxDecoration(
             color: AppColors.surfaceContainer,
             borderRadius: AppRadius.cardBorder,
-            border: Border.all(color: AppColors.borderSubtle),
-            boxShadow: context.appElevation.navActiveGlow
-                .map((shadow) => shadow.copyWith(
-                      color: shadow.color.withValues(alpha: 0.12),
-                    ))
-                .toList(),
+            border: Border.all(color: AppColors.outlineVariant),
           ),
           clipBehavior: Clip.antiAlias,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Container(height: AppSpacing.xs, color: AppColors.primaryDisplay),
-              Padding(
-                padding: const EdgeInsets.all(AppSpacing.lg),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.md),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
                   children: [
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                context.l10n.receiptIssuer.toUpperCase(),
-                                style: textTheme.labelMedium?.copyWith(
-                                  letterSpacing: context.tracking(1.5),
-                                ),
-                              ),
-                              const SizedBox(height: AppSpacing.xs),
-                              Text(
-                                'VOTECHAIN',
-                                style: textTheme.headlineMedium?.copyWith(
-                                  color: AppColors.primaryDisplay,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        VoteChainStatusBadge(
-                          label: context.l10n.receiptConfirmed,
-                          color: AppColors.primaryDisplay,
-                          icon: AppIcons.checkCircleFilled,
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: AppSpacing.lg),
-                    _ReceiptField(
-                      label: context.l10n.receiptElection,
+                    Expanded(
                       child: Text(
-                        receipt.electionTitle,
-                        style: textTheme.titleMedium,
-                      ),
-                    ),
-                    _ReceiptField(
-                      label: context.l10n.receiptCandidate,
-                      child: Text(
-                        party == null
-                            ? receipt.candidateName
-                            : '${receipt.candidateName} · $party',
-                        style: textTheme.titleMedium,
-                      ),
-                    ),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: _ReceiptField(
-                            label: context.l10n.receiptNumber,
-                            child: Text(
-                              '#${receipt.sequence}',
-                              style: textTheme.titleMedium,
-                            ),
-                          ),
-                        ),
-                        Expanded(
-                          flex: 2,
-                          child: _ReceiptField(
-                            label: context.l10n.receiptCastAt,
-                            child: Text(
-                              ElectionFormatters.dateTime(receipt.castAt),
-                              style: textTheme.bodySmall,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    if (receipt.txHash != null)
-                      _ReceiptField(
-                        label: context.l10n.receiptTransaction,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: SelectableText(
-                                    receipt.txHash!,
-                                    style: hashStyle,
-                                  ),
-                                ),
-                                if (receipt.explorerUrl != null)
-                                  IconButton(
-                                    tooltip: context.l10n.receiptCopyLink,
-                                    icon: const Icon(
-                                      AppIcons.contentCopy,
-                                      color: AppColors.primaryDisplay,
-                                      size: AppSpacing.lg - 4,
-                                    ),
-                                    onPressed: () => _copyLink(
-                                      context,
-                                      receipt.explorerUrl!,
-                                    ),
-                                  ),
-                              ],
-                            ),
-                            if (receipt.explorerUrl != null)
-                              TextButton.icon(
-                                onPressed: () => _openExplorer(
-                                  context,
-                                  receipt.explorerUrl!,
-                                ),
-                                icon: const Icon(
-                                  AppIcons.link,
-                                  color: AppColors.primaryDisplay,
-                                  size: AppSpacing.lg - 4,
-                                ),
-                                label: Text(context.l10n.receiptVerify),
-                              ),
-                          ],
-                        ),
-                      ),
-                    _ReceiptField(
-                      label: context.l10n.receiptId,
-                      isLast: true,
-                      child: Text(
-                        receipt.receiptId,
-                        style: hashStyle.copyWith(
+                        'VOTECHAIN',
+                        style: textTheme.labelMedium?.copyWith(
                           color: AppColors.textSecondary,
+                          letterSpacing: context.tracking(1.5),
+                        ),
+                      ),
+                    ),
+                    VoteChainStatusBadge(
+                      label: onChain
+                          ? context.l10n.receiptConfirmed
+                          : context.l10n.receiptPending,
+                      color: statusColor,
+                      icon: onChain
+                          ? AppIcons.checkCircleFilled
+                          : Icons.hourglass_top_rounded,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.md),
+                _ReceiptField(
+                  label: context.l10n.receiptElection,
+                  child: ContentText(
+                    receipt.electionTitle,
+                    style: textTheme.titleLarge,
+                  ),
+                ),
+                _ReceiptField(
+                  label: context.l10n.receiptCandidate,
+                  child: ContentText(
+                    party == null
+                        ? receipt.candidateName
+                        : '${receipt.candidateName} · $party',
+                    style: textTheme.titleLarge,
+                  ),
+                ),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _ReceiptField(
+                        label: context.l10n.receiptNumber,
+                        isLast: true,
+                        child: Text(
+                          '#${receipt.sequence}',
+                          style: textTheme.titleMedium,
+                        ),
+                      ),
+                    ),
+                    Expanded(
+                      flex: 2,
+                      child: _ReceiptField(
+                        label: context.l10n.receiptCastAt,
+                        isLast: true,
+                        child: Text(
+                          ElectionFormatters.dateTime(receipt.castAt),
+                          style: textTheme.bodyMedium,
                         ),
                       ),
                     ),
                   ],
                 ),
-              ),
-            ],
+                if (receipt.explorerUrl != null) ...[
+                  const SizedBox(height: AppSpacing.sm),
+                  Center(
+                    child: TextButton.icon(
+                      onPressed: () => _openExplorer(
+                        context,
+                        receipt.explorerUrl!,
+                      ),
+                      icon: const Icon(
+                        AppIcons.link,
+                        color: AppColors.brandSecondary,
+                        size: 20,
+                      ),
+                      label: Text(
+                        context.l10n.receiptVerify,
+                        style: const TextStyle(color: AppColors.brandSecondary),
+                      ),
+                    ),
+                  ),
+                ],
+                // Hash and ids are for people who want proof; the rest of the
+                // voters need not read them.
+                Theme(
+                  data: Theme.of(context).copyWith(
+                    dividerColor: Colors.transparent,
+                  ),
+                  child: ExpansionTile(
+                    tilePadding: EdgeInsets.zero,
+                    childrenPadding: const EdgeInsets.only(
+                      bottom: AppSpacing.sm,
+                    ),
+                    iconColor: AppColors.onSurfaceVariant,
+                    collapsedIconColor: AppColors.onSurfaceVariant,
+                    title: Text(
+                      context.l10n.receiptDetails,
+                      style: textTheme.labelLarge?.copyWith(
+                        color: AppColors.onSurfaceVariant,
+                      ),
+                    ),
+                    expandedCrossAxisAlignment: CrossAxisAlignment.start,
+                    expandedAlignment: Alignment.centerLeft,
+                    children: [
+                      if (receipt.txHash != null)
+                        _ReceiptField(
+                          label: context.l10n.receiptTransaction,
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: SelectableText(
+                                  receipt.txHash!,
+                                  textDirection: TextDirection.ltr,
+                                  textAlign: TextAlign.left,
+                                  style: hashStyle,
+                                ),
+                              ),
+                              if (receipt.explorerUrl != null)
+                                IconButton(
+                                  tooltip: context.l10n.receiptCopyLink,
+                                  icon: const Icon(
+                                    AppIcons.contentCopy,
+                                    color: AppColors.primaryDisplay,
+                                    size: 20,
+                                  ),
+                                  onPressed: () => _copyLink(
+                                    context,
+                                    receipt.explorerUrl!,
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
+                      _ReceiptField(
+                        label: context.l10n.receiptId,
+                        isLast: true,
+                        child: SelectableText(
+                          receipt.receiptId,
+                          textDirection: TextDirection.ltr,
+                          textAlign: TextAlign.left,
+                          style: hashStyle.copyWith(
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
-        const SizedBox(height: AppSpacing.lg),
+        const SizedBox(height: AppSpacing.md),
+        Center(
+          child: TextButton.icon(
+            onPressed: () => _copyReceipt(context),
+            icon: const Icon(AppIcons.contentCopy, size: 20),
+            label: Text(context.l10n.receiptCopy),
+          ),
+        ),
+        const SizedBox(height: AppSpacing.sm),
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

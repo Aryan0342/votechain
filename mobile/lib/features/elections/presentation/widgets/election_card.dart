@@ -1,3 +1,4 @@
+import '../../../../shared/widgets/votechain_content_text.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../shared/widgets/votechain_primary_button.dart';
@@ -66,10 +67,10 @@ class ElectionCard extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: AppSpacing.sm + AppSpacing.xs),
-                Text(election.title, style: textTheme.headlineMedium),
+                ContentText(election.title, style: textTheme.headlineMedium),
                 if (election.description.isNotEmpty) ...[
                   const SizedBox(height: AppSpacing.xs),
-                  Text(
+                  ContentText(
                     election.description,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,

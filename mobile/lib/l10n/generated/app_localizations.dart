@@ -710,6 +710,18 @@ abstract class AppLocalizations {
   /// **'Voter'**
   String get homeVoterLabel;
 
+  /// No description provided for @homeViewActive.
+  ///
+  /// In en, this message translates to:
+  /// **'View active election'**
+  String get homeViewActive;
+
+  /// No description provided for @homeNoActive.
+  ///
+  /// In en, this message translates to:
+  /// **'No active elections right now'**
+  String get homeNoActive;
+
   /// No description provided for @homeQuickActions.
   ///
   /// In en, this message translates to:
@@ -1229,7 +1241,7 @@ abstract class AppLocalizations {
   /// No description provided for @confirmTitle.
   ///
   /// In en, this message translates to:
-  /// **'Confirm Your Vote'**
+  /// **'Review your vote'**
   String get confirmTitle;
 
   /// No description provided for @confirmRecordingTitle.
@@ -1253,7 +1265,7 @@ abstract class AppLocalizations {
   /// No description provided for @confirmChangeSelection.
   ///
   /// In en, this message translates to:
-  /// **'Change Selection'**
+  /// **'Change selection'**
   String get confirmChangeSelection;
 
   /// No description provided for @confirmAbout.
@@ -1265,7 +1277,7 @@ abstract class AppLocalizations {
   /// No description provided for @confirmButton.
   ///
   /// In en, this message translates to:
-  /// **'Confirm Vote'**
+  /// **'Confirm and cast vote'**
   String get confirmButton;
 
   /// No description provided for @confirmImportant.
@@ -1337,19 +1349,43 @@ abstract class AppLocalizations {
   /// No description provided for @receiptHeading.
   ///
   /// In en, this message translates to:
-  /// **'Voting Receipt'**
+  /// **'Your vote has been recorded'**
   String get receiptHeading;
+
+  /// No description provided for @receiptPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Vote submitted'**
+  String get receiptPending;
+
+  /// No description provided for @receiptDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'View verification details'**
+  String get receiptDetails;
+
+  /// No description provided for @receiptCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy receipt'**
+  String get receiptCopy;
+
+  /// No description provided for @receiptCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt copied to clipboard'**
+  String get receiptCopied;
 
   /// No description provided for @receiptOnChain.
   ///
   /// In en, this message translates to:
-  /// **'Recorded on the Ethereum blockchain'**
+  /// **'Recorded securely on the Ethereum blockchain'**
   String get receiptOnChain;
 
   /// No description provided for @receiptOnLedger.
   ///
   /// In en, this message translates to:
-  /// **'Recorded on the VoteChain ledger'**
+  /// **'Your vote is saved. Recording it on the blockchain is in progress.'**
   String get receiptOnLedger;
 
   /// No description provided for @receiptIssuer.

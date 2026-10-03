@@ -347,6 +347,12 @@ class AppLocalizationsUr extends AppLocalizations {
   String get homeVoterLabel => 'ووٹر';
 
   @override
+  String get homeViewActive => 'جاری انتخاب دیکھیں';
+
+  @override
+  String get homeNoActive => 'اس وقت کوئی انتخاب جاری نہیں ہے';
+
+  @override
   String get homeQuickActions => 'فوری اقدامات';
 
   @override
@@ -642,7 +648,7 @@ class AppLocalizationsUr extends AppLocalizations {
   String get confirmAlreadyVoted => 'ووٹ پہلے ہی دیا جا چکا ہے۔';
 
   @override
-  String get confirmTitle => 'اپنے ووٹ کی تصدیق کریں';
+  String get confirmTitle => 'اپنے ووٹ کا جائزہ لیں';
 
   @override
   String get confirmRecordingTitle => 'ووٹ درج ہو رہا ہے';
@@ -661,7 +667,7 @@ class AppLocalizationsUr extends AppLocalizations {
   String get confirmAbout => 'آپ اپنا باقاعدہ ووٹ ڈالنے والے ہیں۔';
 
   @override
-  String get confirmButton => 'ووٹ کی تصدیق کریں';
+  String get confirmButton => 'تصدیق کریں اور ووٹ ڈالیں';
 
   @override
   String get confirmImportant => 'اہم';
@@ -700,13 +706,27 @@ class AppLocalizationsUr extends AppLocalizations {
   String get receiptTitle => 'رسید';
 
   @override
-  String get receiptHeading => 'ووٹنگ کی رسید';
+  String get receiptHeading => 'آپ کا ووٹ درج ہو گیا ہے';
 
   @override
-  String get receiptOnChain => 'ایتھیریم بلاک چین پر درج';
+  String get receiptPending => 'ووٹ جمع ہو گیا ہے';
 
   @override
-  String get receiptOnLedger => 'ووٹ چین کھاتے میں درج';
+  String get receiptDetails => 'تصدیقی تفصیلات دیکھیں';
+
+  @override
+  String get receiptCopy => 'رسید کاپی کریں';
+
+  @override
+  String get receiptCopied => 'رسید کاپی ہو گئی';
+
+  @override
+  String get receiptOnChain =>
+      'ووٹ ایتھیریم بلاک چین پر محفوظ طریقے سے درج ہو گیا ہے۔';
+
+  @override
+  String get receiptOnLedger =>
+      'آپ کا ووٹ محفوظ ہو گیا ہے۔ بلاک چین پر درج کرنے کا عمل جاری ہے۔';
 
   @override
   String get receiptIssuer => 'رسید جاری کرنے والا';

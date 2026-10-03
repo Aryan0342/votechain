@@ -1,5 +1,6 @@
 // Stitch: election-details.png
 
+import '../../../../shared/widgets/votechain_content_text.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -87,7 +88,7 @@ class _DetailsBody extends StatelessWidget {
           ],
         ),
         const SizedBox(height: AppSpacing.sm + AppSpacing.xs),
-        Text(election.title, style: textTheme.displayMedium),
+        ContentText(election.title, style: textTheme.displayMedium),
         const SizedBox(height: AppSpacing.lg),
         Row(
           children: [
@@ -114,7 +115,7 @@ class _DetailsBody extends StatelessWidget {
           const SizedBox(height: AppSpacing.xl),
           VoteChainSectionTitle(title: context.l10n.detailsAbout),
           const SizedBox(height: AppSpacing.sm + AppSpacing.xs),
-          Text(
+          ContentText(
             election.description,
             style: textTheme.bodyMedium?.copyWith(
               color: AppColors.onSurfaceVariant,
@@ -156,13 +157,13 @@ class _DetailsBody extends StatelessWidget {
                       initials: election.candidates[i].initials,
                       size: 40,
                     ),
-                    title: Text(
+                    title: ContentText(
                       election.candidates[i].name,
                       style: textTheme.titleMedium,
                     ),
                     subtitle: election.candidates[i].party == null
                         ? null
-                        : Text(
+                        : ContentText(
                             election.candidates[i].party!,
                             style: textTheme.labelMedium,
                           ),

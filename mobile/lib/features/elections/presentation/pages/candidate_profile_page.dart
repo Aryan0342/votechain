@@ -1,5 +1,6 @@
 // Stitch: candidate-profile.png
 
+import '../../../../shared/widgets/votechain_content_text.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -120,14 +121,14 @@ class _ProfileBody extends StatelessWidget {
           ),
         ),
         const SizedBox(height: AppSpacing.lg),
-        Text(
+        ContentText(
           candidate.name,
           textAlign: TextAlign.center,
           style: textTheme.displayMedium,
         ),
         if (candidate.party != null) ...[
           const SizedBox(height: AppSpacing.xs),
-          Text(
+          ContentText(
             candidate.party!,
             textAlign: TextAlign.center,
             style: textTheme.titleLarge?.copyWith(

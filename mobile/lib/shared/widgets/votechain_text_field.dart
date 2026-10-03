@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter/services.dart';
 
 import '../../theme/app_colors.dart';
@@ -115,9 +116,20 @@ class VoteChainTextField extends StatelessWidget {
                           Directionality.of(context) == TextDirection.rtl
                       ? TextAlign.right
                       : TextAlign.start,
-                  style: textTheme.bodyMedium,
+                  style: latinInput
+                      ? GoogleFonts.inter(textStyle: textTheme.bodyMedium)
+                      : textTheme.bodyMedium,
                   decoration: InputDecoration(
                     hintText: hint,
+                    hintStyle: latinInput
+                        ? GoogleFonts.inter(
+                            textStyle: textTheme.bodyMedium,
+                            color: AppColors.onSurfaceVariant
+                                .withValues(alpha: 0.6),
+                          )
+                        : null,
+                    hintTextDirection:
+                        latinInput ? TextDirection.ltr : null,
                     filled: false,
                     isDense: false,
                     contentPadding: const EdgeInsets.symmetric(

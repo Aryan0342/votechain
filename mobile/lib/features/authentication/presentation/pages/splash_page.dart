@@ -149,9 +149,12 @@ class _SplashPageState extends ConsumerState<SplashPage> {
                             color: textTheme.labelMedium?.color,
                           ),
                           const SizedBox(width: AppSpacing.sm),
-                          Text(
-                            context.l10n.splashFooter,
-                            style: textTheme.labelMedium,
+                          Flexible(
+                            child: Text(
+                              context.l10n.splashFooter,
+                              textAlign: TextAlign.center,
+                              style: textTheme.labelMedium,
+                            ),
                           ),
                         ],
                       ),

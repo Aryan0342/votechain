@@ -92,7 +92,8 @@ class LanguageCard extends StatelessWidget {
                 : AppColors.surfaceContainer,
             borderRadius: AppRadius.cardBorder,
             border: Border.all(
-              color: selected ? AppColors.primaryDisplay : AppColors.borderSubtle,
+              color:
+                  selected ? AppColors.primaryDisplay : AppColors.borderSubtle,
               width: selected ? 2 : 1,
             ),
           ),
@@ -149,12 +150,15 @@ Future<void> showLanguageSheet(BuildContext context, WidgetRef ref) {
                 for (final option in languageOptions()) ...[
                   LanguageCard(
                     option: option,
-                    selected: option.locale.languageCode == current.languageCode,
+                    selected:
+                        option.locale.languageCode == current.languageCode,
                     onTap: () async {
                       await ref
                           .read(localeControllerProvider.notifier)
                           .confirm(option.locale);
-                      if (sheetContext.mounted) Navigator.of(sheetContext).pop();
+                      if (sheetContext.mounted) {
+                        Navigator.of(sheetContext).pop();
+                      }
                     },
                   ),
                   const SizedBox(height: AppSpacing.sm + AppSpacing.xs),

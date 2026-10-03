@@ -91,8 +91,7 @@ class VoteChainSecurityFooter extends StatelessWidget {
               ),
             ),
             TextSpan(
-              text: message ??
-                  context.l10n.securityFooter,
+              text: message ?? context.l10n.securityFooter,
             ),
           ],
         ),

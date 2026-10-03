@@ -30,16 +30,23 @@ class VoteChainStepIndicator extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
-            Text(
-              context.l10n.stepOf(currentStep, totalSteps),
-              style: textTheme.labelMedium?.copyWith(
-                color: AppColors.primaryDisplay,
-                letterSpacing: context.tracking(1.2),
+            // Flexible so a longer language wraps instead of overflowing.
+            Flexible(
+              child: Text(
+                context.l10n.stepOf(currentStep, totalSteps),
+                style: textTheme.labelMedium?.copyWith(
+                  color: AppColors.primaryDisplay,
+                  letterSpacing: context.tracking(1.2),
+                ),
               ),
             ),
-            Text(
-              stepLabel,
-              style: textTheme.labelLarge,
+            const SizedBox(width: AppSpacing.sm),
+            Flexible(
+              child: Text(
+                stepLabel,
+                textAlign: TextAlign.end,
+                style: textTheme.labelLarge,
+              ),
             ),
           ],
         ),

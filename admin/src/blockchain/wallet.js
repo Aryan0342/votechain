@@ -215,6 +215,49 @@ export async function closeElectionOnChain(signer, address, electionId) {
   return tx.hash;
 }
 
+/**
+ * Records the election on-chain as part of publishing it: opens MetaMask to
+ * connect (if needed) and to confirm the transaction. Resolves without
+ * sending anything when the blockchain is not configured or the election is
+ * already on-chain, so publishing can be retried safely.
+ * @returns {Promise<string|null>} txHash, or null when nothing was sent
+ */
+export async function recordElectionForPublish(election) {
+  const address = await resolveContractAddress();
+  if (!address) return null;
+
+  if (!isMetaMaskInstalled()) {
+    throw new Error('MetaMask is required to publish: the election is recorded on the blockchain first.');
+  }
+
+  try {
+    const { signer, account } = await connectWallet();
+    const chain = await readElection(address, election._id);
+
+    if (chain.exists) {
+      const recorded = election.candidates.every((candidate) =>
+        chain.candidates.includes(toChainId(candidate._id)),
+      );
+      if (!recorded || chain.candidates.length !== election.candidates.length) {
+        throw new Error(
+          'This election is already on the blockchain with different candidates, which cannot be changed. Restore the original candidates.',
+        );
+      }
+      return null;
+    }
+
+    if (account.toLowerCase() !== chain.owner.toLowerCase()) {
+      throw new Error('Switch MetaMask to the contract owner wallet (the one that deployed the contract).');
+    }
+
+    const hash = await createElectionOnChain(signer, address, election);
+    saveTx(election._id, 'create', hash);
+    return hash;
+  } catch (error) {
+    throw describeChainError(error);
+  }
+}
+
 /** Turns wallet/contract errors into a short message for the admin. */
 export function describeChainError(error) {
   if (error?.code === 'ACTION_REJECTED' || error?.code === 4001) {

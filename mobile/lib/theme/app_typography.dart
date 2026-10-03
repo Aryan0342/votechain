@@ -133,7 +133,11 @@ abstract final class AppTypography {
         height: 16 / 12,
         fontWeight: FontWeight.w500,
         letterSpacing: 0.25,
-        fontFeatures: const [FontFeature.tabularFigures()],
+        fontFeatures: const [
+          FontFeature.tabularFigures(),
+          // Inter would otherwise draw the x in "0x…" as a multiplication sign.
+          FontFeature.disable('calt'),
+        ],
       ).copyWith(
         fontFamilyFallback: const ['monospace'],
       );

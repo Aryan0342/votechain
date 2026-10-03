@@ -65,6 +65,10 @@ class Election {
   /// Voting is open and this voter has not voted.
   bool get canVote => isActive && !hasVoted;
 
+  /// Results are published once the voting period is over.
+  bool get resultsAvailable =>
+      phase == ElectionPhase.ended || phase == ElectionPhase.closed;
+
   /// Resolves the main call-to-action for this voter.
   ElectionAction get primaryAction {
     if (hasVoted) return ElectionAction.viewReceipt;

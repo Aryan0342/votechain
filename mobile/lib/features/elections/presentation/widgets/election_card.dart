@@ -113,10 +113,24 @@ class ElectionCard extends StatelessWidget {
           onPressed: onOpenDetails,
         );
       case ElectionAction.viewReceipt:
-        return VoteChainSecondaryButton(
+        final receipt = VoteChainSecondaryButton(
           label: 'View Receipt',
           icon: AppIcons.receiptLong,
           onPressed: onViewReceipt,
+        );
+        if (!election.resultsAvailable) return receipt;
+
+        // A voter can also read the results once voting is over.
+        return Column(
+          children: [
+            receipt,
+            const SizedBox(height: AppSpacing.sm),
+            VoteChainSecondaryButton(
+              label: 'View Results',
+              icon: AppIcons.barChart,
+              onPressed: onViewResults,
+            ),
+          ],
         );
       case ElectionAction.awaitingStart:
         return VoteChainSecondaryButton(

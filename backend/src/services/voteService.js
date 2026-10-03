@@ -2,6 +2,7 @@ const crypto = require('crypto');
 const voteRepository = require('../repositories/voteRepository');
 const electionRepository = require('../repositories/electionRepository');
 const authRepository = require('../repositories/authRepository');
+const blockchainService = require('./blockchainService');
 const AppError = require('../utils/AppError');
 const { GENESIS_HASH } = require('../models/Vote');
 const { ELECTION_PHASES } = require('../models/Election');
@@ -62,7 +63,72 @@ class VoteService {
     }
 
     const vote = await this.appendToChain(electionId, voterId, candidateId);
+    await this.recordOnBlockchain(vote);
     return toReceipt(vote, election);
+  }
+
+  /**
+   * Writes a saved vote to Ethereum. The vote is already safely stored, so a
+   * blockchain failure never fails the voter's request: the vote is left
+   * 'pending' and can be pushed later with syncPending.
+   * @param {import('mongoose').Document} vote
+   */
+  async recordOnBlockchain(vote) {
+    if (!blockchainService.enabled) return;
+
+    try {
+      const { txHash, wait } = await blockchainService.recordVote(
+        vote.election,
+        vote.candidateId,
+        vote.voter,
+      );
+
+      vote.chainStatus = 'submitted';
+      vote.txHash = txHash;
+      await vote.save();
+
+      // Confirm in the background; the voter already has the txHash.
+      wait()
+        .then(async (blockNumber) => {
+          if (blockNumber === null) {
+            vote.chainStatus = 'pending';
+            vote.txHash = undefined;
+          } else {
+            vote.chainStatus = 'confirmed';
+            vote.blockNumber = blockNumber;
+          }
+          await vote.save();
+        })
+        .catch((error) => {
+          console.error('[Blockchain] Confirmation failed:', error.shortMessage || error.message);
+        });
+    } catch (error) {
+      console.error('[Blockchain] Could not record vote:', error.shortMessage || error.message);
+      vote.chainStatus = 'pending';
+      await vote.save();
+    }
+  }
+
+  /**
+   * Pushes votes that never reached the blockchain (RPC down, election not
+   * yet created on-chain, ...). Safe to run repeatedly.
+   * @param {string} electionId
+   * @returns {Promise<{ attempted: number, submitted: number, failed: number }>}
+   */
+  async syncPending(electionId) {
+    if (!blockchainService.enabled) {
+      throw new AppError('Blockchain is not configured on the server', 409);
+    }
+
+    const pending = await voteRepository.findPending(electionId);
+    let submitted = 0;
+
+    for (const vote of pending) {
+      await this.recordOnBlockchain(vote);
+      if (vote.chainStatus !== 'pending') submitted += 1;
+    }
+
+    return { attempted: pending.length, submitted, failed: pending.length - submitted };
   }
 
   /**
@@ -278,6 +344,12 @@ function toReceipt(vote, election) {
     receiptHash: vote.receiptHash,
     previousHash: vote.previousHash,
     castAt: vote.castAt,
+    blockchain: {
+      status: vote.chainStatus || 'none',
+      txHash: vote.txHash || null,
+      blockNumber: vote.blockNumber || null,
+      explorerUrl: blockchainService.explorerTxUrl(vote.txHash),
+    },
   };
 }
 

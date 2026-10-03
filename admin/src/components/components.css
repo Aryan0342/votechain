@@ -2372,3 +2372,57 @@ a.feature-card:hover {
 .ledger-panel .card-title {
   color: var(--color-accent-light);
 }
+
+/* Live results */
+.live-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-highest);
+  color: var(--color-primary-light);
+  font: var(--text-caps);
+  text-transform: uppercase;
+}
+
+.live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-primary-light);
+  animation: live-pulse 1.6s ease-out infinite;
+}
+
+@keyframes live-pulse {
+  0% { box-shadow: 0 0 0 0 rgba(78, 222, 163, 0.6); }
+  70% { box-shadow: 0 0 0 8px rgba(78, 222, 163, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(78, 222, 163, 0); }
+}
+
+.bar-row-flash {
+  animation: vote-flash 1.5s ease-out;
+  border-radius: var(--radius-md, 8px);
+}
+
+@keyframes vote-flash {
+  0% { background: rgba(78, 222, 163, 0.28); }
+  100% { background: transparent; }
+}
+
+.bar-value {
+  animation: vote-pop 450ms ease-out;
+}
+
+@keyframes vote-pop {
+  0% { transform: scale(1.35); color: var(--color-primary-light); }
+  100% { transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .live-dot,
+  .bar-row-flash,
+  .bar-value {
+    animation: none;
+  }
+}

@@ -1,74 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { electionApi } from '../api/endpoints';
-import { formatNumber, shortHash } from '../utils/format';
+import { formatNumber } from '../utils/format';
 import { playVoteSound, readSoundPreference, saveSoundPreference, unlockSound } from '../utils/voteSound';
-import { Button, Card, EmptyState, ErrorAlert, Icon, IconButton, Loading, ProgressBar } from './ui';
-
-function LedgerIntegrity({ ledger }) {
-  const [copied, setCopied] = useState(false);
-
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(ledger.latestHash);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1500);
-    } catch {
-      setCopied(false);
-    }
-  };
-
-  return (
-    <div className="stack">
-      {ledger.valid ? (
-        <div className="ledger-status" data-testid="ledger-status">
-          <Icon name="verified" filled />
-          <div>
-            <strong>Ledger intact ✓</strong>
-            <span>
-              All {formatNumber(ledger.length)} entr{ledger.length === 1 ? 'y' : 'ies'} re-hashed and linked correctly.
-            </span>
-          </div>
-        </div>
-      ) : (
-        <div className="ledger-status ledger-status-broken" data-testid="ledger-status">
-          <Icon name="gpp_bad" filled />
-          <div>
-            <strong>Chain broken at entry #{ledger.brokenAt}</strong>
-            <span>An entry no longer matches its hash. Votes from #{ledger.brokenAt} onward cannot be trusted.</span>
-          </div>
-        </div>
-      )}
-
-      <div className="ledger-facts">
-        <div>
-          <span>Ledger length</span>
-          <strong>{formatNumber(ledger.length)}</strong>
-        </div>
-        <div>
-          <span>Algorithm</span>
-          <strong>SHA-256</strong>
-        </div>
-      </div>
-
-      {ledger.latestHash && (
-        <div>
-          <span className="field-label">Latest entry hash</span>
-          <div className="hash" title={ledger.latestHash} style={{ marginTop: 8 }}>
-            <Icon name="tag" />
-            <span>{shortHash(ledger.latestHash, 10)}</span>
-            <IconButton icon={copied ? 'check' : 'content_copy'} label="Copy full hash" onClick={copy} />
-          </div>
-        </div>
-      )}
-    </div>
-  );
-}
+import { Button, Card, EmptyState, ErrorAlert, IconButton, Loading, ProgressBar } from './ui';
 
 const POLL_MS = 4000;
 
 /**
- * Admin results with per-candidate vote bars plus the vote-ledger integrity
- * check. Refreshes itself every few seconds while the tab is visible and
+ * Admin results with per-candidate vote bars. Refreshes itself every few seconds while the tab is visible and
  * plays a chime when a new vote arrives.
  */
 export default function ElectionResults({ electionId }) {
@@ -216,11 +155,6 @@ export default function ElectionResults({ electionId }) {
         )}
       </Card>
 
-      {results?.ledger && (
-        <Card title="Vote Ledger" subtitle="Hash-chained and tamper-evident" className="ledger-panel">
-          <LedgerIntegrity ledger={results.ledger} />
-        </Card>
-      )}
     </>
   );
 }

@@ -58,6 +58,28 @@ class VoteRepository {
   }
 
   /**
+   * Votes still waiting for the blockchain across all elections, oldest first.
+   * @param {number} limit
+   * @returns {Promise<import('mongoose').Document[]>}
+   */
+  async findAllPending(limit) {
+    return Vote.find({ chainStatus: 'pending' }).sort({ castAt: 1 }).limit(limit);
+  }
+
+  /**
+   * Votes whose transaction was broadcast long ago but never confirmed
+   * (for example the server restarted before the confirmation arrived).
+   * @param {Date} before
+   * @param {number} limit
+   * @returns {Promise<import('mongoose').Document[]>}
+   */
+  async findStuckSubmitted(before, limit) {
+    return Vote.find({ chainStatus: 'submitted', castAt: { $lt: before } })
+      .sort({ castAt: 1 })
+      .limit(limit);
+  }
+
+  /**
    * Vote counts per candidate.
    * @param {string} electionId
    * @returns {Promise<Array<{ _id: import('mongoose').Types.ObjectId, count: number }>>}

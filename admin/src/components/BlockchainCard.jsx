@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useState } from 'react';
-import { electionApi } from '../api/endpoints';
 import {
   addressUrl,
   closeElectionOnChain,
@@ -128,12 +127,6 @@ export default function BlockchainCard({ election }) {
       saveTx(election._id, kind, hash);
       setTxs(savedTxs(election._id));
       await refresh(contractAddress);
-    });
-
-  const sync = () =>
-    run('sync', async () => {
-      const { summary } = await electionApi.syncBlockchain(election._id);
-      setNotice(`Sent ${summary.submitted} of ${summary.attempted} pending votes to the blockchain.`);
     });
 
   // Candidates changed after the election was recorded on-chain.
@@ -292,11 +285,6 @@ export default function BlockchainCard({ election }) {
                 onClick={() => record('close', (signer, address) => closeElectionOnChain(signer, address, election._id))}
               >
                 Close election on blockchain
-              </Button>
-            )}
-            {chain.exists && (
-              <Button variant="tonal" icon="sync" loading={busy === 'sync'} onClick={sync}>
-                Send pending votes
               </Button>
             )}
           </div>

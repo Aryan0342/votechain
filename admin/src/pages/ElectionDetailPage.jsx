@@ -4,6 +4,8 @@ import { electionApi } from '../api/endpoints';
 import BlockchainCard from '../components/BlockchainCard';
 import { recordElectionForPublish } from '../blockchain/wallet';
 import CandidateDrawer from '../components/CandidateDrawer';
+import DateTimeField, { addDays, inMinutes, toInputValue, tomorrowAt } from '../components/DateTimeField';
+import ExistingCandidatesModal from '../components/ExistingCandidatesModal';
 import ElectionResults from '../components/ElectionResults';
 import {
   Avatar,
@@ -23,11 +25,15 @@ import { candidateLockReason, candidateRemoveReason, STARTED_PHASES } from '../u
 import { formatDateTime, formatNumber, fromLocalInput, toLocalInput } from '../utils/format';
 
 function ElectionForm({ election, onSaved, submitLabel }) {
-  const [form, setForm] = useState({
-    title: election?.title || '',
-    description: election?.description || '',
-    startDate: toLocalInput(election?.startDate),
-    endDate: toLocalInput(election?.endDate),
+  const [form, setForm] = useState(() => {
+    // A new election starts with sensible dates: in ~10 minutes, for one day.
+    const start = toLocalInput(election?.startDate) || (election ? '' : toInputValue(inMinutes(10)));
+    return {
+      title: election?.title || '',
+      description: election?.description || '',
+      startDate: start,
+      endDate: toLocalInput(election?.endDate) || (election || !start ? '' : toInputValue(addDays(start, 1))),
+    };
   });
   const [error, setError] = useState(null);
   const [saving, setSaving] = useState(false);
@@ -72,15 +78,27 @@ function ElectionForm({ election, onSaved, submitLabel }) {
         placeholder="Who can vote, what the election is for…"
       />
       <div className="grid-2">
-        <Field
+        <DateTimeField
           label={startLocked ? 'Starts (locked — voting has started)' : 'Starts'}
-          type="datetime-local"
           value={form.startDate}
-          onChange={set('startDate')}
+          onChange={(value) => setForm({ ...form, startDate: value })}
           disabled={startLocked}
-          required
+          presets={[
+            { label: 'In 10 min', at: () => inMinutes(10) },
+            { label: 'In 1 hour', at: () => inMinutes(60) },
+            { label: 'Tomorrow 9 AM', at: () => tomorrowAt(9) },
+          ]}
         />
-        <Field label="Ends" type="datetime-local" value={form.endDate} onChange={set('endDate')} required />
+        <DateTimeField
+          label="Ends"
+          value={form.endDate}
+          onChange={(value) => setForm({ ...form, endDate: value })}
+          presets={[
+            { label: '+1 day', at: () => addDays(form.startDate, 1) },
+            { label: '+3 days', at: () => addDays(form.startDate, 3) },
+            { label: '+1 week', at: () => addDays(form.startDate, 7) },
+          ]}
+        />
       </div>
       <div className="row">
         <div className="spacer" />
@@ -211,6 +229,7 @@ export default function ElectionDetailPage() {
   const [election, setElection] = useState(null);
   const [error, setError] = useState(null);
   const [candidateDrawer, setCandidateDrawer] = useState(null);
+  const [existingOpen, setExistingOpen] = useState(false);
   const [confirming, setConfirming] = useState(null);
 
   useEffect(() => {
@@ -312,9 +331,14 @@ export default function ElectionDetailPage() {
             title={`Candidates (${election.candidates.length})`}
             actions={
               !lockReason && (
-                <Button variant="tonal" icon="person_add" onClick={() => setCandidateDrawer({})}>
-                  Add candidate
-                </Button>
+                <div className="row" style={{ gap: 8, flexWrap: 'nowrap' }}>
+                  <Button variant="secondary" icon="group_add" onClick={() => setExistingOpen(true)}>
+                    Add existing
+                  </Button>
+                  <Button variant="tonal" icon="person_add" onClick={() => setCandidateDrawer({})}>
+                    Add candidate
+                  </Button>
+                </div>
               )
             }
           >
@@ -383,6 +407,17 @@ export default function ElectionDetailPage() {
           onSaved={(saved) => {
             keepVotes(saved);
             setCandidateDrawer(null);
+          }}
+        />
+      )}
+
+      {existingOpen && (
+        <ExistingCandidatesModal
+          election={election}
+          onClose={() => setExistingOpen(false)}
+          onSaved={(saved) => {
+            keepVotes(saved);
+            setExistingOpen(false);
           }}
         />
       )}

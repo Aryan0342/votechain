@@ -54,7 +54,9 @@ class CnicUploadCard extends StatelessWidget {
                   borderRadius: AppRadius.pillBorder,
                 ),
                 child: Text(
-                  isUploaded ? context.l10n.cardUploaded : context.l10n.cardRequired,
+                  isUploaded
+                      ? context.l10n.cardUploaded
+                      : context.l10n.cardRequired,
                   style: textTheme.labelMedium?.copyWith(
                     color: AppColors.primaryDisplay,
                   ),
@@ -82,9 +84,7 @@ class CnicUploadCard extends StatelessWidget {
                 ),
                 const SizedBox(height: AppSpacing.md),
                 Text(
-                  isUploaded
-                      ? context.l10n.cardCaptured
-                      : context.l10n.cardTap,
+                  isUploaded ? context.l10n.cardCaptured : context.l10n.cardTap,
                   style: textTheme.labelLarge,
                 ),
                 const SizedBox(height: AppSpacing.xs),

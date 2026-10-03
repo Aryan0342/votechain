@@ -64,8 +64,7 @@ class VerificationPendingPage extends ConsumerWidget {
                   const SizedBox(height: AppSpacing.xl),
                   VoteChainPageHeader(
                     title: context.l10n.pendingTitle,
-                    subtitle:
-                        context.l10n.pendingBody,
+                    subtitle: context.l10n.pendingBody,
                     maxSubtitleWidth: double.infinity,
                   ),
                   const SizedBox(height: AppSpacing.lg),

@@ -29,7 +29,8 @@ class ChooseCandidatePage extends ConsumerWidget {
     final selectedId = ref.watch(ballotSelectionProvider(electionId));
 
     return Scaffold(
-      appBar: VoteChainAppBar(showBack: true, centerTitle: context.l10n.ballotTitle),
+      appBar: VoteChainAppBar(
+          showBack: true, centerTitle: context.l10n.ballotTitle),
       body: election.when(
         loading: () => const VoteChainLoadingView(),
         error: (error, _) => VoteChainMessageView.error(

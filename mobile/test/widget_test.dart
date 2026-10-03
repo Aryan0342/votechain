@@ -59,7 +59,7 @@ void main() {
 
     expect(find.text('VoteChain'), findsOneWidget);
     expect(
-      find.text('Secure, transparent and intelligent mobile voting'),
+      find.text('Secure, transparent mobile voting'),
       findsOneWidget,
     );
 
@@ -86,19 +86,19 @@ void main() {
 
     await tester.tap(find.text('Next'));
     await _settle(tester);
-    expect(find.text('Verify once, vote with confidence'), findsOneWidget);
+    expect(find.text('Verify once. Vote with confidence.'), findsOneWidget);
 
     await tester.tap(find.text('Next'));
     await _settle(tester);
-    expect(find.text('Your vote cannot be changed'), findsOneWidget);
-    expect(find.text('Get Started'), findsOneWidget);
+    expect(find.text('Once cast, your vote is final'), findsOneWidget);
+    expect(find.text('Get started'), findsOneWidget);
     expect(find.text('I already have an account'), findsOneWidget);
 
     await tester.tap(find.text('I already have an account'));
     await _settle(tester);
 
     expect(preferences.onboardingSeen, isTrue);
-    expect(find.text('Welcome Back'), findsOneWidget);
+    expect(find.text('Welcome back'), findsOneWidget);
   });
 
   testWidgets('skip leaves the onboarding for login', (tester) async {
@@ -112,7 +112,7 @@ void main() {
     await _settle(tester);
 
     expect(preferences.onboardingSeen, isTrue);
-    expect(find.text('Welcome Back'), findsOneWidget);
+    expect(find.text('Welcome back'), findsOneWidget);
   });
 
   testWidgets('returning voter goes straight to login', (tester) async {
@@ -122,7 +122,7 @@ void main() {
     );
     await _finishSplash(tester);
 
-    expect(find.text('Welcome Back'), findsOneWidget);
+    expect(find.text('Welcome back'), findsOneWidget);
     expect(find.text('Choose your language'), findsNothing);
   });
 
@@ -130,9 +130,9 @@ void main() {
     await _launch(tester, _FakePreferences(language: 'ur'));
     await _finishSplash(tester);
 
-    expect(find.text('موبائل پر محفوظ ووٹنگ'), findsOneWidget);
+    expect(find.text('موبائل سے محفوظ طریقے سے ووٹ دیں'), findsOneWidget);
 
-    final context = tester.element(find.text('موبائل پر محفوظ ووٹنگ'));
+    final context = tester.element(find.text('موبائل سے محفوظ طریقے سے ووٹ دیں'));
     expect(Directionality.of(context), TextDirection.rtl);
   });
 }

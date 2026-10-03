@@ -57,7 +57,7 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
     final l10n = context.l10n;
     final pages = [
       _PageData(
-        icon: Icons.smartphone_rounded,
+        icon: Icons.phone_android_rounded,
         badge: Icons.how_to_vote_rounded,
         title: l10n.onboardingTitle1,
         body: l10n.onboardingBody1,
@@ -106,7 +106,7 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
                             foregroundColor: AppColors.onSurfaceVariant,
                             // The theme's text buttons are full width; this one
                             // sits in a row.
-                            minimumSize: const Size(0, 40),
+                            minimumSize: const Size(48, 48),
                           ),
                           child: Text(l10n.commonSkip),
                         ),
@@ -124,7 +124,7 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
                   ),
                 ),
                 _Dots(count: _pageCount, index: _index),
-                const SizedBox(height: AppSpacing.lg),
+                const SizedBox(height: 28),
                 Padding(
                   padding: const EdgeInsets.symmetric(
                     horizontal: AppSpacing.screenHorizontal,
@@ -139,7 +139,7 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
                             ? () => _finish(AuthRoutes.register)
                             : _next,
                       ),
-                      const SizedBox(height: AppSpacing.sm),
+                      const SizedBox(height: 16),
                       // Keeps the layout steady; the link only matters at the
                       // end, where returning voters are looking for it.
                       Opacity(
@@ -194,7 +194,7 @@ class _OnboardingSlide extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         // The picture shrinks on a short screen so the text always fits.
-        final artSize = (constraints.maxHeight * 0.4).clamp(130.0, 240.0);
+        final artSize = (constraints.maxHeight * 0.36).clamp(130.0, 200.0);
 
         return Padding(
           padding: const EdgeInsets.symmetric(
@@ -218,15 +218,20 @@ class _OnboardingSlide extends StatelessWidget {
                     color: AppColors.onSurface,
                     // Nastaliq is tall: a slightly smaller size keeps a title
                     // on one or two balanced lines.
-                    fontSize: urdu ? 27 : null,
+                    fontSize: urdu ? 24 : 27,
+                    height: urdu ? 2.0 : 1.3,
                   ),
                 ),
-                SizedBox(height: urdu ? AppSpacing.lg : AppSpacing.md),
-                Text(
-                  data.body,
-                  textAlign: TextAlign.center,
-                  style: textTheme.bodyLarge?.copyWith(
-                    color: AppColors.onSurfaceVariant,
+                SizedBox(height: urdu ? 16 : 18),
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 330),
+                  child: Text(
+                    data.body,
+                    textAlign: TextAlign.center,
+                    style: textTheme.bodyLarge?.copyWith(
+                      color: AppColors.onSurfaceVariant,
+                      height: urdu ? 2.1 : 1.6,
+                    ),
                   ),
                 ),
                 const Spacer(flex: 2),
@@ -256,7 +261,7 @@ class _Illustration extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scale = size / 240;
+    final scale = size / 200;
     final art = SizedBox(
       width: size,
       height: size,
@@ -268,31 +273,31 @@ class _Illustration extends StatelessWidget {
               shape: BoxShape.circle,
               gradient: RadialGradient(
                 colors: [
-                  AppColors.primaryDisplay.withValues(alpha: 0.22),
-                  AppColors.primaryDisplay.withValues(alpha: 0.02),
+                  AppColors.primaryDisplay.withValues(alpha: 0.10),
+                  AppColors.primaryDisplay.withValues(alpha: 0.01),
                 ],
               ),
             ),
           ),
           Container(
-            width: 168 * scale,
-            height: 168 * scale,
+            width: 156 * scale,
+            height: 156 * scale,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               color: AppColors.surfaceContainer,
               border: Border.all(
                 color: AppColors.primaryDisplay.withValues(alpha: 0.45),
-                width: 2,
+                width: 1.5,
               ),
             ),
             child:
-                Icon(icon, size: 84 * scale, color: AppColors.primaryDisplay),
+                Icon(icon, size: 66 * scale, color: AppColors.primaryDisplay),
           ),
           PositionedDirectional(
             end: 22 * scale,
             bottom: 26 * scale,
             child: Container(
-              padding: EdgeInsets.all(12 * scale),
+              padding: EdgeInsets.all(10 * scale),
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 color: AppColors.primaryContainer,
@@ -300,7 +305,7 @@ class _Illustration extends StatelessWidget {
               ),
               child: Icon(
                 badge,
-                size: 30 * scale,
+                size: 28 * scale,
                 color: AppColors.onPrimaryContainer,
               ),
             ),

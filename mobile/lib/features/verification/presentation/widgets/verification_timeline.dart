@@ -90,7 +90,8 @@ class _TimelineItem extends StatelessWidget {
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     color: AppColors.surfaceContainerHighest,
-                    border: Border.all(color: AppColors.primaryDisplay, width: 2),
+                    border:
+                        Border.all(color: AppColors.primaryDisplay, width: 2),
                   ),
                   child: Center(
                     child: Container(

@@ -161,13 +161,13 @@ class _ProfileBody extends StatelessWidget {
                     color: AppColors.primaryDisplay,
                   ),
                   const SizedBox(width: AppSpacing.sm),
-                  Text(context.l10n.candidateManifesto, style: textTheme.headlineSmall),
+                  Text(context.l10n.candidateManifesto,
+                      style: textTheme.headlineSmall),
                 ],
               ),
               const SizedBox(height: AppSpacing.md),
               Text(
-                candidate.manifesto ??
-                    context.l10n.candidateNoManifesto,
+                candidate.manifesto ?? context.l10n.candidateNoManifesto,
                 style: textTheme.bodySmall?.copyWith(
                   color: AppColors.onSurfaceVariant,
                   height: 1.6,

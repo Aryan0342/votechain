@@ -5,7 +5,6 @@ import 'package:google_fonts/google_fonts.dart';
 import '../../core/localization/locale_controller.dart';
 import '../../l10n/l10n.dart';
 import '../../theme/app_colors.dart';
-import '../../theme/app_icons.dart';
 import '../../theme/app_radius.dart';
 import '../../theme/app_spacing.dart';
 
@@ -88,13 +87,13 @@ class LanguageCard extends StatelessWidget {
           ),
           decoration: BoxDecoration(
             color: selected
-                ? AppColors.primaryDisplay.withValues(alpha: 0.08)
+                ? AppColors.primaryDisplay.withValues(alpha: 0.06)
                 : AppColors.surfaceContainer,
             borderRadius: AppRadius.cardBorder,
             border: Border.all(
               color:
                   selected ? AppColors.primaryDisplay : AppColors.borderSubtle,
-              width: selected ? 2 : 1,
+              width: selected ? 1.5 : 1,
             ),
           ),
           child: Row(
@@ -111,7 +110,9 @@ class LanguageCard extends StatelessWidget {
                 ),
               ),
               Icon(
-                selected ? AppIcons.checkCircleFilled : Icons.circle_outlined,
+                selected
+                    ? Icons.radio_button_checked_rounded
+                    : Icons.radio_button_unchecked_rounded,
                 color: selected
                     ? AppColors.primaryDisplay
                     : AppColors.onSurfaceVariant,

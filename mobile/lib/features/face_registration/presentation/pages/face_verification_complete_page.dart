@@ -76,8 +76,7 @@ class FaceVerificationCompletePage extends ConsumerWidget {
                   const SizedBox(height: AppSpacing.xl),
                   VoteChainPageHeader(
                     title: context.l10n.faceDoneTitle,
-                    subtitle:
-                        context.l10n.faceDoneBody,
+                    subtitle: context.l10n.faceDoneBody,
                     maxSubtitleWidth: double.infinity,
                   ),
                   const SizedBox(height: AppSpacing.lg),
@@ -93,7 +92,8 @@ class FaceVerificationCompletePage extends ConsumerWidget {
                               size: 20,
                             ),
                             const SizedBox(width: AppSpacing.sm),
-                            Text(context.l10n.faceBadgeLiveness, style: textTheme.labelLarge),
+                            Text(context.l10n.faceBadgeLiveness,
+                                style: textTheme.labelLarge),
                           ],
                         ),
                         Container(

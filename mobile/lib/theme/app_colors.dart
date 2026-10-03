@@ -5,49 +5,49 @@ import 'package:flutter/material.dart';
 /// All colors are defined here — widgets must never hardcode hex values.
 abstract final class AppColors {
   // ── Brand ──────────────────────────────────────────────────────────────
-  static const Color brandPrimary = Color(0xFF16A34A);
-  static const Color brandSecondary = Color(0xFF2563EB);
-  static const Color brandTertiary = Color(0xFF7C3AED);
-  static const Color brandNeutral = Color(0xFF0B1120);
+  static const Color brandPrimary = Color(0xFF22C55E);
+  static const Color brandSecondary = Color(0xFF3B82F6);
+  static const Color brandTertiary = Color(0xFF8B5CF6);
+  static const Color brandNeutral = Color(0xFF0B1020);
 
   // ── Surfaces (Material 3 tonal scale) ───────────────────────────────────
-  static const Color surfaceContainerLowest = Color(0xFF080E1D);
-  static const Color surface = Color(0xFF0D1322);
-  static const Color surfaceDim = Color(0xFF0D1322);
-  static const Color surfaceContainerLow = Color(0xFF151B2B);
-  static const Color surfaceContainer = Color(0xFF191F2F);
-  static const Color surfaceContainerHigh = Color(0xFF242A3A);
-  static const Color surfaceContainerHighest = Color(0xFF2F3445);
-  static const Color surfaceBright = Color(0xFF33394A);
-  static const Color surfaceVariant = Color(0xFF2F3445);
+  static const Color surfaceContainerLowest = Color(0xFF0B1020);
+  static const Color surface = Color(0xFF0B1020);
+  static const Color surfaceDim = Color(0xFF0B1020);
+  static const Color surfaceContainerLow = Color(0xFF101729);
+  static const Color surfaceContainer = Color(0xFF141B2D);
+  static const Color surfaceContainerHigh = Color(0xFF1B2336);
+  static const Color surfaceContainerHighest = Color(0xFF283247);
+  static const Color surfaceBright = Color(0xFF3A465E);
+  static const Color surfaceVariant = Color(0xFF283247);
 
   // ── Text ─────────────────────────────────────────────────────────────────
-  static const Color onSurface = Color(0xFFDDE2F8);
-  static const Color onSurfaceVariant = Color(0xFFBDCABA);
-  static const Color textSecondary = Color(0xFF94A3B8);
+  static const Color onSurface = Color(0xFFF3F6FC);
+  static const Color onSurfaceVariant = Color(0xFFB3BED1);
+  static const Color textSecondary = Color(0xFF8390A6);
   static const Color onPrimary = Color(0xFFFFFFFF);
 
   // ── Primary / Secondary / Tertiary (M3 mapped) ───────────────────────────
-  static const Color primaryDisplay = Color(0xFF62DF7D);
-  static const Color primaryContainer = Color(0xFF1CA64D);
-  static const Color onPrimaryContainer = Color(0xFF003111);
-  static const Color secondaryContainer = Color(0xFF0053DB);
-  static const Color onSecondaryContainer = Color(0xFFCDD7FF);
+  static const Color primaryDisplay = Color(0xFF4ADE80);
+  static const Color primaryContainer = Color(0xFF22C55E);
+  static const Color onPrimaryContainer = Color(0xFF07140B);
+  static const Color secondaryContainer = Color(0xFF172D50);
+  static const Color onSecondaryContainer = Color(0xFFBFD6FF);
   static const Color tertiaryContainer = Color(0xFFA476FF);
   static const Color onTertiaryContainer = Color(0xFF36007D);
 
   // ── Outline & borders ────────────────────────────────────────────────────
-  static const Color outline = Color(0xFF879485);
-  static const Color outlineVariant = Color(0xFF3E4A3D);
+  static const Color outline = Color(0xFF3A465E);
+  static const Color outlineVariant = Color(0xFF303B51);
   static const Color borderSubtle = Color(0x1AFFFFFF);
 
   // ── Semantic ─────────────────────────────────────────────────────────────
-  static const Color error = Color(0xFFDC2626);
-  static const Color errorText = Color(0xFFFFB4AB);
-  static const Color errorContainer = Color(0xFF93000A);
-  static const Color onError = Color(0xFFFFFFFF);
-  static const Color warning = Color(0xFFF59E0B);
-  static const Color success = brandPrimary;
+  static const Color error = Color(0xFFF87171);
+  static const Color errorText = Color(0xFFFCA5A5);
+  static const Color errorContainer = Color(0xFF421D25);
+  static const Color onError = Color(0xFF2B0B0F);
+  static const Color warning = Color(0xFFFBBF24);
+  static const Color success = primaryDisplay;
   static const Color disabled = Color(0xFF475569);
 
   // ── Skeleton / shimmer ───────────────────────────────────────────────────
@@ -58,7 +58,7 @@ abstract final class AppColors {
   static ColorScheme get darkColorScheme => const ColorScheme(
         brightness: Brightness.dark,
         primary: brandPrimary,
-        onPrimary: onPrimary,
+        onPrimary: onPrimaryContainer,
         primaryContainer: primaryContainer,
         onPrimaryContainer: onPrimaryContainer,
         secondary: brandSecondary,

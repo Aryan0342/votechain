@@ -70,7 +70,9 @@ class ConfirmVotePage extends ConsumerWidget {
       child: Scaffold(
         appBar: VoteChainAppBar(
           showBack: !isBusy,
-          centerTitle: isBusy ? context.l10n.confirmRecordingTitle : context.l10n.confirmTitle,
+          centerTitle: isBusy
+              ? context.l10n.confirmRecordingTitle
+              : context.l10n.confirmTitle,
         ),
         body: isBusy
             ? const RecordingVoteView()
@@ -207,7 +209,8 @@ class _ConfirmBody extends StatelessWidget {
           Center(child: VoteChainFormError(message: errorMessage!)),
           const SizedBox(height: AppSpacing.md),
         ],
-        VoteChainPrimaryButton(label: context.l10n.confirmButton, onPressed: onConfirm),
+        VoteChainPrimaryButton(
+            label: context.l10n.confirmButton, onPressed: onConfirm),
         const SizedBox(height: AppSpacing.sm + AppSpacing.xs),
         VoteChainSecondaryButton(
           label: context.l10n.confirmChangeSelection,

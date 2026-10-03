@@ -18,8 +18,7 @@ class OcrBoundingBox {
   double get centerY => top + (height / 2);
 
   @override
-  String toString() =>
-      '(${left.toStringAsFixed(0)},${top.toStringAsFixed(0)},'
+  String toString() => '(${left.toStringAsFixed(0)},${top.toStringAsFixed(0)},'
       '${width.toStringAsFixed(0)}x${height.toStringAsFixed(0)})';
 }
 
@@ -81,8 +80,7 @@ class RecognizedOcrDocument {
   /// Prefer [orderedLines]; fall back to [normalizedLines] / [rawLines].
   List<OcrTextLine> get linesForParsing {
     if (orderedLines.isNotEmpty) return orderedLines;
-    final source =
-        normalizedLines.isNotEmpty ? normalizedLines : rawLines;
+    final source = normalizedLines.isNotEmpty ? normalizedLines : rawLines;
     return source
         .map((text) => OcrTextLine(text: text))
         .toList(growable: false);

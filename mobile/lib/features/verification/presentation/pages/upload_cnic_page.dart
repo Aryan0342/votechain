@@ -9,7 +9,8 @@ import '../../../../theme/app_colors.dart';
 import '../../../../theme/app_icons.dart';
 import '../../../../theme/app_spacing.dart';
 import '../../../../widgets/votechain_primary_button.dart';
-import '../../../../shared/widgets/votechain_page_header.dart' show VoteChainAppBar;
+import '../../../../shared/widgets/votechain_page_header.dart'
+    show VoteChainAppBar;
 import '../providers/verification_providers.dart';
 import '../verification_routes.dart';
 import '../widgets/cnic_upload_card.dart';

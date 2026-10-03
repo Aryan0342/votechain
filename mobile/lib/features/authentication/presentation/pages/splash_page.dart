@@ -1,5 +1,7 @@
 // Stitch: VoteChain Splash Screen (c86c1acf)
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -11,6 +13,7 @@ import '../../../../shared/widgets/votechain_background.dart';
 import '../../../../shared/widgets/votechain_fill_scroll.dart';
 import '../../../../theme/app_colors.dart';
 import '../../../../theme/app_icons.dart';
+import '../../../../theme/app_radius.dart';
 import '../../../../theme/app_spacing.dart';
 import '../../../verification/presentation/verification_restore_navigation.dart';
 import '../auth_routes.dart';
@@ -31,10 +34,23 @@ class SplashPage extends ConsumerStatefulWidget {
 }
 
 class _SplashPageState extends ConsumerState<SplashPage> {
+  /// Becomes true when start-up takes unusually long, so the voter is told.
+  bool _slow = false;
+  Timer? _slowTimer;
+
   @override
   void initState() {
     super.initState();
+    _slowTimer = Timer(const Duration(seconds: 4), () {
+      if (mounted) setState(() => _slow = true);
+    });
     WidgetsBinding.instance.addPostFrameCallback((_) => _runBootstrap());
+  }
+
+  @override
+  void dispose() {
+    _slowTimer?.cancel();
+    super.dispose();
   }
 
   Future<void> _runBootstrap() async {
@@ -103,63 +119,55 @@ class _SplashPageState extends ConsumerState<SplashPage> {
               child: VoteChainFillScroll(
                 child: Column(
                   children: [
-                    const Spacer(flex: 3),
+                    const Spacer(flex: 5),
                     const _AnimatedLogo(),
-                    const SizedBox(height: AppSpacing.xl),
+                    const SizedBox(height: 28),
                     // The brand name is a wordmark: it stays "VoteChain" in
                     // every language.
                     Text(
                       'VoteChain',
                       style: GoogleFonts.poppins(
-                        fontSize: 38,
+                        fontSize: 36,
                         fontWeight: FontWeight.w700,
                         color: AppColors.primaryDisplay,
-                        letterSpacing: -0.5,
+                        letterSpacing: -0.4,
                       ),
                     )
                         .animate()
                         .fadeIn(delay: 350.ms, duration: 500.ms)
                         .slideY(begin: 0.25, curve: Curves.easeOutCubic),
-                    const SizedBox(height: AppSpacing.sm),
-                    Text(
-                      context.l10n.splashTagline,
-                      textAlign: TextAlign.center,
-                      style: textTheme.bodyMedium?.copyWith(
-                        color: AppColors.onSurfaceVariant,
+                    const SizedBox(height: 12),
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 320),
+                      child: Padding(
+                        // Nastaliq reaches above and below its line: keep room.
+                        padding: const EdgeInsets.symmetric(vertical: 4),
+                        child: Text(
+                          context.l10n.splashTagline,
+                          textAlign: TextAlign.center,
+                          style: textTheme.bodyLarge?.copyWith(
+                            color: AppColors.onSurfaceVariant,
+                          ),
+                        ),
                       ),
                     ).animate().fadeIn(delay: 650.ms, duration: 500.ms),
-                    const Spacer(flex: 4),
+                    const Spacer(flex: 6),
                     const _SplashProgress(),
-                    const SizedBox(height: AppSpacing.md),
-                    Text(
-                      context.l10n.splashStatus,
-                      style: textTheme.labelMedium?.copyWith(
-                        color: AppColors.textSecondary,
+                    const SizedBox(height: 12),
+                    AnimatedSwitcher(
+                      duration: const Duration(milliseconds: 200),
+                      child: Text(
+                        _slow
+                            ? context.l10n.splashSlow
+                            : context.l10n.splashStatus,
+                        key: ValueKey(_slow),
+                        textAlign: TextAlign.center,
+                        style: textTheme.bodySmall?.copyWith(
+                          color: AppColors.textSecondary,
+                        ),
                       ),
                     ),
-                    const SizedBox(height: AppSpacing.xl),
-                    Opacity(
-                      opacity: 0.5,
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(
-                            AppIcons.shieldLock,
-                            size: 14,
-                            color: textTheme.labelMedium?.color,
-                          ),
-                          const SizedBox(width: AppSpacing.sm),
-                          Flexible(
-                            child: Text(
-                              context.l10n.splashFooter,
-                              textAlign: TextAlign.center,
-                              style: textTheme.labelMedium,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: AppSpacing.xl),
+                    const SizedBox(height: 48),
                   ],
                 ),
               ),
@@ -182,40 +190,40 @@ class _AnimatedLogo extends StatelessWidget {
       alignment: Alignment.center,
       children: [
         Container(
-          width: 168,
-          height: 168,
+          width: 150,
+          height: 150,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
             boxShadow: [
               BoxShadow(
-                color: AppColors.primaryDisplay.withValues(alpha: 0.28),
-                blurRadius: 60,
-                spreadRadius: 6,
+                color: AppColors.primaryDisplay.withValues(alpha: 0.10),
+                blurRadius: 70,
+                spreadRadius: 10,
               ),
             ],
           ),
         )
             .animate(onPlay: (controller) => controller.repeat(reverse: true))
             .scale(
-              begin: const Offset(0.9, 0.9),
-              end: const Offset(1.08, 1.08),
-              duration: 1400.ms,
+              begin: const Offset(1, 1),
+              end: const Offset(1.04, 1.04),
+              duration: 2000.ms,
               curve: Curves.easeInOut,
             ),
         Container(
-          width: 128,
-          height: 128,
+          width: 124,
+          height: 124,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
             color: AppColors.surfaceContainer,
             border: Border.all(
-              color: AppColors.primaryDisplay.withValues(alpha: 0.5),
-              width: 2,
+              color: AppColors.primaryDisplay.withValues(alpha: 0.6),
+              width: 1.5,
             ),
           ),
           child: const Icon(
             AppIcons.shield,
-            size: 68,
+            size: 56,
             color: AppColors.primaryDisplay,
           ),
         ).animate().fadeIn(duration: 450.ms).scale(
@@ -224,7 +232,7 @@ class _AnimatedLogo extends StatelessWidget {
               curve: Curves.easeOutBack,
             ),
         const Icon(Icons.check_rounded,
-                size: 40, color: AppColors.primaryDisplay)
+                size: 34, color: AppColors.primaryDisplay)
             .animate()
             .fadeIn(delay: 500.ms, duration: 350.ms)
             .scale(
@@ -245,10 +253,10 @@ class _SplashProgress extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ClipRRect(
-      borderRadius: BorderRadius.circular(4),
+      borderRadius: BorderRadius.circular(AppRadius.full),
       child: SizedBox(
-        width: 140,
-        height: 4,
+        width: 176,
+        height: 3,
         child: LinearProgressIndicator(
           backgroundColor: AppColors.primaryDisplay.withValues(alpha: 0.15),
           valueColor: const AlwaysStoppedAnimation(AppColors.primaryDisplay),

@@ -39,14 +39,14 @@ class ElectionListQueryController extends StateNotifier<ElectionListQuery> {
   void setSearch(String search) => state = state.copyWith(search: search);
 }
 
-final electionListQueryProvider = StateNotifierProvider.autoDispose.family<
-    ElectionListQueryController, ElectionListQuery, ElectionListFilter>(
+final electionListQueryProvider = StateNotifierProvider.autoDispose
+    .family<ElectionListQueryController, ElectionListQuery, ElectionListFilter>(
   (ref, initialFilter) => ElectionListQueryController(initialFilter),
 );
 
 /// Elections after applying the list's filter chip and search query.
-final filteredElectionsProvider = Provider.autoDispose
-    .family<AsyncValue<List<Election>>, ElectionListFilter>(
+final filteredElectionsProvider =
+    Provider.autoDispose.family<AsyncValue<List<Election>>, ElectionListFilter>(
   (ref, initialFilter) {
     final query = ref.watch(electionListQueryProvider(initialFilter));
     return ref.watch(electionsProvider).whenData(query.apply);

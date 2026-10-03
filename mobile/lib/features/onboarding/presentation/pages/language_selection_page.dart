@@ -73,8 +73,8 @@ class _LanguageSelectionPageState extends ConsumerState<LanguageSelectionPage> {
                     const Spacer(flex: 2),
                     Center(
                       child: Container(
-                        width: 96,
-                        height: 96,
+                        width: 88,
+                        height: 88,
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
                           color: AppColors.surfaceContainer,
@@ -85,7 +85,7 @@ class _LanguageSelectionPageState extends ConsumerState<LanguageSelectionPage> {
                         ),
                         child: const Icon(
                           Icons.translate_rounded,
-                          size: 46,
+                          size: 36,
                           color: AppColors.primaryDisplay,
                         ),
                       ).animate().fadeIn(duration: 400.ms).scale(
@@ -93,15 +93,16 @@ class _LanguageSelectionPageState extends ConsumerState<LanguageSelectionPage> {
                             curve: Curves.easeOutBack,
                           ),
                     ),
-                    const SizedBox(height: AppSpacing.xl),
+                    const SizedBox(height: 32),
                     // Both languages are always shown here, so a voter who
                     // cannot read one can still read the other.
                     Text(
                       'Choose your language',
                       textAlign: TextAlign.center,
                       style: GoogleFonts.poppins(
-                        fontSize: 24,
-                        fontWeight: FontWeight.w600,
+                        fontSize: 28,
+                        height: 1.35,
+                        fontWeight: FontWeight.w700,
                         color: AppColors.onSurface,
                       ),
                     ),
@@ -110,8 +111,8 @@ class _LanguageSelectionPageState extends ConsumerState<LanguageSelectionPage> {
                       'اپنی زبان منتخب کریں',
                       textAlign: TextAlign.center,
                       style: GoogleFonts.notoNastaliqUrdu(
-                        fontSize: 26,
-                        height: 1.9,
+                        fontSize: 23,
+                        height: 2.0,
                         fontWeight: FontWeight.w600,
                         color: AppColors.primaryDisplay,
                       ),
@@ -128,7 +129,7 @@ class _LanguageSelectionPageState extends ConsumerState<LanguageSelectionPage> {
                       ),
                       const SizedBox(height: AppSpacing.md),
                     ],
-                    const Spacer(flex: 3),
+                    const Spacer(flex: 2),
                     VoteChainPrimaryButton(
                       label: context.l10n.commonContinue,
                       icon: AppIcons.arrowForward,

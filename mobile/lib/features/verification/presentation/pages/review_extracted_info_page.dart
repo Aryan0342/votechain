@@ -185,7 +185,8 @@ class ReviewExtractedInfoPage extends ConsumerWidget {
                                         extraction,
                                         context.l10n.fieldDob,
                                         extraction.dateOfBirth,
-                                        (v) => extraction.copyWith(dateOfBirth: v),
+                                        (v) =>
+                                            extraction.copyWith(dateOfBirth: v),
                                       ),
                                     ),
                                   ),
@@ -219,7 +220,8 @@ class ReviewExtractedInfoPage extends ConsumerWidget {
                                         extraction,
                                         context.l10n.fieldFather,
                                         extraction.fatherName,
-                                        (v) => extraction.copyWith(fatherName: v),
+                                        (v) =>
+                                            extraction.copyWith(fatherName: v),
                                       ),
                                     ),
                                   ),
@@ -234,7 +236,8 @@ class ReviewExtractedInfoPage extends ConsumerWidget {
                                         extraction,
                                         context.l10n.fieldIssue,
                                         extraction.issueDate,
-                                        (v) => extraction.copyWith(issueDate: v),
+                                        (v) =>
+                                            extraction.copyWith(issueDate: v),
                                       ),
                                     ),
                                   ),

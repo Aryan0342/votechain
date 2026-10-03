@@ -12,13 +12,13 @@ class AppLocalizationsUr extends AppLocalizations {
   String get appName => 'ووٹ چین';
 
   @override
-  String get splashTagline => 'محفوظ، شفاف اور ذہین موبائل ووٹنگ';
+  String get splashTagline => 'محفوظ اور شفاف موبائل ووٹنگ';
 
   @override
-  String get splashStatus => 'محفوظ رابطہ قائم کیا جا رہا ہے…';
+  String get splashStatus => 'ایپ تیار کی جا رہی ہے…';
 
   @override
-  String get splashFooter => 'مکمل طور پر خفیہ اور محفوظ';
+  String get splashSlow => 'تیاری میں معمول سے زیادہ وقت لگ رہا ہے…';
 
   @override
   String get commonSkip => 'چھوڑیں';
@@ -30,7 +30,7 @@ class AppLocalizationsUr extends AppLocalizations {
   String get commonGetStarted => 'شروع کریں';
 
   @override
-  String get commonContinue => 'جاری رکھیں';
+  String get commonContinue => 'آگے بڑھیں';
 
   @override
   String get commonLanguage => 'زبان';
@@ -39,25 +39,26 @@ class AppLocalizationsUr extends AppLocalizations {
   String get languageSheetTitle => 'اپنی زبان منتخب کریں';
 
   @override
-  String get onboardingTitle1 => 'موبائل پر محفوظ ووٹنگ';
+  String get onboardingTitle1 => 'موبائل سے محفوظ طریقے سے ووٹ دیں';
 
   @override
   String get onboardingBody1 =>
-      'نہ قطار، نہ سفر۔ انتخاب جاری رہنے کے دوران آپ کہیں سے بھی اور کسی بھی وقت اپنا ووٹ ڈال سکتے ہیں۔';
+      'قطار اور سفر کی ضرورت نہیں۔ انتخاب جاری ہو تو آپ جہاں ہوں، وہیں سے ووٹ دے سکتے ہیں۔';
 
   @override
-  String get onboardingTitle2 => 'ایک بار تصدیق، پھر بے فکر ووٹ';
+  String get onboardingTitle2 => 'ایک بار شناخت کی تصدیق کریں';
 
   @override
   String get onboardingBody2 =>
-      'اپنا شناختی کارڈ تیار رکھیں۔ ہم ایک بار آپ کے شناختی کارڈ اور چہرے کی تصدیق کرتے ہیں تاکہ آپ کے نام پر صرف آپ ہی ووٹ ڈال سکیں۔';
+      'اپنا شناختی کارڈ تیار رکھیں۔ آپ کی شناخت اور چہرے کی ایک بار تصدیق کی جاتی ہے تاکہ آپ کا ووٹ محفوظ رہے۔';
 
   @override
-  String get onboardingTitle3 => 'آپ کا ووٹ تبدیل نہیں ہو سکتا';
+  String get onboardingTitle3 =>
+      'ووٹ جمع ہونے کے بعد اسے تبدیل نہیں کیا جا سکتا';
 
   @override
   String get onboardingBody3 =>
-      'ہر ووٹ ایک عوامی بلاک چین پر محفوظ ہوتا ہے۔ آپ کو رسید ملتی ہے اور آپ جب چاہیں خود اس کی تصدیق کر سکتے ہیں۔';
+      'آپ کا ووٹ بلاک چین پر درج ہوتا ہے۔ آپ کو رسید ملتی ہے جس سے آپ خود اس کی تصدیق کر سکتے ہیں۔';
 
   @override
   String get onboardingHaveAccount => 'میرا اکاؤنٹ پہلے سے موجود ہے';
@@ -95,14 +96,13 @@ class AppLocalizationsUr extends AppLocalizations {
   String get loginTitle => 'دوبارہ خوش آمدید';
 
   @override
-  String get loginSubtitle =>
-      'اپنا محفوظ ووٹنگ کا سفر جاری رکھنے کے لیے لاگ ان کریں۔';
+  String get loginSubtitle => 'محفوظ طریقے سے ووٹ دینے کے لیے لاگ اِن کریں۔';
 
   @override
   String get identifierLabel => 'ای میل یا شناختی کارڈ نمبر';
 
   @override
-  String get identifierHint => 'اپنی تفصیلات درج کریں';
+  String get identifierHint => 'ای میل یا شناختی کارڈ نمبر درج کریں';
 
   @override
   String get passwordLabel => 'پاس ورڈ';
@@ -114,7 +114,7 @@ class AppLocalizationsUr extends AppLocalizations {
   String get forgotPasswordLink => 'پاس ورڈ بھول گئے؟';
 
   @override
-  String get loginButton => 'لاگ ان کریں';
+  String get loginButton => 'لاگ اِن کریں';
 
   @override
   String get loginLoading => 'محفوظ رابطہ قائم ہو رہا ہے…';
@@ -133,7 +133,7 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get registerSubtitle =>
-      'بلاک چین پر مبنی محفوظ انتخابات میں حصہ لینے کے لیے رجسٹر کریں۔';
+      'شروع کرنے کے لیے اپنی بنیادی معلومات درج کریں۔';
 
   @override
   String get fullNameLabel => 'پورا نام';
@@ -171,10 +171,14 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get forgotSubtitle =>
-      'اپنا رجسٹرڈ ای میل ایڈریس یا شناختی کارڈ نمبر درج کریں۔ ہم آپ کو پاس ورڈ ری سیٹ کرنے کا محفوظ لنک بھیج دیں گے۔';
+      'اپنا رجسٹرڈ ای میل یا شناختی کارڈ نمبر درج کریں۔';
 
   @override
-  String get forgotHint => 'مثلاً john@example.com';
+  String get forgotHint => 'ای میل یا شناختی کارڈ نمبر';
+
+  @override
+  String get forgotUnavailable =>
+      'پاس ورڈ ری سیٹ کی سہولت ابھی دستیاب نہیں ہے۔';
 
   @override
   String get sendResetLink => 'ری سیٹ لنک بھیجیں';

@@ -125,7 +125,9 @@ class _ReceiptBody extends StatelessWidget {
             const SizedBox(width: AppSpacing.sm),
             Flexible(
               child: Text(
-                'Recorded on the VoteChain ledger',
+                receipt.txHash != null
+                    ? 'Recorded on the Ethereum blockchain'
+                    : 'Recorded on the VoteChain ledger',
                 textAlign: TextAlign.center,
                 style: textTheme.bodySmall?.copyWith(
                   color: AppColors.onSurfaceVariant,

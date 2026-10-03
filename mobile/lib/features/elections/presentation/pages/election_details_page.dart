@@ -185,9 +185,9 @@ class _DetailsBody extends StatelessWidget {
               SizedBox(height: AppSpacing.md),
               _RuleRow(
                 icon: AppIcons.receiptLong,
-                title: 'Tamper-evident receipt',
-                body: 'Every vote is recorded on the VoteChain ledger and '
-                    'you receive a hash-chained receipt.',
+                title: 'Verifiable on the blockchain',
+                body: 'Every vote is recorded on the Ethereum blockchain and '
+                    'your receipt links to the transaction on Etherscan.',
               ),
               SizedBox(height: AppSpacing.md),
               _RuleRow(
@@ -211,36 +211,48 @@ class _DetailsAction extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Widget action;
+    final List<Widget> actions;
     switch (election.primaryAction) {
       case ElectionAction.vote:
-        action = VoteChainPrimaryButton(
+        actions = [VoteChainPrimaryButton(
           label: 'Cast Your Vote',
           icon: AppIcons.howToVote,
           onPressed: election.candidates.isEmpty
               ? null
               : () => context.go(ElectionsRoutes.ballot(election.id)),
-        );
+        )];
       case ElectionAction.viewReceipt:
-        action = VoteChainSecondaryButton(
-          label: 'View Receipt',
-          icon: AppIcons.receiptLong,
-          onPressed: () => context.go(ElectionsRoutes.receipt(election.id)),
-        );
+        actions = [
+          VoteChainSecondaryButton(
+            label: 'View Receipt',
+            icon: AppIcons.receiptLong,
+            onPressed: () => context.go(ElectionsRoutes.receipt(election.id)),
+          ),
+          if (election.resultsAvailable)
+            VoteChainSecondaryButton(
+              label: 'View Results',
+              icon: AppIcons.barChart,
+              onPressed: () => context.go(ElectionsRoutes.results(election.id)),
+            ),
+        ];
       case ElectionAction.awaitingStart:
-        action = VoteChainSecondaryButton(
-          label: 'Voting starts '
-              '${ElectionFormatters.dateTime(election.startDate)}',
-          onPressed: null,
-        );
+        actions = [
+          VoteChainSecondaryButton(
+            label: 'Voting starts '
+                '${ElectionFormatters.dateTime(election.startDate)}',
+            onPressed: null,
+          ),
+        ];
       case ElectionAction.viewResults:
-        action = VoteChainSecondaryButton(
-          label: 'View Results',
-          icon: AppIcons.barChart,
-          onPressed: () => context.go(ElectionsRoutes.results(election.id)),
-        );
+        actions = [
+          VoteChainSecondaryButton(
+            label: 'View Results',
+            icon: AppIcons.barChart,
+            onPressed: () => context.go(ElectionsRoutes.results(election.id)),
+          ),
+        ];
     }
-    return ElectionBottomBar(children: [action]);
+    return ElectionBottomBar(children: actions);
   }
 }
 

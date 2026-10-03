@@ -1,75 +1,85 @@
+import 'package:intl/intl.dart';
+
+import '../../../../l10n/l10n.dart';
 import '../../domain/entities/election.dart';
 
-/// Date/time and timing copy for election screens (no `intl` dependency).
+/// Date/time and timing copy for election screens.
+///
+/// Dates follow the app's language (`Intl.defaultLocale` is set whenever the
+/// voter switches language), so months and AM/PM read naturally in Urdu too.
 abstract final class ElectionFormatters {
-  static const List<String> _months = [
-    'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
-  ];
+  /// Formats with [pattern]; falls back to English if the language's date data
+  /// is not available (it should always be, see `main.dart`).
+  static String _format(String pattern, DateTime value) {
+    final local = value.toLocal();
+    try {
+      return DateFormat(pattern).format(local);
+    } catch (_) {
+      return DateFormat(pattern, 'en').format(local);
+    }
+  }
 
   /// `Nov 1, 2024`
-  static String date(DateTime value) {
-    final local = value.toLocal();
-    return '${_months[local.month - 1]} ${local.day}, ${local.year}';
-  }
+  static String date(DateTime value) => _format('MMM d, y', value);
 
   /// `Nov 1` (year omitted).
-  static String shortDate(DateTime value) {
-    final local = value.toLocal();
-    return '${_months[local.month - 1]} ${local.day}';
-  }
+  static String shortDate(DateTime value) => _format('MMM d', value);
 
   /// `08:05 PM`
-  static String time(DateTime value) {
-    final local = value.toLocal();
-    final hour12 = local.hour % 12 == 0 ? 12 : local.hour % 12;
-    final minute = local.minute.toString().padLeft(2, '0');
-    final period = local.hour < 12 ? 'AM' : 'PM';
-    return '${hour12.toString().padLeft(2, '0')}:$minute $period';
-  }
+  static String time(DateTime value) => _format('hh:mm a', value);
 
   /// `Nov 1, 2024 • 08:00 AM`
   static String dateTime(DateTime value) => '${date(value)} • ${time(value)}';
 
-  /// Compact duration: `2d 4h`, `14h 20m`, `20m`, `<1m`.
-  static String duration(Duration value) {
-    if (value.isNegative) return '<1m';
+  /// Compact duration: `2d 4h`, `14h 20m`, `20m`, `<1m` (spelled out in Urdu).
+  static String duration(AppLocalizations l10n, Duration value) {
+    if (value.isNegative) return l10n.durationUnderMinute;
     final days = value.inDays;
     final hours = value.inHours % 24;
     final minutes = value.inMinutes % 60;
-    if (days > 0) return hours > 0 ? '${days}d ${hours}h' : '${days}d';
-    if (value.inHours > 0) {
-      return minutes > 0 ? '${value.inHours}h ${minutes}m' : '${value.inHours}h';
+    if (days > 0) {
+      return hours > 0
+          ? l10n.durationDaysHours(days, hours)
+          : l10n.durationDays(days);
     }
-    if (value.inMinutes > 0) return '${value.inMinutes}m';
-    return '<1m';
+    if (value.inHours > 0) {
+      return minutes > 0
+          ? l10n.durationHoursMinutes(value.inHours, minutes)
+          : l10n.durationHours(value.inHours);
+    }
+    if (value.inMinutes > 0) return l10n.durationMinutes(value.inMinutes);
+    return l10n.durationUnderMinute;
   }
 
   /// Card timing line: "Ends in …", "Starts in …", "Ended …", "Closed".
-  static String timing(Election election, DateTime now) {
+  static String timing(AppLocalizations l10n, Election election, DateTime now) {
     switch (election.phase) {
       case ElectionPhase.active:
-        return 'Ends in ${duration(election.endDate.difference(now))}';
+        return l10n.electionEndsIn(
+          duration(l10n, election.endDate.difference(now)),
+        );
       case ElectionPhase.upcoming:
-        return 'Starts in ${duration(election.startDate.difference(now))}';
+        return l10n.electionStartsIn(
+          duration(l10n, election.startDate.difference(now)),
+        );
       case ElectionPhase.ended:
-        return 'Ended ${shortDate(election.endDate)}';
+        return l10n.electionEndedOn(shortDate(election.endDate));
       case ElectionPhase.closed:
-        return 'Closed';
+        return l10n.phaseClosed;
     }
   }
 
   /// Human label for a phase.
-  static String phaseLabel(ElectionPhase phase) {
+  static String phaseLabel(AppLocalizations l10n, ElectionPhase phase) {
     switch (phase) {
       case ElectionPhase.active:
-        return 'Active';
+        return l10n.phaseActive;
       case ElectionPhase.upcoming:
-        return 'Upcoming';
+        return l10n.phaseUpcoming;
       case ElectionPhase.ended:
-        return 'Ended';
+        return l10n.phaseEnded;
       case ElectionPhase.closed:
-        return 'Closed';
+        return l10n.phaseClosed;
     }
   }
 

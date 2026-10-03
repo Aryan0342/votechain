@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../theme/app_colors.dart';
 import '../../theme/app_spacing.dart';
+import '../../l10n/l10n.dart';
 
 /// Numbered horizontal stepper — Stitch "Identity → Ballot → Review → Ledger".
 class VoteChainProgressStepper extends StatelessWidget {
@@ -89,8 +90,11 @@ class VoteChainProgressStepper extends StatelessWidget {
     }
 
     return Semantics(
-      label: 'Step ${currentIndex + 1} of ${steps.length}: '
-          '${steps[currentIndex]}',
+      label: context.l10n.stepSemantics(
+        currentIndex + 1,
+        steps.length,
+        steps[currentIndex],
+      ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: children,

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 
 import 'core/localization/locale_controller.dart';
 import 'l10n/l10n.dart';
@@ -16,6 +17,8 @@ class VoteChainApp extends ConsumerWidget {
     final router = ref.watch(appRouterProvider);
     final locale = ref.watch(localeControllerProvider).locale;
     final theme = AppTheme.darkFor(locale);
+    // Dates and numbers elsewhere in the app follow the chosen language.
+    Intl.defaultLocale = locale.languageCode;
 
     return MaterialApp.router(
       title: 'VoteChain',

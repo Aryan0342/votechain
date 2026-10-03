@@ -15,6 +15,8 @@ import '../verification_routes.dart';
 import '../widgets/cnic_upload_card.dart';
 import '../widgets/verification_security_tile.dart';
 import '../widgets/verification_step_header.dart';
+import '../../../../l10n/l10n.dart';
+import '../../../../l10n/error_messages.dart';
 
 /// Upload CNIC front/back — step 2 of 4.
 class UploadCnicPage extends ConsumerWidget {
@@ -44,37 +46,37 @@ class UploadCnicPage extends ConsumerWidget {
                   const VerificationStepHeader(),
                   const SizedBox(height: AppSpacing.xl),
                   Text(
-                    'Verify Your Identity',
+                    context.l10n.uploadTitle,
                     style: textTheme.headlineMedium,
                   ),
                   const SizedBox(height: AppSpacing.sm),
                   Text(
-                    'Upload clear images of your CNIC to verify your identity before participating in elections. This process is fully automated and encrypted.',
+                    context.l10n.uploadBody,
                     style: textTheme.bodyLarge?.copyWith(
                       color: AppColors.onSurfaceVariant,
                     ),
                   ),
                   const SizedBox(height: AppSpacing.lg),
-                  const VerificationSecurityTile(
+                  VerificationSecurityTile(
                     icon: AppIcons.lock,
-                    title: 'End-to-End Encrypted',
-                    subtitle: 'Your data is secured using AES-256 encryption.',
+                    title: context.l10n.uploadEncTitle,
+                    subtitle: context.l10n.uploadEncSub,
                   ),
                   const SizedBox(height: AppSpacing.md),
-                  const VerificationSecurityTile(
+                  VerificationSecurityTile(
                     icon: AppIcons.documentScanner,
-                    title: 'AI OCR Processing',
-                    subtitle: 'Automated character recognition for speed.',
+                    title: context.l10n.uploadOcrTitle,
+                    subtitle: context.l10n.uploadOcrSub,
                   ),
                   const SizedBox(height: AppSpacing.md),
-                  const VerificationSecurityTile(
+                  VerificationSecurityTile(
                     icon: AppIcons.verifiedUser,
-                    title: 'Personal Data Protected',
-                    subtitle: 'Compliant with global privacy standards.',
+                    title: context.l10n.uploadPrivacyTitle,
+                    subtitle: context.l10n.uploadPrivacySub,
                   ),
                   const SizedBox(height: AppSpacing.xl),
                   CnicUploadCard(
-                    title: 'Front Side of CNIC',
+                    title: context.l10n.uploadFront,
                     isUploaded: state.frontUploaded,
                     onCameraTap: () =>
                         controller.pickFrontImage(ImageSource.camera),
@@ -83,7 +85,7 @@ class UploadCnicPage extends ConsumerWidget {
                   ),
                   const SizedBox(height: AppSpacing.lg),
                   CnicUploadCard(
-                    title: 'Back Side of CNIC',
+                    title: context.l10n.uploadBack,
                     isUploaded: state.backUploaded,
                     onCameraTap: () =>
                         controller.pickBackImage(ImageSource.camera),
@@ -93,7 +95,7 @@ class UploadCnicPage extends ConsumerWidget {
                   if (state.errorMessage != null) ...[
                     const SizedBox(height: AppSpacing.md),
                     Text(
-                      state.errorMessage!,
+                      context.localize(state.errorMessage!),
                       style: textTheme.labelMedium?.copyWith(
                         color: AppColors.error,
                       ),
@@ -101,7 +103,7 @@ class UploadCnicPage extends ConsumerWidget {
                   ],
                   const SizedBox(height: AppSpacing.xl),
                   VoteChainPrimaryButton(
-                    label: 'Continue',
+                    label: context.l10n.commonContinue,
                     icon: AppIcons.arrowForward,
                     onPressed: state.canContinueUpload
                         ? () => context.go(VerificationRoutes.scanning)

@@ -4,6 +4,8 @@ import '../../../../theme/app_colors.dart';
 import '../../domain/entities/verification_phase.dart';
 import '../../../../theme/app_radius.dart';
 import '../../../../theme/app_spacing.dart';
+import '../../../../l10n/l10n.dart';
+import '../../../../theme/app_typography.dart';
 
 /// CNIC card mockup with animated laser scan — Stitch AI scanning visual.
 class CnicScanVisual extends StatefulWidget {
@@ -91,11 +93,11 @@ class _CnicScanVisualState extends State<CnicScanVisual>
                 ),
                 const SizedBox(height: AppSpacing.xs),
                 Text(
-                  'PROCESSING',
+                  context.l10n.scanProcessing,
                   textAlign: TextAlign.center,
                   style: textTheme.labelMedium?.copyWith(
                     color: AppColors.onSurfaceVariant,
-                    letterSpacing: 2,
+                    letterSpacing: context.tracking(2),
                     height: 1.2,
                   ),
                 ),

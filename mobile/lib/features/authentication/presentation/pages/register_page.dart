@@ -20,6 +20,8 @@ import '../../../../theme/app_spacing.dart';
 import '../../../verification/presentation/verification_restore_navigation.dart';
 import '../auth_routes.dart';
 import '../providers/auth_controllers.dart';
+import '../../../../l10n/l10n.dart';
+import '../../../../l10n/error_messages.dart';
 
 enum _RegisterField { name, email, phone, password, confirm }
 
@@ -63,7 +65,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
     final controller = ref.read(registerControllerProvider.notifier);
     final errorField = _fieldFor(state.errorMessage);
     String? errorFor(_RegisterField field) =>
-        errorField == field ? state.errorMessage : null;
+        errorField == field ? context.localize(state.errorMessage!) : null;
 
     return Scaffold(
       backgroundColor: AppColors.surfaceContainerLowest,
@@ -79,16 +81,15 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const VoteChainStepIndicator(
+            VoteChainStepIndicator(
               currentStep: 1,
               totalSteps: 4,
-              stepLabel: 'Personal Information',
+              stepLabel: context.l10n.registerStep,
             ),
             const SizedBox(height: AppSpacing.xl),
-            const VoteChainPageHeader(
-              title: 'Create Your Account',
-              subtitle:
-                  'Register to participate in secure blockchain-based elections.',
+            VoteChainPageHeader(
+              title: context.l10n.registerTitle,
+              subtitle: context.l10n.registerSubtitle,
               maxSubtitleWidth: double.infinity,
             ),
             const SizedBox(height: AppSpacing.lg),
@@ -97,8 +98,8 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
               child: Column(
                 children: [
                   VoteChainTextField(
-                    label: 'Full Name',
-                    hint: 'Enter your full name',
+                    label: context.l10n.fullNameLabel,
+                    hint: context.l10n.fullNameHint,
                     icon: AppIcons.person,
                     focusNode: _nodes[_RegisterField.name],
                     errorText: errorFor(_RegisterField.name),
@@ -107,7 +108,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                   ),
                   const SizedBox(height: AppSpacing.lg),
                   VoteChainTextField(
-                    label: 'Email Address',
+                    label: context.l10n.emailLabel,
                     hint: 'example@email.com',
                     icon: AppIcons.mail,
                     focusNode: _nodes[_RegisterField.email],
@@ -118,7 +119,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                   ),
                   const SizedBox(height: AppSpacing.lg),
                   VoteChainTextField(
-                    label: 'Phone Number',
+                    label: context.l10n.phoneLabel,
                     hint: '+92 300 0000000',
                     icon: AppIcons.call,
                     focusNode: _nodes[_RegisterField.phone],
@@ -129,8 +130,8 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                   ),
                   const SizedBox(height: AppSpacing.lg),
                   VoteChainPasswordField(
-                    label: 'Password',
-                    hint: 'Min. 8 characters',
+                    label: context.l10n.passwordLabel,
+                    hint: context.l10n.passwordHint,
                     focusNode: _nodes[_RegisterField.password],
                     errorText: errorFor(_RegisterField.password),
                     onChanged: controller.setPassword,
@@ -138,8 +139,8 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                   ),
                   const SizedBox(height: AppSpacing.lg),
                   VoteChainPasswordField(
-                    label: 'Confirm Password',
-                    hint: 'Repeat your password',
+                    label: context.l10n.confirmPasswordLabel,
+                    hint: context.l10n.confirmPasswordHint,
                     focusNode: _nodes[_RegisterField.confirm],
                     errorText: errorFor(_RegisterField.confirm),
                     onChanged: controller.setConfirmPassword,
@@ -154,7 +155,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
             ],
             const SizedBox(height: AppSpacing.lg),
             VoteChainPrimaryButton(
-              label: 'Continue',
+              label: context.l10n.commonContinue,
               icon: AppIcons.arrowForward,
               isLoading: state.isSubmitting,
               onPressed: () async {
@@ -179,14 +180,11 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
               },
             ),
             const SizedBox(height: AppSpacing.lg),
-            const VoteChainInfoBanner(
-              message:
-                  'The next step will verify your identity using your CNIC and facial recognition to ensure a secure voting environment.',
-            ),
+            VoteChainInfoBanner(message: context.l10n.registerInfo),
             const SizedBox(height: AppSpacing.xl),
             VoteChainInlineLink(
-              prefix: 'Already have an account? ',
-              linkText: 'Login',
+              prefix: context.l10n.haveAccountPrefix,
+              linkText: context.l10n.loginLink,
               onTap: () => context.go(AuthRoutes.login),
             ),
             const SizedBox(height: AppSpacing.lg),

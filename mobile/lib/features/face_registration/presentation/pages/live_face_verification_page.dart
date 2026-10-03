@@ -20,6 +20,7 @@ import '../providers/face_registration_providers.dart';
 import '../providers/live_face_verification_controller.dart';
 import '../widgets/face_scan_frame.dart';
 import '../widgets/live_verification_widgets.dart';
+import '../../../../l10n/l10n.dart';
 
 /// On-device liveness check: centre → blink → turn left/right → centre,
 /// then a still selfie is captured for administrator review.
@@ -83,7 +84,7 @@ class _LiveFaceVerificationPageState
         ref.read(liveFaceVerificationControllerProvider.notifier);
     final textTheme = Theme.of(context).textTheme;
     final snapshot = state.snapshot;
-    final errorMessage = livenessErrorMessage(state);
+    final errorMessage = livenessErrorMessage(context.l10n, state);
     final camera = state.cameraController;
 
     return Scaffold(
@@ -91,7 +92,7 @@ class _LiveFaceVerificationPageState
       appBar: VoteChainAppBar(
         showBack: true,
         onBack: () => context.go(FaceRegistrationRoutes.register),
-        centerTitle: 'VoteChain | Identity Verification',
+        centerTitle: context.l10n.liveAppBar,
       ),
       body: SafeArea(
         child: SingleChildScrollView(
@@ -106,14 +107,13 @@ class _LiveFaceVerificationPageState
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Text(
-                    'Liveness Check',
+                    context.l10n.faceBadgeLiveness,
                     textAlign: TextAlign.center,
                     style: textTheme.headlineMedium,
                   ),
                   const SizedBox(height: AppSpacing.sm),
                   Text(
-                    'Follow the prompts so we can confirm a real person is '
-                    'in front of the camera.',
+                    context.l10n.liveBody,
                     textAlign: TextAlign.center,
                     style: textTheme.bodyMedium?.copyWith(
                       color: AppColors.onSurfaceVariant,
@@ -127,7 +127,7 @@ class _LiveFaceVerificationPageState
                       isAligned:
                           snapshot.isFacePositioned && !snapshot.isFailed,
                       showLiveBadge: state.isRunning,
-                      label: livenessInstruction(state),
+                      label: livenessInstruction(context.l10n, state),
                       preview: camera != null && camera.value.isInitialized
                           ? _CameraOvalPreview(controller: camera)
                           : const _CameraPlaceholder(),
@@ -144,43 +144,43 @@ class _LiveFaceVerificationPageState
                   const SizedBox(height: AppSpacing.lg),
                   LiveVerificationCheckTile(
                     icon: Icons.center_focus_strong_outlined,
-                    label: 'Face centered',
+                    label: context.l10n.liveStepCentered,
                     isMet: snapshot.isStepDone(LivenessStep.positionFace),
                   ),
                   const SizedBox(height: AppSpacing.sm),
                   LiveVerificationCheckTile(
                     icon: Icons.remove_red_eye_outlined,
-                    label: 'Blink your eyes',
+                    label: context.l10n.liveStepBlink,
                     isMet: snapshot.isStepDone(LivenessStep.blink),
                   ),
                   const SizedBox(height: AppSpacing.sm),
                   LiveVerificationCheckTile(
                     icon: Icons.swap_horiz,
-                    label: 'Turn head left and right',
+                    label: context.l10n.liveStepTurn,
                     isMet: snapshot.isStepDone(LivenessStep.turnHead),
                   ),
                   const SizedBox(height: AppSpacing.sm),
                   LiveVerificationCheckTile(
                     icon: Icons.straighten,
-                    label: 'Look straight',
+                    label: context.l10n.liveStepStraight,
                     isMet: snapshot.isStepDone(LivenessStep.returnToCenter),
                   ),
                   const SizedBox(height: AppSpacing.lg),
                   Row(
-                    children: const [
+                    children: [
                       LiveVerificationTrustChip(
                         icon: Icons.phone_android_outlined,
-                        label: 'On-Device',
+                        label: context.l10n.liveBadgeDevice,
                       ),
                       SizedBox(width: AppSpacing.sm),
                       LiveVerificationTrustChip(
                         icon: Icons.sensors,
-                        label: 'Liveness Detection',
+                        label: context.l10n.liveBadgeLiveness,
                       ),
                       SizedBox(width: AppSpacing.sm),
                       LiveVerificationTrustChip(
                         icon: Icons.shield_outlined,
-                        label: 'Admin Review',
+                        label: context.l10n.liveBadgeAdmin,
                       ),
                     ],
                   ),
@@ -193,27 +193,26 @@ class _LiveFaceVerificationPageState
                   VoteChainPrimaryButton(
                     label:
                         state.cameraStatus == FaceCameraStatus.permissionDenied
-                            ? 'Allow Camera Access'
-                            : 'Try Again',
+                            ? context.l10n.liveAllowCamera
+                            : context.l10n.liveTryAgain,
                     icon: AppIcons.faceRetouching,
                     isLoading: !state.canRetry,
                     loadingLabel: state.isCapturing
-                        ? 'Capturing...'
-                        : 'Liveness check in progress...',
+                        ? context.l10n.liveCapturing
+                        : context.l10n.liveInProgress,
                     onPressed: state.canRetry ? controller.retry : null,
                   ),
                   if (state.canRetry) ...[
                     const SizedBox(height: AppSpacing.md),
                     VoteChainSecondaryButton(
-                      label: 'Back',
+                      label: context.l10n.commonBack,
                       onPressed: () =>
                           context.go(FaceRegistrationRoutes.register),
                     ),
                   ],
                   const SizedBox(height: AppSpacing.md),
                   Text(
-                    'Your selfie is sent securely for administrator review '
-                    'and is never stored on-chain.',
+                    context.l10n.liveFooter,
                     textAlign: TextAlign.center,
                     style: textTheme.bodySmall?.copyWith(
                       color: AppColors.onSurfaceVariant,

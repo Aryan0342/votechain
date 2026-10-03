@@ -19,6 +19,7 @@ import '../formatters/election_formatters.dart';
 import '../providers/election_providers.dart';
 import '../widgets/election_badges.dart';
 import '../widgets/election_bottom_bar.dart';
+import '../../../../l10n/l10n.dart';
 
 /// Election Details — overview, timeline, candidates and primary action.
 class ElectionDetailsPage extends ConsumerWidget {
@@ -31,9 +32,9 @@ class ElectionDetailsPage extends ConsumerWidget {
     final election = ref.watch(electionDetailProvider(electionId));
 
     return Scaffold(
-      appBar: const VoteChainAppBar(
+      appBar: VoteChainAppBar(
         showBack: true,
-        centerTitle: 'Election Details',
+        centerTitle: context.l10n.detailsTitle,
       ),
       body: election.when(
         loading: () => const VoteChainLoadingView(),
@@ -80,7 +81,7 @@ class _DetailsBody extends StatelessWidget {
           children: [
             ElectionPhaseBadge(
               phase: election.phase,
-              label: election.isActive ? 'Live Election' : null,
+              label: election.isActive ? context.l10n.detailsLive : null,
             ),
             if (election.hasVoted) const VotedBadge(),
           ],
@@ -93,7 +94,7 @@ class _DetailsBody extends StatelessWidget {
             Expanded(
               child: _StatTile(
                 icon: AppIcons.groups,
-                label: 'Total Candidates',
+                label: context.l10n.detailsTotalCandidates,
                 value: '${election.candidates.length}',
               ),
             ),
@@ -101,8 +102,8 @@ class _DetailsBody extends StatelessWidget {
             Expanded(
               child: _StatTile(
                 icon: AppIcons.verifiedUser,
-                label: 'Status',
-                value: ElectionFormatters.phaseLabel(election.phase),
+                label: context.l10n.detailsStatus,
+                value: ElectionFormatters.phaseLabel(context.l10n, election.phase),
                 valueColor: phaseColor,
               ),
             ),
@@ -110,7 +111,7 @@ class _DetailsBody extends StatelessWidget {
         ),
         if (election.description.isNotEmpty) ...[
           const SizedBox(height: AppSpacing.xl),
-          const VoteChainSectionTitle(title: 'About this Election'),
+          VoteChainSectionTitle(title: context.l10n.detailsAbout),
           const SizedBox(height: AppSpacing.sm + AppSpacing.xs),
           Text(
             election.description,
@@ -120,24 +121,24 @@ class _DetailsBody extends StatelessWidget {
           ),
         ],
         const SizedBox(height: AppSpacing.xl),
-        const VoteChainSectionTitle(title: 'Voting Timeline'),
+        VoteChainSectionTitle(title: context.l10n.detailsTimeline),
         const SizedBox(height: AppSpacing.md),
         _TimelineRow(
-          label: 'Voting Starts',
+          label: context.l10n.detailsStarts,
           value: ElectionFormatters.dateTime(election.startDate),
           highlighted: election.phase == ElectionPhase.active,
         ),
         _TimelineRow(
-          label: 'Voting Ends',
+          label: context.l10n.detailsEnds,
           value: ElectionFormatters.dateTime(election.endDate),
           highlighted: election.phase.isFinished,
         ),
         const SizedBox(height: AppSpacing.xl),
-        const VoteChainSectionTitle(title: 'Candidates'),
+        VoteChainSectionTitle(title: context.l10n.detailsCandidates),
         const SizedBox(height: AppSpacing.md),
         if (election.candidates.isEmpty)
           Text(
-            'No candidates have been added yet.',
+            context.l10n.detailsNoCandidates,
             style: textTheme.bodySmall?.copyWith(
               color: AppColors.onSurfaceVariant,
             ),
@@ -170,30 +171,28 @@ class _DetailsBody extends StatelessWidget {
             ),
           ),
         const SizedBox(height: AppSpacing.xl),
-        const VoteChainSectionTitle(title: 'Election Rules'),
+        VoteChainSectionTitle(title: context.l10n.detailsRules),
         const SizedBox(height: AppSpacing.md),
-        const VoteChainSurfaceCard(
+        VoteChainSurfaceCard(
           padding: EdgeInsets.all(AppSpacing.md),
           child: Column(
             children: [
               _RuleRow(
                 icon: AppIcons.checkCircle,
-                title: 'One vote per voter',
-                body: 'Each verified voter can cast exactly one ballot. '
-                    'A vote cannot be changed once submitted.',
+                title: context.l10n.rule1Title,
+                body: context.l10n.rule1Body,
               ),
               SizedBox(height: AppSpacing.md),
               _RuleRow(
                 icon: AppIcons.receiptLong,
-                title: 'Verifiable on the blockchain',
-                body: 'Every vote is recorded on the Ethereum blockchain and '
-                    'your receipt links to the transaction on Etherscan.',
+                title: context.l10n.rule2Title,
+                body: context.l10n.rule2Body,
               ),
               SizedBox(height: AppSpacing.md),
               _RuleRow(
                 icon: AppIcons.barChart,
-                title: 'Results after voting closes',
-                body: 'Results are published once the voting period ends.',
+                title: context.l10n.rule3Title,
+                body: context.l10n.rule3Body,
               ),
             ],
           ),
@@ -215,7 +214,7 @@ class _DetailsAction extends StatelessWidget {
     switch (election.primaryAction) {
       case ElectionAction.vote:
         actions = [VoteChainPrimaryButton(
-          label: 'Cast Your Vote',
+          label: context.l10n.actionCastVote,
           icon: AppIcons.howToVote,
           onPressed: election.candidates.isEmpty
               ? null
@@ -224,13 +223,13 @@ class _DetailsAction extends StatelessWidget {
       case ElectionAction.viewReceipt:
         actions = [
           VoteChainSecondaryButton(
-            label: 'View Receipt',
+            label: context.l10n.actionViewReceipt,
             icon: AppIcons.receiptLong,
             onPressed: () => context.go(ElectionsRoutes.receipt(election.id)),
           ),
           if (election.resultsAvailable)
             VoteChainSecondaryButton(
-              label: 'View Results',
+              label: context.l10n.actionViewResults,
               icon: AppIcons.barChart,
               onPressed: () => context.go(ElectionsRoutes.results(election.id)),
             ),
@@ -238,15 +237,16 @@ class _DetailsAction extends StatelessWidget {
       case ElectionAction.awaitingStart:
         actions = [
           VoteChainSecondaryButton(
-            label: 'Voting starts '
-                '${ElectionFormatters.dateTime(election.startDate)}',
+            label: context.l10n.actionVotingStarts(
+              ElectionFormatters.dateTime(election.startDate),
+            ),
             onPressed: null,
           ),
         ];
       case ElectionAction.viewResults:
         actions = [
           VoteChainSecondaryButton(
-            label: 'View Results',
+            label: context.l10n.actionViewResults,
             icon: AppIcons.barChart,
             onPressed: () => context.go(ElectionsRoutes.results(election.id)),
           ),

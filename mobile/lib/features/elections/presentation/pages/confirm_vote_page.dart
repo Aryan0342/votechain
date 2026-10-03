@@ -23,6 +23,9 @@ import '../providers/election_providers.dart';
 import '../providers/vote_submission_controller.dart';
 import '../widgets/recording_vote_view.dart';
 import 'choose_candidate_page.dart';
+import '../../../../l10n/l10n.dart';
+import '../../../../l10n/error_messages.dart';
+import '../../../../theme/app_typography.dart';
 
 /// Review step before the ballot is cast.
 class ConfirmVotePage extends ConsumerWidget {
@@ -34,8 +37,6 @@ class ConfirmVotePage extends ConsumerWidget {
 
   final String electionId;
   final String candidateId;
-
-  static const List<String> steps = ['Identity', 'Ballot', 'Review', 'Ledger'];
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -52,7 +53,13 @@ class ConfirmVotePage extends ConsumerWidget {
       }
       if (next.alreadyVoted && !(previous?.alreadyVoted ?? false)) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(next.errorMessage ?? 'Already voted.')),
+          SnackBar(
+            content: Text(
+              context.localize(
+                next.errorMessage ?? context.l10n.confirmAlreadyVoted,
+              ),
+            ),
+          ),
         );
         context.go(ElectionsRoutes.receipt(electionId));
       }
@@ -63,7 +70,7 @@ class ConfirmVotePage extends ConsumerWidget {
       child: Scaffold(
         appBar: VoteChainAppBar(
           showBack: !isBusy,
-          centerTitle: isBusy ? 'Recording Vote' : 'Confirm Your Vote',
+          centerTitle: isBusy ? context.l10n.confirmRecordingTitle : context.l10n.confirmTitle,
         ),
         body: isBusy
             ? const RecordingVoteView()
@@ -81,9 +88,9 @@ class ConfirmVotePage extends ConsumerWidget {
                     final candidate = election.candidateById(candidateId);
                     if (candidate == null) {
                       return VoteChainMessageView(
-                        title: 'Candidate not found',
-                        message: 'Please go back and choose a candidate.',
-                        actionLabel: 'Change Selection',
+                        title: context.l10n.candidateMissingTitle,
+                        message: context.l10n.confirmMissingBody,
+                        actionLabel: context.l10n.confirmChangeSelection,
                         onAction: () => context.pop(),
                       );
                     }
@@ -128,8 +135,13 @@ class _ConfirmBody extends StatelessWidget {
         vertical: AppSpacing.lg,
       ),
       children: [
-        const VoteChainProgressStepper(
-          steps: ConfirmVotePage.steps,
+        VoteChainProgressStepper(
+          steps: [
+            context.l10n.confirmStepIdentity,
+            context.l10n.confirmStepBallot,
+            context.l10n.confirmStepReview,
+            context.l10n.confirmStepLedger,
+          ],
           currentIndex: 2,
         ),
         const SizedBox(height: AppSpacing.lg),
@@ -154,7 +166,7 @@ class _ConfirmBody extends StatelessWidget {
                   textAlign: TextAlign.center,
                   style: textTheme.bodyMedium?.copyWith(
                     color: AppColors.primaryDisplay,
-                    letterSpacing: 1,
+                    letterSpacing: context.tracking(1),
                   ),
                 ),
               ],
@@ -186,7 +198,7 @@ class _ConfirmBody extends StatelessWidget {
         const _ImportantNotice(),
         const SizedBox(height: AppSpacing.lg),
         Text(
-          'You are about to cast your official vote.',
+          context.l10n.confirmAbout,
           textAlign: TextAlign.center,
           style: textTheme.bodyMedium,
         ),
@@ -195,10 +207,10 @@ class _ConfirmBody extends StatelessWidget {
           Center(child: VoteChainFormError(message: errorMessage!)),
           const SizedBox(height: AppSpacing.md),
         ],
-        VoteChainPrimaryButton(label: 'Confirm Vote', onPressed: onConfirm),
+        VoteChainPrimaryButton(label: context.l10n.confirmButton, onPressed: onConfirm),
         const SizedBox(height: AppSpacing.sm + AppSpacing.xs),
         VoteChainSecondaryButton(
-          label: 'Change Selection',
+          label: context.l10n.confirmChangeSelection,
           onPressed: onChangeSelection,
         ),
       ],
@@ -237,16 +249,14 @@ class _ImportantNotice extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Important',
+                  context.l10n.confirmImportant,
                   style: textTheme.titleMedium?.copyWith(
                     color: AppColors.errorText,
                   ),
                 ),
                 const SizedBox(height: AppSpacing.xs),
                 Text(
-                  'Once your vote is submitted, it cannot be changed. It will '
-                  'be permanently recorded on the tamper-evident VoteChain '
-                  'ledger.',
+                  context.l10n.confirmWarning,
                   style: textTheme.bodySmall?.copyWith(
                     color: AppColors.onSurfaceVariant,
                   ),

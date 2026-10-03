@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../theme/app_colors.dart';
 import '../../../../theme/app_spacing.dart';
+import '../../../../l10n/l10n.dart';
 
 /// Admin approval timeline on verification pending screen.
 class VerificationTimeline extends StatelessWidget {
@@ -14,29 +15,29 @@ class VerificationTimeline extends StatelessWidget {
     return Column(
       children: [
         _TimelineItem(
-          title: 'Personal Information',
-          subtitle: 'Completed',
+          title: context.l10n.registerStep,
+          subtitle: context.l10n.tlDone,
           isComplete: true,
           showLine: true,
           textTheme: textTheme,
         ),
         _TimelineItem(
-          title: 'OCR Verification',
-          subtitle: 'Completed',
+          title: context.l10n.tlOcr,
+          subtitle: context.l10n.tlDone,
           isComplete: true,
           showLine: true,
           textTheme: textTheme,
         ),
         _TimelineItem(
-          title: 'Face Registration',
-          subtitle: 'Completed',
+          title: context.l10n.tlFace,
+          subtitle: context.l10n.tlDone,
           isComplete: true,
           showLine: true,
           textTheme: textTheme,
         ),
         _TimelineItem(
-          title: 'Waiting for Admin Approval',
-          subtitle: 'Our agents are validating your data integrity',
+          title: context.l10n.tlWaiting,
+          subtitle: context.l10n.tlWaitingSub,
           isComplete: false,
           isPending: true,
           showLine: false,

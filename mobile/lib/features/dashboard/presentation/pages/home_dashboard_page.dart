@@ -18,6 +18,7 @@ import '../../../elections/domain/entities/election.dart';
 import '../../../elections/presentation/elections_routes.dart';
 import '../../../elections/presentation/providers/election_list_filter.dart';
 import '../../../elections/presentation/providers/election_providers.dart';
+import '../../../../l10n/l10n.dart';
 
 /// Home dashboard for verified, approved voters — entry point to elections.
 class HomeDashboardPage extends ConsumerWidget {
@@ -27,16 +28,16 @@ class HomeDashboardPage extends ConsumerWidget {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Sign out?'),
-        content: const Text('You will need to sign in again to vote.'),
+        title: Text(dialogContext.l10n.homeSignOutTitle),
+        content: Text(dialogContext.l10n.homeSignOutMessage),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Cancel'),
+            child: Text(dialogContext.l10n.commonCancel),
           ),
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text('Sign out'),
+            child: Text(dialogContext.l10n.homeSignOut),
           ),
         ],
       ),
@@ -78,7 +79,7 @@ class HomeDashboardPage extends ConsumerWidget {
                 children: [
                   Expanded(
                     child: Text(
-                      '${_greeting(now)}, ${_firstName(user)}',
+                      _greeting(context.l10n, now, _firstName(context.l10n, user)),
                       style: textTheme.headlineLarge?.copyWith(
                         color: AppColors.primaryDisplay,
                       ),
@@ -86,7 +87,7 @@ class HomeDashboardPage extends ConsumerWidget {
                   ),
                   const LanguageButton(),
                   IconButton(
-                    tooltip: 'Sign out',
+                    tooltip: context.l10n.homeSignOut,
                     icon: const Icon(
                       Icons.logout_rounded,
                       color: AppColors.onSurfaceVariant,
@@ -97,8 +98,8 @@ class HomeDashboardPage extends ConsumerWidget {
               ),
               Text(
                 user?.verificationStatus == VerificationStatus.verified
-                    ? 'Verified Voter'
-                    : 'Voter',
+                    ? context.l10n.homeVerifiedVoter
+                    : context.l10n.homeVoterLabel,
                 style: textTheme.labelLarge?.copyWith(
                   color: AppColors.onSurfaceVariant,
                 ),
@@ -109,7 +110,7 @@ class HomeDashboardPage extends ConsumerWidget {
               _StatsRow(elections: elections),
               const SizedBox(height: AppSpacing.xl),
               Text(
-                'Quick Actions',
+                context.l10n.homeQuickActions,
                 style: textTheme.titleMedium?.copyWith(
                   color: AppColors.onSurfaceVariant,
                 ),
@@ -118,14 +119,14 @@ class HomeDashboardPage extends ConsumerWidget {
               _QuickAction(
                 icon: AppIcons.search,
                 color: AppColors.primaryDisplay,
-                label: 'Browse Elections',
+                label: context.l10n.homeBrowseElections,
                 onTap: () => context.go(ElectionsRoutes.list),
               ),
               const SizedBox(height: AppSpacing.md),
               _QuickAction(
                 icon: AppIcons.barChart,
                 color: AppColors.brandTertiary,
-                label: 'Election Results',
+                label: context.l10n.homeElectionResults,
                 onTap: () => context.go(
                   ElectionsRoutes.listLocation(
                     filter: ElectionListFilter.ended,
@@ -139,15 +140,15 @@ class HomeDashboardPage extends ConsumerWidget {
     );
   }
 
-  static String _greeting(DateTime now) {
-    if (now.hour < 12) return 'Good Morning';
-    if (now.hour < 17) return 'Good Afternoon';
-    return 'Good Evening';
+  static String _greeting(AppLocalizations l10n, DateTime now, String name) {
+    if (now.hour < 12) return l10n.homeGreetingMorning(name);
+    if (now.hour < 17) return l10n.homeGreetingAfternoon(name);
+    return l10n.homeGreetingEvening(name);
   }
 
-  static String _firstName(AuthUser? user) {
+  static String _firstName(AppLocalizations l10n, AuthUser? user) {
     final name = user?.fullName.trim() ?? '';
-    if (name.isEmpty) return 'Voter';
+    if (name.isEmpty) return l10n.homeVoterFallback;
     return name.split(RegExp(r'\s+')).first;
   }
 }
@@ -168,25 +169,27 @@ class _IdentityCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           VoteChainStatusBadge(
-            label: verified ? 'Identity Verified' : 'Verification pending',
+            label: verified
+                ? context.l10n.homeBadgeVerified
+                : context.l10n.homeBadgePending,
             color: verified ? AppColors.primaryDisplay : AppColors.warning,
             icon: AppIcons.verifiedUser,
           ),
           const SizedBox(height: AppSpacing.md),
           Text(
             verified
-                ? 'Your Identity is Verified'
-                : 'Your identity is under review',
+                ? context.l10n.homeIdentityVerifiedTitle
+                : context.l10n.homeIdentityReviewTitle,
             style: textTheme.displaySmall,
           ),
           const SizedBox(height: AppSpacing.md),
-          _CheckRow(label: 'Identity verified', done: verified),
+          _CheckRow(label: context.l10n.homeCheckIdentity, done: verified),
           _CheckRow(
-            label: 'Face registered',
+            label: context.l10n.homeCheckFace,
             done: user?.faceRegistered ?? false,
           ),
           _CheckRow(
-            label: 'Eligible to vote',
+            label: context.l10n.homeCheckEligible,
             done: user?.isApproved ?? false,
           ),
         ],
@@ -243,7 +246,7 @@ class _StatsRow extends StatelessWidget {
             icon: AppIcons.howToVote,
             color: AppColors.primaryDisplay,
             value: count((e) => e.phase == ElectionPhase.active),
-            label: 'Active',
+            label: context.l10n.homeStatActive,
           ),
         ),
         const SizedBox(width: AppSpacing.sm + AppSpacing.xs),
@@ -252,7 +255,7 @@ class _StatsRow extends StatelessWidget {
             icon: AppIcons.event,
             color: AppColors.onSecondaryContainer,
             value: count((e) => e.phase == ElectionPhase.upcoming),
-            label: 'Upcoming',
+            label: context.l10n.homeStatUpcoming,
           ),
         ),
         const SizedBox(width: AppSpacing.sm + AppSpacing.xs),
@@ -261,7 +264,7 @@ class _StatsRow extends StatelessWidget {
             icon: AppIcons.receiptLong,
             color: AppColors.tertiaryContainer,
             value: count((e) => e.hasVoted),
-            label: 'Voted',
+            label: context.l10n.homeStatVoted,
           ),
         ),
       ],

@@ -16,6 +16,7 @@ import '../../../authentication/presentation/auth_routes.dart';
 import '../../../../shared/widgets/votechain_page_header.dart';
 import '../../data/verification_assets.dart';
 import '../widgets/verification_timeline.dart';
+import '../../../../l10n/l10n.dart';
 
 /// Admin review pending state after identity submission (mock).
 class VerificationPendingPage extends ConsumerWidget {
@@ -62,9 +63,9 @@ class VerificationPendingPage extends ConsumerWidget {
                   ),
                   const SizedBox(height: AppSpacing.xl),
                   VoteChainPageHeader(
-                    title: 'Verification Submitted Successfully',
+                    title: context.l10n.pendingTitle,
                     subtitle:
-                        'Your identity documents have been received. An administrator will review your submission before you can access the voting platform.',
+                        context.l10n.pendingBody,
                     maxSubtitleWidth: double.infinity,
                   ),
                   const SizedBox(height: AppSpacing.lg),
@@ -81,7 +82,7 @@ class VerificationPendingPage extends ConsumerWidget {
                       ),
                     ),
                     child: Text(
-                      'Within 24 Hours',
+                      context.l10n.pendingTime,
                       style: textTheme.labelLarge?.copyWith(
                         color: AppColors.primaryDisplay,
                       ),
@@ -93,18 +94,18 @@ class VerificationPendingPage extends ConsumerWidget {
                   ),
                   const SizedBox(height: AppSpacing.xl),
                   VoteChainPrimaryButton(
-                    label: 'Return to Login',
+                    label: context.l10n.pendingReturn,
                     onPressed: () => context.go(AuthRoutes.login),
                   ),
                   const SizedBox(height: AppSpacing.md),
                   VoteChainSecondaryButton(
-                    label: 'Contact Support',
+                    label: context.l10n.pendingSupport,
                     icon: AppIcons.mail,
                     onPressed: () {
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
+                        SnackBar(
                           content: Text(
-                            'Support: support@votechain.app (mock)',
+                            context.l10n.pendingSupportMail,
                           ),
                         ),
                       );

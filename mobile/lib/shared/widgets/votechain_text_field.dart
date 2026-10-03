@@ -48,8 +48,8 @@ class VoteChainTextField extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: const EdgeInsets.only(
-            left: AppSpacing.xs,
+          padding: const EdgeInsetsDirectional.only(
+            start: AppSpacing.xs,
             bottom: AppSpacing.sm,
           ),
           child: Text(
@@ -135,7 +135,7 @@ class VoteChainTextField extends StatelessWidget {
         if (hasError) ...[
           const SizedBox(height: AppSpacing.xs),
           Padding(
-            padding: const EdgeInsets.only(left: AppSpacing.xs),
+            padding: const EdgeInsetsDirectional.only(start: AppSpacing.xs),
             child: Text(
               errorText!,
               style: textTheme.labelMedium?.copyWith(color: AppColors.error),

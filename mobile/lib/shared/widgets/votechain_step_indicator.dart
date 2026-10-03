@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../theme/app_colors.dart';
 import '../../theme/app_spacing.dart';
+import '../../l10n/l10n.dart';
+import '../../theme/app_typography.dart';
 
 /// Multi-step progress header — Stitch "Step N of M" pattern.
 class VoteChainStepIndicator extends StatelessWidget {
@@ -29,10 +31,10 @@ class VoteChainStepIndicator extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
             Text(
-              'STEP $currentStep OF $totalSteps'.toUpperCase(),
+              context.l10n.stepOf(currentStep, totalSteps),
               style: textTheme.labelMedium?.copyWith(
                 color: AppColors.primaryDisplay,
-                letterSpacing: 1.2,
+                letterSpacing: context.tracking(1.2),
               ),
             ),
             Text(

@@ -20,6 +20,8 @@ import '../../../verification/presentation/verification_routes.dart';
 import '../face_registration_routes.dart';
 import '../../data/face_registration_assets.dart';
 import '../providers/face_registration_providers.dart';
+import '../../../../l10n/l10n.dart';
+import '../../../../l10n/error_messages.dart';
 
 /// Liveness passed and documents uploaded — submits for admin approval.
 class FaceVerificationCompletePage extends ConsumerWidget {
@@ -73,11 +75,9 @@ class FaceVerificationCompletePage extends ConsumerWidget {
                   ),
                   const SizedBox(height: AppSpacing.xl),
                   VoteChainPageHeader(
-                    title: 'Verification Complete',
+                    title: context.l10n.faceDoneTitle,
                     subtitle:
-                        'Your liveness check passed and your CNIC photos and '
-                        'selfie were uploaded. Submit them for administrator '
-                        'approval.',
+                        context.l10n.faceDoneBody,
                     maxSubtitleWidth: double.infinity,
                   ),
                   const SizedBox(height: AppSpacing.lg),
@@ -93,7 +93,7 @@ class FaceVerificationCompletePage extends ConsumerWidget {
                               size: 20,
                             ),
                             const SizedBox(width: AppSpacing.sm),
-                            Text('Liveness Check', style: textTheme.labelLarge),
+                            Text(context.l10n.faceBadgeLiveness, style: textTheme.labelLarge),
                           ],
                         ),
                         Container(
@@ -113,7 +113,7 @@ class FaceVerificationCompletePage extends ConsumerWidget {
                             ),
                           ),
                           child: Text(
-                            'Passed',
+                            context.l10n.faceDonePassed,
                             style: textTheme.labelLarge?.copyWith(
                               color: AppColors.primaryDisplay,
                             ),
@@ -125,7 +125,7 @@ class FaceVerificationCompletePage extends ConsumerWidget {
                   const SizedBox(height: AppSpacing.xl),
                   if (verificationState.errorMessage != null) ...[
                     Text(
-                      verificationState.errorMessage!,
+                      context.localize(verificationState.errorMessage!),
                       textAlign: TextAlign.center,
                       style: textTheme.labelMedium?.copyWith(
                         color: AppColors.error,
@@ -134,12 +134,12 @@ class FaceVerificationCompletePage extends ConsumerWidget {
                     const SizedBox(height: AppSpacing.md),
                   ],
                   VoteChainPrimaryButton(
-                    label: 'Continue to Approval',
+                    label: context.l10n.faceDoneContinue,
                     icon: AppIcons.arrowForward,
                     isLoading: verificationState.isSubmitting,
                     loadingLabel: verificationState.isUploadingDocuments
-                        ? 'Uploading documents...'
-                        : 'Submitting...',
+                        ? context.l10n.faceDoneUploading
+                        : context.l10n.faceDoneSubmitting,
                     onPressed: () async {
                       final verificationController = ref.read(
                         verificationFlowControllerProvider.notifier,
@@ -173,20 +173,20 @@ class FaceVerificationCompletePage extends ConsumerWidget {
                   const SizedBox(height: AppSpacing.md),
                   if (verificationState.needsCnicRecapture) ...[
                     VoteChainSecondaryButton(
-                      label: 'Recapture CNIC Photo',
+                      label: context.l10n.faceRecaptureCnic,
                       onPressed: () =>
                           context.go(VerificationRoutes.uploadCnic),
                     ),
                     const SizedBox(height: AppSpacing.sm),
                   ] else if (verificationState.errorMessage != null) ...[
                     VoteChainSecondaryButton(
-                      label: 'Fix CNIC Details',
+                      label: context.l10n.faceFixCnic,
                       onPressed: () => context.go(VerificationRoutes.review),
                     ),
                     const SizedBox(height: AppSpacing.sm),
                   ],
                   VoteChainSecondaryButton(
-                    label: 'Register Face Again',
+                    label: context.l10n.faceRegisterAgain,
                     onPressed: () {
                       ref
                           .read(faceRegistrationFlowControllerProvider.notifier)

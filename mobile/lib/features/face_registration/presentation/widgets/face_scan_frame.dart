@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../../../../theme/app_colors.dart';
 import '../../../../theme/app_radius.dart';
 import '../../../../theme/app_spacing.dart';
+import '../../../../l10n/l10n.dart';
 
 /// Oval face scan frame showing a live camera [preview] or a placeholder.
 class FaceScanFrame extends StatelessWidget {
@@ -14,7 +15,7 @@ class FaceScanFrame extends StatelessWidget {
     this.isAligned = false,
     this.onTap,
     this.showLiveBadge = false,
-    this.label = 'Live Preview',
+    this.label,
     this.preview,
   });
 
@@ -23,7 +24,8 @@ class FaceScanFrame extends StatelessWidget {
   final bool isAligned;
   final VoidCallback? onTap;
   final bool showLiveBadge;
-  final String label;
+  /// Defaults to the translated "Live Preview".
+  final String? label;
 
   /// Live camera preview (or captured photo); replaces [imageUrl] when set.
   final Widget? preview;
@@ -134,7 +136,7 @@ class FaceScanFrame extends StatelessWidget {
                       ),
                       const SizedBox(width: AppSpacing.sm),
                       Text(
-                        'Live Link Active',
+                        context.l10n.faceLiveLink,
                         style: textTheme.labelMedium?.copyWith(
                           color: AppColors.onPrimary,
                         ),
@@ -147,7 +149,7 @@ class FaceScanFrame extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.sm),
         Text(
-          label,
+          label ?? context.l10n.faceLivePreview,
           textAlign: TextAlign.center,
           style: textTheme.labelLarge?.copyWith(
             color: AppColors.onSurfaceVariant,

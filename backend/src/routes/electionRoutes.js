@@ -85,6 +85,13 @@ router.get(
   voteController.getMyReceipt,
 );
 
+router.post(
+  '/:id/blockchain/sync',
+  adminOnly,
+  validate(electionIdValidator),
+  voteController.syncBlockchain,
+);
+
 router.get(
   '/:id/results',
   validate(electionIdValidator),

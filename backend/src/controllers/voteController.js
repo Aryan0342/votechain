@@ -1,4 +1,5 @@
 const voteService = require('../services/voteService');
+const blockchainService = require('../services/blockchainService');
 const { sendSuccess } = require('../utils/apiResponse');
 const asyncHandler = require('../utils/asyncHandler');
 
@@ -44,6 +45,28 @@ const voteController = {
     return sendSuccess(res, {
       message: 'Results retrieved successfully',
       data: { results },
+    });
+  }),
+
+  /**
+   * POST /api/v1/elections/:id/blockchain/sync (admin)
+   */
+  syncBlockchain: asyncHandler(async (req, res) => {
+    const summary = await voteService.syncPending(req.params.id);
+
+    return sendSuccess(res, {
+      message: 'Pending votes sent to the blockchain',
+      data: { summary },
+    });
+  }),
+
+  /**
+   * GET /api/v1/blockchain/config
+   */
+  getBlockchainConfig: asyncHandler(async (_req, res) => {
+    return sendSuccess(res, {
+      message: 'Blockchain configuration retrieved successfully',
+      data: { blockchain: blockchainService.getConfig() },
     });
   }),
 };

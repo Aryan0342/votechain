@@ -1,0 +1,17 @@
+{
+  "name": "votechain-blockchain",
+  "version": "0.1.0",
+  "description": "VoteChain smart contracts (Hardhat)",
+  "private": true,
+  "scripts": {
+    "compile": "hardhat compile",
+    "test": "hardhat test",
+    "export-artifact": "node scripts/exportArtifact.js",
+    "verify:sepolia": "hardhat verify --network sepolia"
+  },
+  "devDependencies": {
+    "@nomicfoundation/hardhat-toolbox": "^5.0.0",
+    "dotenv": "^16.4.7",
+    "hardhat": "^2.22.17"
+  }
+}

@@ -14,6 +14,8 @@ class VoteReceipt {
     required this.previousHash,
     required this.castAt,
     this.candidateParty,
+    this.txHash,
+    this.explorerUrl,
   });
 
   final String receiptId;
@@ -26,4 +28,9 @@ class VoteReceipt {
   final String receiptHash;
   final String previousHash;
   final DateTime castAt;
+
+  /// Ethereum transaction that recorded this vote; null when the vote was
+  /// stored off-chain only.
+  final String? txHash;
+  final String? explorerUrl;
 }

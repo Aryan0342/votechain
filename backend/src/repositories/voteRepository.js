@@ -49,6 +49,15 @@ class VoteRepository {
   }
 
   /**
+   * Votes still waiting to be written to the blockchain, oldest first.
+   * @param {string} electionId
+   * @returns {Promise<import('mongoose').Document[]>}
+   */
+  async findPending(electionId) {
+    return Vote.find({ election: electionId, chainStatus: 'pending' }).sort({ sequence: 1 });
+  }
+
+  /**
    * Vote counts per candidate.
    * @param {string} electionId
    * @returns {Promise<Array<{ _id: import('mongoose').Types.ObjectId, count: number }>>}

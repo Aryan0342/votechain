@@ -14,9 +14,14 @@ class VoteReceiptModel {
     required this.receiptHash,
     required this.previousHash,
     required this.castAt,
+    this.txHash,
+    this.explorerUrl,
   });
 
   factory VoteReceiptModel.fromJson(Map<String, dynamic> json) {
+    final chain = json['blockchain'];
+    final chainJson = chain is Map ? chain : const <String, dynamic>{};
+
     return VoteReceiptModel(
       receiptId: readString(json['receiptId']) ?? '',
       electionId: readString(json['electionId']) ?? '',
@@ -28,6 +33,8 @@ class VoteReceiptModel {
       receiptHash: readString(json['receiptHash']) ?? '',
       previousHash: readString(json['previousHash']) ?? '',
       castAt: readDate(json['castAt']),
+      txHash: readString(chainJson['txHash']),
+      explorerUrl: readString(chainJson['explorerUrl']),
     );
   }
 
@@ -41,6 +48,8 @@ class VoteReceiptModel {
   final String receiptHash;
   final String previousHash;
   final DateTime castAt;
+  final String? txHash;
+  final String? explorerUrl;
 
   VoteReceipt toEntity() => VoteReceipt(
         receiptId: receiptId,
@@ -53,5 +62,7 @@ class VoteReceiptModel {
         receiptHash: receiptHash,
         previousHash: previousHash,
         castAt: castAt,
+        txHash: txHash,
+        explorerUrl: explorerUrl,
       );
 }

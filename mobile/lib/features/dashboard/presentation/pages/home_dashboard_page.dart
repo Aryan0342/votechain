@@ -11,6 +11,7 @@ import '../../../../theme/app_icons.dart';
 import '../../../../theme/app_radius.dart';
 import '../../../../theme/app_spacing.dart';
 import '../../../authentication/domain/entities/auth_user.dart';
+import '../../../authentication/presentation/auth_routes.dart';
 import '../../../authentication/presentation/providers/auth_providers.dart';
 import '../../../elections/domain/entities/election.dart';
 import '../../../elections/presentation/elections_routes.dart';
@@ -20,6 +21,30 @@ import '../../../elections/presentation/providers/election_providers.dart';
 /// Home dashboard for verified, approved voters — entry point to elections.
 class HomeDashboardPage extends ConsumerWidget {
   const HomeDashboardPage({super.key});
+
+  Future<void> _confirmSignOut(BuildContext context, WidgetRef ref) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Sign out?'),
+        content: const Text('You will need to sign in again to vote.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text('Sign out'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+
+    await ref.read(authSessionProvider.notifier).clear();
+    if (context.mounted) context.go(AuthRoutes.login);
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -48,11 +73,25 @@ class HomeDashboardPage extends ConsumerWidget {
               vertical: AppSpacing.lg,
             ),
             children: [
-              Text(
-                '${_greeting(now)}, ${_firstName(user)}',
-                style: textTheme.headlineLarge?.copyWith(
-                  color: AppColors.primaryDisplay,
-                ),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      '${_greeting(now)}, ${_firstName(user)}',
+                      style: textTheme.headlineLarge?.copyWith(
+                        color: AppColors.primaryDisplay,
+                      ),
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: 'Sign out',
+                    icon: const Icon(
+                      Icons.logout_rounded,
+                      color: AppColors.onSurfaceVariant,
+                    ),
+                    onPressed: () => _confirmSignOut(context, ref),
+                  ),
+                ],
               ),
               Text(
                 user?.verificationStatus == VerificationStatus.verified

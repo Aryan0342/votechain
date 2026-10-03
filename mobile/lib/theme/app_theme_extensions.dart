@@ -177,10 +177,14 @@ class AppTypographyExtension extends ThemeExtension<AppTypographyExtension> {
   final TextStyle transactionHash;
   final TextStyle buttonLabel;
 
-  static AppTypographyExtension get dark => AppTypographyExtension(
-        statusBadge: AppTypography.statusBadge,
+  static AppTypographyExtension get dark => forLocale(const Locale('en'));
+
+  /// Hashes stay in the Latin font in every language; labels follow [locale].
+  static AppTypographyExtension forLocale(Locale locale) =>
+      AppTypographyExtension(
+        statusBadge: AppTypography.statusBadgeFor(locale),
         transactionHash: AppTypography.transactionHash,
-        buttonLabel: AppTypography.buttonLabel,
+        buttonLabel: AppTypography.buttonLabelFor(locale),
       );
 
   @override

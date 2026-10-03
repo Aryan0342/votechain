@@ -43,7 +43,7 @@ class VoteChainPrimaryButton extends StatelessWidget {
           shape: const RoundedRectangleBorder(
             borderRadius: AppRadius.buttonBorder,
           ),
-          textStyle: AppTypography.buttonLabel.copyWith(
+          textStyle: AppTypography.buttonLabelFor(Localizations.localeOf(context)).copyWith(
             color: AppColors.onPrimaryContainer,
           ),
         ),

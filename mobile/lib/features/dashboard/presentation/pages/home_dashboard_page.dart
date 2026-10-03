@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../shared/widgets/votechain_language_sheet.dart';
 import '../../../../shared/widgets/votechain_status_badge.dart';
 import '../../../../shared/widgets/votechain_surface_card.dart';
 import '../../../../theme/app_colors.dart';
@@ -83,6 +84,7 @@ class HomeDashboardPage extends ConsumerWidget {
                       ),
                     ),
                   ),
+                  const LanguageButton(),
                   IconButton(
                     tooltip: 'Sign out',
                     icon: const Icon(

@@ -14,9 +14,12 @@ import 'app_typography.dart';
 /// MaterialApp(theme: AppTheme.dark, darkTheme: AppTheme.dark);
 /// ```
 abstract final class AppTheme {
-  static ThemeData get dark {
+  static ThemeData get dark => darkFor(const Locale('en'));
+
+  /// The dark theme with the typography of [locale] (Urdu uses Nastaliq).
+  static ThemeData darkFor(Locale locale) {
     final colorScheme = AppColors.darkColorScheme;
-    final textTheme = AppTypography.textTheme;
+    final textTheme = AppTypography.textThemeFor(locale);
 
     return ThemeData(
       useMaterial3: true,
@@ -32,7 +35,7 @@ abstract final class AppTheme {
       extensions: [
         AppColorsExtension.dark,
         AppLayoutExtension.standard,
-        AppTypographyExtension.dark,
+        AppTypographyExtension.forLocale(locale),
         AppElevationExtension.dark,
       ],
       appBarTheme: AppBarTheme(
@@ -164,7 +167,7 @@ abstract final class AppTheme {
           shape: const RoundedRectangleBorder(
             borderRadius: AppRadius.buttonBorder,
           ),
-          textStyle: AppTypography.buttonLabel,
+          textStyle: AppTypography.buttonLabelFor(locale),
           elevation: 0,
         ),
       ),
@@ -183,7 +186,7 @@ abstract final class AppTheme {
             color: AppColors.outline,
             width: 1,
           ),
-          textStyle: AppTypography.buttonLabel.copyWith(
+          textStyle: AppTypography.buttonLabelFor(locale).copyWith(
             color: AppColors.brandSecondary,
           ),
         ),
@@ -201,7 +204,7 @@ abstract final class AppTheme {
         backgroundColor: AppColors.surfaceContainerHigh,
         disabledColor: AppColors.disabled.withValues(alpha: 0.3),
         selectedColor: AppColors.brandPrimary.withValues(alpha: 0.15),
-        labelStyle: AppTypography.statusBadge,
+        labelStyle: AppTypography.statusBadgeFor(locale),
         padding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.badgePaddingHorizontal,
           vertical: AppSpacing.badgePaddingVertical,

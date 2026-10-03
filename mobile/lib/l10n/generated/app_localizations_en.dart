@@ -602,6 +602,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ballotTitle => 'Ballot';
 
   @override
+  String get ballotStamp => 'VOTE';
+
+  @override
   String get ballotChoose => 'Choose your candidate';
 
   @override

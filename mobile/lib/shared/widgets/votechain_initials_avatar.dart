@@ -73,7 +73,7 @@ class VoteChainInitialsAvatar extends StatelessWidget {
                 height: badgeSize,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: AppColors.brandSecondary,
+                  color: AppColors.primaryDisplay,
                   border: Border.all(
                     color: AppColors.surfaceContainer,
                     width: 2,

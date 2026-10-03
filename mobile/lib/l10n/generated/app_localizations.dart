@@ -1166,6 +1166,12 @@ abstract class AppLocalizations {
   /// **'Ballot'**
   String get ballotTitle;
 
+  /// No description provided for @ballotStamp.
+  ///
+  /// In en, this message translates to:
+  /// **'VOTE'**
+  String get ballotStamp;
+
   /// No description provided for @ballotChoose.
   ///
   /// In en, this message translates to:

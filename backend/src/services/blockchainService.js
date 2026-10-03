@@ -62,6 +62,38 @@ class BlockchainService {
   }
 
   /**
+   * Name of the contract error behind a failed call (for example
+   * 'ElectionNotFound' or 'AlreadyVoted'), or null if it is not one of ours.
+   * ethers does not always decode these itself, so decode the raw revert data.
+   * @param {Error & { revert?: { name: string }, data?: string }} error
+   * @returns {string|null}
+   */
+  revertName(error) {
+    if (error?.revert?.name) return error.revert.name;
+
+    const data = error?.data ?? error?.info?.error?.data;
+    if (typeof data !== 'string' || data.length < 10) return null;
+
+    try {
+      return this.contract.interface.parseError(data)?.name ?? null;
+    } catch {
+      return null;
+    }
+  }
+
+  /**
+   * Looks a transaction up on the chain.
+   * @param {string} txHash
+   * @returns {Promise<{ found: boolean, success: boolean, blockNumber: number|null }>}
+   */
+  async getTxStatus(txHash) {
+    const receipt = await this.contract.runner.provider.getTransactionReceipt(txHash);
+
+    if (!receipt) return { found: false, success: false, blockNumber: null };
+    return { found: true, success: receipt.status === 1, blockNumber: receipt.blockNumber };
+  }
+
+  /**
    * Anonymised, salted voter identifier. Never the raw user id.
    * @returns {string} bytes32 hex
    */

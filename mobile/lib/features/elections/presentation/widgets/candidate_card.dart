@@ -79,7 +79,14 @@ class CandidateCard extends StatelessWidget {
             child: Stack(
               children: [
                 Padding(
-                  padding: const EdgeInsets.all(AppSpacing.cardPaddingMax),
+                  // Room under the content for the stamp (always reserved, so the
+                  // card does not jump when it is selected).
+                  padding: EdgeInsets.fromLTRB(
+                    AppSpacing.cardPaddingMax,
+                    AppSpacing.cardPaddingMax,
+                    AppSpacing.cardPaddingMax,
+                    hasSymbolImage ? 56 : AppSpacing.cardPaddingMax,
+                  ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -241,13 +248,16 @@ class CandidateCard extends StatelessWidget {
                   ),
                 ),
                 PositionedDirectional(
-                  // With a picture the stamp lands on the symbol, as a rubber
-                  // stamp would on a paper ballot; otherwise bottom corner.
-                  start: hasSymbolImage ? AppSpacing.xs : null,
-                  end: hasSymbolImage ? null : AppSpacing.md,
-                  top: hasSymbolImage ? 76 : null,
-                  bottom: hasSymbolImage ? null : AppSpacing.lg,
-                  child: IgnorePointer(child: _VoteStamp(visible: selected)),
+                  // In the free corner, clear of the text and the symbol.
+                  end: hasSymbolImage ? AppSpacing.sm : AppSpacing.md,
+                  bottom: hasSymbolImage ? AppSpacing.sm : AppSpacing.lg,
+                  child: IgnorePointer(
+                    child: Transform.scale(
+                      scale: hasSymbolImage ? 0.72 : 1,
+                      alignment: AlignmentDirectional.bottomEnd,
+                      child: _VoteStamp(visible: selected),
+                    ),
+                  ),
                 ),
               ],
             ),

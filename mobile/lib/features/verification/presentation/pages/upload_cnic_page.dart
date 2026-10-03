@@ -35,9 +35,8 @@ class UploadCnicPage extends ConsumerWidget {
       appBar: VoteChainAppBar(
         showBrand: true,
         showBack: true,
-        onBack: () => context.canPop()
-            ? context.pop()
-            : context.go(AuthRoutes.register),
+        onBack: () =>
+            context.canPop() ? context.pop() : context.go(AuthRoutes.register),
       ),
       body: SafeArea(
         child: SingleChildScrollView(

@@ -39,3 +39,8 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   generate: true
+
+  # Poppins, Inter and Noto Nastaliq Urdu (SIL Open Font License), bundled so the
+  # app looks the same offline; google_fonts picks these up by file name.
+  assets:
+    - assets/google_fonts/

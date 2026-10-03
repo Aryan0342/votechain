@@ -20,13 +20,25 @@ abstract final class ElectionFormatters {
   }
 
   /// `Nov 1, 2024`
-  static String date(DateTime value) => _format('MMM d, y', value);
+  static String date(DateTime value) =>
+      _format(_isUrdu ? 'd MMM y' : 'MMM d, y', value);
+
+  /// Urdu is written right to left: day first, and no comma between digits.
+  static bool get _isUrdu => Intl.getCurrentLocale().startsWith('ur');
 
   /// `Nov 1` (year omitted).
-  static String shortDate(DateTime value) => _format('MMM d', value);
+  static String shortDate(DateTime value) =>
+      _format(_isUrdu ? 'd MMM' : 'MMM d', value);
 
   /// `08:05 PM`
-  static String time(DateTime value) => _format('hh:mm a', value);
+  static String time(DateTime value) {
+    final text = _format('hh:mm a', value);
+    // Keep "08:40 PM" together as one left-to-right unit inside Urdu text.
+    if (!_isUrdu) return text;
+    final lri = String.fromCharCode(0x2066);
+    final pdi = String.fromCharCode(0x2069);
+    return '$lri$text$pdi';
+  }
 
   /// `Nov 1, 2024 • 08:00 AM`
   static String dateTime(DateTime value) => '${date(value)} • ${time(value)}';

@@ -9,7 +9,6 @@ import '../../../../shared/widgets/votechain_form_error.dart';
 import '../../../../shared/widgets/votechain_initials_avatar.dart';
 import '../../../../shared/widgets/votechain_page_header.dart';
 import '../../../../shared/widgets/votechain_primary_button.dart';
-import '../../../../shared/widgets/votechain_progress_stepper.dart';
 import '../../../../shared/widgets/votechain_secondary_button.dart';
 import '../../../../shared/widgets/votechain_state_views.dart';
 import '../../../../shared/widgets/votechain_surface_card.dart';
@@ -133,21 +132,13 @@ class _ConfirmBody extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
 
     return ListView(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.screenHorizontal,
-        vertical: AppSpacing.lg,
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.screenHorizontal,
+        AppSpacing.lg,
+        AppSpacing.screenHorizontal,
+        AppSpacing.lg + MediaQuery.viewPaddingOf(context).bottom,
       ),
       children: [
-        VoteChainProgressStepper(
-          steps: [
-            context.l10n.confirmStepIdentity,
-            context.l10n.confirmStepBallot,
-            context.l10n.confirmStepReview,
-            context.l10n.confirmStepLedger,
-          ],
-          currentIndex: 2,
-        ),
-        const SizedBox(height: AppSpacing.lg),
         VoteChainSurfaceCard(
           child: Column(
             children: [
@@ -200,12 +191,6 @@ class _ConfirmBody extends StatelessWidget {
         const SizedBox(height: AppSpacing.lg),
         const _ImportantNotice(),
         const SizedBox(height: AppSpacing.lg),
-        Text(
-          context.l10n.confirmAbout,
-          textAlign: TextAlign.center,
-          style: textTheme.bodyMedium,
-        ),
-        const SizedBox(height: AppSpacing.lg),
         if (errorMessage != null) ...[
           Center(child: VoteChainFormError(message: errorMessage!)),
           const SizedBox(height: AppSpacing.md),
@@ -232,20 +217,20 @@ class _ImportantNotice extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
-        color: AppColors.errorContainer.withValues(alpha: 0.15),
+        color: AppColors.warning.withValues(alpha: 0.08),
         borderRadius: AppRadius.cardBorder,
-        border: Border.all(color: AppColors.errorText.withValues(alpha: 0.2)),
+        border: Border.all(color: AppColors.warning.withValues(alpha: 0.3)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
             padding: const EdgeInsets.all(AppSpacing.sm),
-            decoration: const BoxDecoration(
-              color: AppColors.errorContainer,
+            decoration: BoxDecoration(
+              color: AppColors.warning.withValues(alpha: 0.15),
               borderRadius: AppRadius.defaultBorder,
             ),
-            child: const Icon(AppIcons.gavel, color: AppColors.errorText),
+            child: const Icon(AppIcons.gavel, color: AppColors.warning),
           ),
           const SizedBox(width: AppSpacing.md),
           Expanded(
@@ -255,7 +240,7 @@ class _ImportantNotice extends StatelessWidget {
                 Text(
                   context.l10n.confirmImportant,
                   style: textTheme.titleMedium?.copyWith(
-                    color: AppColors.errorText,
+                    color: AppColors.warning,
                   ),
                 ),
                 const SizedBox(height: AppSpacing.xs),

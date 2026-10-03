@@ -146,7 +146,10 @@ class _ProfileBody extends StatelessWidget {
             if (candidate.symbol != null)
               _MetaItem(
                 icon: AppIcons.flag,
-                label: context.l10n.candidateSymbol(candidate.symbol!),
+                label: context.l10n.candidateSymbol(
+                  String.fromCharCodes(
+                      [0x2066, ...candidate.symbol!.codeUnits, 0x2069]),
+                ),
               ),
           ],
         ),

@@ -1169,7 +1169,7 @@ abstract class AppLocalizations {
   /// No description provided for @ballotChoose.
   ///
   /// In en, this message translates to:
-  /// **'Choose Your Candidate'**
+  /// **'Choose your candidate'**
   String get ballotChoose;
 
   /// No description provided for @ballotSelectOne.

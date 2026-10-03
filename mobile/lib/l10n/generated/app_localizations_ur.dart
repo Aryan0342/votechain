@@ -590,7 +590,7 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String candidateSymbol(String symbol) {
-    return 'نشان: $symbol';
+    return 'انتخابی نشان: $symbol';
   }
 
   @override
@@ -614,7 +614,7 @@ class AppLocalizationsUr extends AppLocalizations {
   String get ballotChoose => 'اپنا امیدوار منتخب کریں';
 
   @override
-  String get ballotSelectOne => 'جاری رکھنے کے لیے ایک امیدوار منتخب کریں۔';
+  String get ballotSelectOne => 'آگے بڑھنے کے لیے ایک امیدوار منتخب کریں۔';
 
   @override
   String get ballotAlreadyVotedTitle => 'آپ ووٹ دے چکے ہیں';

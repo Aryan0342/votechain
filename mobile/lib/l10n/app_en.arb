@@ -319,7 +319,7 @@
   },
   "candidateViewProfile": "View Profile",
   "ballotTitle": "Ballot",
-  "ballotChoose": "Choose Your Candidate",
+  "ballotChoose": "Choose your candidate",
   "ballotSelectOne": "Select one candidate to continue.",
   "ballotAlreadyVotedTitle": "You have already voted",
   "ballotAlreadyVotedBody": "Your ballot for this election has been recorded.",

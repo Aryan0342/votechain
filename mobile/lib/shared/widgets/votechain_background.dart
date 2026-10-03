@@ -73,24 +73,30 @@ class VoteChainSecurityFooter extends StatelessWidget {
 
     return Opacity(
       opacity: 0.6,
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(
-            Icons.verified_user_outlined,
-            size: AppSpacing.sm + AppSpacing.xs,
-            color: textTheme.labelMedium?.color,
-          ),
-          const SizedBox(width: AppSpacing.sm),
-          Flexible(
-            child: Text(
-              message ??
-                  'Your data is encrypted and secured using blockchain technology.',
-              textAlign: TextAlign.center,
-              style: textTheme.labelMedium,
+      // Icon and text as one centered paragraph, so the icon stays next to
+      // the text even when it wraps onto two lines.
+      child: Text.rich(
+        TextSpan(
+          children: [
+            WidgetSpan(
+              alignment: PlaceholderAlignment.middle,
+              child: Padding(
+                padding: const EdgeInsets.only(right: AppSpacing.sm),
+                child: Icon(
+                  Icons.verified_user_outlined,
+                  size: AppSpacing.sm + AppSpacing.xs,
+                  color: textTheme.labelMedium?.color,
+                ),
+              ),
             ),
-          ),
-        ],
+            TextSpan(
+              text: message ??
+                  'Your data is encrypted and secured using blockchain technology.',
+            ),
+          ],
+        ),
+        textAlign: TextAlign.center,
+        style: textTheme.labelMedium,
       ),
     );
   }

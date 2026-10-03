@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../shared/widgets/votechain_page_header.dart';
 import '../../../../shared/widgets/votechain_primary_button.dart';
@@ -21,7 +22,7 @@ import '../providers/election_providers.dart';
 import '../widgets/election_bottom_bar.dart';
 
 /// Digital Vote Receipt — proof that the ballot was recorded on the
-/// tamper-evident VoteChain ledger (SHA-256 hash chain).
+/// VoteChain ledger, with a link to verify the Ethereum transaction.
 class VoteReceiptPage extends ConsumerWidget {
   const VoteReceiptPage({
     super.key,
@@ -67,13 +68,16 @@ class _ReceiptBody extends StatelessWidget {
 
   final VoteReceipt receipt;
 
-  Future<void> _copyHash(BuildContext context) async {
-    await Clipboard.setData(ClipboardData(text: receipt.receiptHash));
-    if (!context.mounted) return;
+  Future<void> _openExplorer(BuildContext context, String link) async {
+    final opened = await launchUrl(
+      Uri.parse(link),
+      mode: LaunchMode.externalApplication,
+    );
+    if (opened || !context.mounted) return;
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
-        const SnackBar(content: Text('Receipt hash copied to clipboard')),
+        const SnackBar(content: Text('Could not open Etherscan')),
       );
   }
 
@@ -222,74 +226,51 @@ class _ReceiptBody extends StatelessWidget {
                         ),
                       ],
                     ),
-                    _ReceiptField(
-                      label: 'Receipt Hash (SHA-256)',
-                      child: Container(
-                        padding: const EdgeInsets.only(
-                          left: AppSpacing.sm + AppSpacing.xs,
-                          top: AppSpacing.xs,
-                          bottom: AppSpacing.xs,
-                        ),
-                        decoration: BoxDecoration(
-                          color: AppColors.surfaceContainerLowest,
-                          borderRadius: AppRadius.defaultBorder,
-                          border: Border.all(color: AppColors.borderSubtle),
-                        ),
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: SelectableText(
-                                receipt.receiptHash,
-                                style: hashStyle,
-                              ),
-                            ),
-                            IconButton(
-                              tooltip: 'Copy receipt hash',
-                              icon: const Icon(
-                                AppIcons.contentCopy,
-                                color: AppColors.primaryDisplay,
-                                size: AppSpacing.lg - 4,
-                              ),
-                              onPressed: () => _copyHash(context),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
                     if (receipt.txHash != null)
                       _ReceiptField(
                         label: 'Ethereum Transaction (Sepolia)',
-                        child: Row(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Expanded(
-                              child: SelectableText(
-                                receipt.txHash!,
-                                style: hashStyle,
-                              ),
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: SelectableText(
+                                    receipt.txHash!,
+                                    style: hashStyle,
+                                  ),
+                                ),
+                                if (receipt.explorerUrl != null)
+                                  IconButton(
+                                    tooltip: 'Copy Etherscan link',
+                                    icon: const Icon(
+                                      AppIcons.contentCopy,
+                                      color: AppColors.primaryDisplay,
+                                      size: AppSpacing.lg - 4,
+                                    ),
+                                    onPressed: () => _copyLink(
+                                      context,
+                                      receipt.explorerUrl!,
+                                    ),
+                                  ),
+                              ],
                             ),
                             if (receipt.explorerUrl != null)
-                              IconButton(
-                                tooltip: 'Copy Etherscan link',
+                              TextButton.icon(
+                                onPressed: () => _openExplorer(
+                                  context,
+                                  receipt.explorerUrl!,
+                                ),
                                 icon: const Icon(
                                   AppIcons.link,
                                   color: AppColors.primaryDisplay,
                                   size: AppSpacing.lg - 4,
                                 ),
-                                onPressed: () =>
-                                    _copyLink(context, receipt.explorerUrl!),
+                                label: const Text('Verify on Etherscan'),
                               ),
                           ],
                         ),
                       ),
-                    _ReceiptField(
-                      label: 'Previous Hash',
-                      child: Text(
-                        ElectionFormatters.truncateHash(receipt.previousHash),
-                        style: hashStyle.copyWith(
-                          color: AppColors.textSecondary,
-                        ),
-                      ),
-                    ),
                     _ReceiptField(
                       label: 'Receipt ID',
                       isLast: true,
@@ -318,9 +299,9 @@ class _ReceiptBody extends StatelessWidget {
             const SizedBox(width: AppSpacing.sm),
             Expanded(
               child: Text(
-                'Each receipt hash is chained to the previous one, forming a '
-                'tamper-evident vote ledger. Keep this hash to verify your '
-                'vote was counted.',
+                'Your vote is recorded on the Ethereum blockchain and cannot be '
+                'changed by anyone. Tap "Verify on Etherscan" to check it '
+                'yourself.',
                 style: textTheme.labelMedium,
               ),
             ),

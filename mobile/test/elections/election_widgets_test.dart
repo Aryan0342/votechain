@@ -1,3 +1,5 @@
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:votechain_mobile/l10n/generated/app_localizations.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -45,6 +47,14 @@ Future<GoRouter> pumpElectionsApp(
       ],
       child: MaterialApp.router(
         theme: AppTheme.dark,
+        locale: const Locale('en'),
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
         routerConfig: router,
       ),
     ),
@@ -242,7 +252,7 @@ void main() {
       await tester.pump();
 
       expect(
-        find.text('Voting is not open for this election'),
+        find.text('Voting is not open for this election.'),
         findsOneWidget,
       );
       expect(find.text('Confirm Vote'), findsOneWidget);
@@ -273,7 +283,7 @@ void main() {
         ElectionsRoutes.receipt('e1'),
       );
       expect(
-        find.text('You have already voted in this election'),
+        find.text('You have already voted in this election.'),
         findsOneWidget,
       );
     });

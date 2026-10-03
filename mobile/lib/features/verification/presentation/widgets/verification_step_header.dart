@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../../../../theme/app_colors.dart';
 import '../../../../theme/app_radius.dart';
 import '../../../../theme/app_spacing.dart';
+import '../../../../l10n/l10n.dart';
+import '../../../../theme/app_typography.dart';
 
 /// Step 2 of 4 progress header for identity verification.
 class VerificationStepHeader extends StatelessWidget {
@@ -10,12 +12,13 @@ class VerificationStepHeader extends StatelessWidget {
     super.key,
     this.currentStep = 2,
     this.totalSteps = 4,
-    this.stepLabel = 'Identity Verification',
+    this.stepLabel,
   });
 
   final int currentStep;
   final int totalSteps;
-  final String stepLabel;
+  /// Defaults to the translated "Identity Verification".
+  final String? stepLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -41,15 +44,15 @@ class VerificationStepHeader extends StatelessWidget {
                 ),
               ),
               child: Text(
-                'STEP $currentStep OF $totalSteps'.toUpperCase(),
+                context.l10n.stepOf(currentStep, totalSteps),
                 style: textTheme.labelMedium?.copyWith(
                   color: AppColors.primaryDisplay,
-                  letterSpacing: 1,
+                  letterSpacing: context.tracking(1),
                 ),
               ),
             ),
             Text(
-              stepLabel,
+              stepLabel ?? context.l10n.verifyStepLabel,
               style: textTheme.labelMedium?.copyWith(
                 color: AppColors.onSurfaceVariant,
               ),

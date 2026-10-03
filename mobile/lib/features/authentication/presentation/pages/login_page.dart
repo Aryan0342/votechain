@@ -19,6 +19,7 @@ import '../../data/auth_assets.dart';
 import '../../../verification/presentation/verification_restore_navigation.dart';
 import '../auth_routes.dart';
 import '../providers/auth_controllers.dart';
+import '../../../../l10n/l10n.dart';
 
 /// Login screen — authenticates against the VoteChain backend API.
 class LoginPage extends ConsumerWidget {
@@ -59,17 +60,16 @@ class LoginPage extends ConsumerWidget {
                         ),
                       ),
                       const SizedBox(height: AppSpacing.lg),
-                      const VoteChainPageHeader(
-                        title: 'Welcome Back',
-                        subtitle:
-                            'Login to continue your secure voting journey.',
+                      VoteChainPageHeader(
+                        title: context.l10n.loginTitle,
+                        subtitle: context.l10n.loginSubtitle,
                         maxSubtitleWidth: double.infinity,
                       ),
                       const SizedBox(height: AppSpacing.xl),
                       VoteChainFormErrorBlock(message: state.generalError),
                       VoteChainTextField(
-                        label: 'Email or CNIC',
-                        hint: 'Enter your credentials',
+                        label: context.l10n.identifierLabel,
+                        hint: context.l10n.identifierHint,
                         icon: AppIcons.badge,
                         onChanged: controller.setIdentifier,
                         keyboardType: TextInputType.emailAddress,
@@ -81,7 +81,7 @@ class LoginPage extends ConsumerWidget {
                       ),
                       const SizedBox(height: AppSpacing.md),
                       VoteChainPasswordField(
-                        label: 'Password',
+                        label: context.l10n.passwordLabel,
                         hint: '••••••••',
                         onChanged: controller.setPassword,
                         textInputAction: TextInputAction.done,
@@ -111,7 +111,7 @@ class LoginPage extends ConsumerWidget {
                                 ),
                                 Flexible(
                                   child: Text(
-                                    'Remember Me',
+                                    context.l10n.rememberMe,
                                     style: textTheme.bodySmall?.copyWith(
                                       color: AppColors.onSurfaceVariant,
                                     ),
@@ -132,7 +132,7 @@ class LoginPage extends ConsumerWidget {
                               onPressed: () =>
                                   context.push(AuthRoutes.forgotPassword),
                               child: Text(
-                                'Forgot Password?',
+                                context.l10n.forgotPasswordLink,
                                 textAlign: TextAlign.end,
                                 style: textTheme.bodySmall?.copyWith(
                                   color: AppColors.primaryDisplay,
@@ -144,10 +144,10 @@ class LoginPage extends ConsumerWidget {
                       ),
                       const SizedBox(height: AppSpacing.lg),
                       VoteChainPrimaryButton(
-                        label: 'Login',
+                        label: context.l10n.loginButton,
                         icon: AppIcons.arrowForward,
                         isLoading: state.isSubmitting,
-                        loadingLabel: 'Securing Connection...',
+                        loadingLabel: context.l10n.loginLoading,
                         onPressed: () async {
                           final ok = await controller.submit();
                           if (ok && context.mounted) {
@@ -164,8 +164,8 @@ class LoginPage extends ConsumerWidget {
                       ),
                       const SizedBox(height: AppSpacing.lg),
                       VoteChainInlineLink(
-                        prefix: "Don't have an account? ",
-                        linkText: 'Register',
+                        prefix: context.l10n.noAccountPrefix,
+                        linkText: context.l10n.registerLink,
                         alignLinkToBaseline: true,
                         onTap: () => context.push(AuthRoutes.register),
                       ),

@@ -8,6 +8,8 @@ import '../../../../theme/app_radius.dart';
 import '../../../../theme/app_spacing.dart';
 import '../../../../theme/app_theme_extensions.dart';
 import '../../domain/entities/candidate.dart';
+import '../../../../l10n/l10n.dart';
+import '../../../../theme/app_typography.dart';
 
 /// Selectable ballot card — Stitch "Choose Your Candidate".
 ///
@@ -37,7 +39,9 @@ class CandidateCard extends StatelessWidget {
     return Semantics(
       selected: selected,
       button: true,
-      label: '${candidate.name}${selected ? ', selected' : ''}',
+      label: selected
+          ? context.l10n.candidateSelectedSemantics(candidate.name)
+          : candidate.name,
       child: AnimatedContainer(
         duration: AppAnimations.cardSelection,
         curve: AppAnimations.standard,
@@ -89,7 +93,7 @@ class CandidateCard extends StatelessWidget {
                       candidate.party!.toUpperCase(),
                       style: textTheme.labelLarge?.copyWith(
                         color: AppColors.primaryDisplay,
-                        letterSpacing: 1,
+                        letterSpacing: context.tracking(1),
                       ),
                     ),
                   ],
@@ -104,7 +108,7 @@ class CandidateCard extends StatelessWidget {
                   if (candidate.symbol != null) ...[
                     const SizedBox(height: AppSpacing.xs),
                     Text(
-                      'Symbol: ${candidate.symbol}',
+                      context.l10n.candidateSymbol(candidate.symbol!),
                       style: textTheme.labelMedium,
                     ),
                   ],
@@ -129,7 +133,7 @@ class CandidateCard extends StatelessWidget {
                           minimumSize: const Size(0, AppSpacing.touchTargetMin),
                           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                         ),
-                        child: const Text('View Profile'),
+                        child: Text(context.l10n.candidateViewProfile),
                       ),
                       const Spacer(),
                       Icon(

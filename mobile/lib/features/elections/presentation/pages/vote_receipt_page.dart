@@ -20,6 +20,8 @@ import '../elections_routes.dart';
 import '../formatters/election_formatters.dart';
 import '../providers/election_providers.dart';
 import '../widgets/election_bottom_bar.dart';
+import '../../../../l10n/l10n.dart';
+import '../../../../theme/app_typography.dart';
 
 /// Digital Vote Receipt — proof that the ballot was recorded on the
 /// VoteChain ledger, with a link to verify the Ethereum transaction.
@@ -42,7 +44,7 @@ class VoteReceiptPage extends ConsumerWidget {
         : ref.watch(voteReceiptProvider(electionId));
 
     return Scaffold(
-      appBar: const VoteChainAppBar(showBack: true, centerTitle: 'Receipt'),
+      appBar: VoteChainAppBar(showBack: true, centerTitle: context.l10n.receiptTitle),
       body: receipt.when(
         loading: () => const VoteChainLoadingView(),
         error: (error, _) => VoteChainMessageView.error(
@@ -54,7 +56,7 @@ class VoteReceiptPage extends ConsumerWidget {
       bottomNavigationBar: ElectionBottomBar(
         children: [
           VoteChainPrimaryButton(
-            label: 'Back to Elections',
+            label: context.l10n.receiptBack,
             onPressed: () => context.go(ElectionsRoutes.list),
           ),
         ],
@@ -77,7 +79,7 @@ class _ReceiptBody extends StatelessWidget {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
-        const SnackBar(content: Text('Could not open Etherscan')),
+        SnackBar(content: Text(context.l10n.receiptOpenFailed)),
       );
   }
 
@@ -87,7 +89,7 @@ class _ReceiptBody extends StatelessWidget {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
-        const SnackBar(content: Text('Etherscan link copied to clipboard')),
+        SnackBar(content: Text(context.l10n.receiptLinkCopied)),
       );
   }
 
@@ -106,7 +108,7 @@ class _ReceiptBody extends StatelessWidget {
       ),
       children: [
         Text(
-          'Voting Receipt',
+          context.l10n.receiptHeading,
           textAlign: TextAlign.center,
           style: textTheme.displayMedium,
         ),
@@ -126,8 +128,8 @@ class _ReceiptBody extends StatelessWidget {
             Flexible(
               child: Text(
                 receipt.txHash != null
-                    ? 'Recorded on the Ethereum blockchain'
-                    : 'Recorded on the VoteChain ledger',
+                    ? context.l10n.receiptOnChain
+                    : context.l10n.receiptOnLedger,
                 textAlign: TextAlign.center,
                 style: textTheme.bodySmall?.copyWith(
                   color: AppColors.onSurfaceVariant,
@@ -166,9 +168,9 @@ class _ReceiptBody extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'RECEIPT ISSUER',
+                                context.l10n.receiptIssuer.toUpperCase(),
                                 style: textTheme.labelMedium?.copyWith(
-                                  letterSpacing: 1.5,
+                                  letterSpacing: context.tracking(1.5),
                                 ),
                               ),
                               const SizedBox(height: AppSpacing.xs),
@@ -181,8 +183,8 @@ class _ReceiptBody extends StatelessWidget {
                             ],
                           ),
                         ),
-                        const VoteChainStatusBadge(
-                          label: 'Confirmed',
+                        VoteChainStatusBadge(
+                          label: context.l10n.receiptConfirmed,
                           color: AppColors.primaryDisplay,
                           icon: AppIcons.checkCircleFilled,
                         ),
@@ -190,14 +192,14 @@ class _ReceiptBody extends StatelessWidget {
                     ),
                     const SizedBox(height: AppSpacing.lg),
                     _ReceiptField(
-                      label: 'Election',
+                      label: context.l10n.receiptElection,
                       child: Text(
                         receipt.electionTitle,
                         style: textTheme.titleMedium,
                       ),
                     ),
                     _ReceiptField(
-                      label: 'Candidate',
+                      label: context.l10n.receiptCandidate,
                       child: Text(
                         party == null
                             ? receipt.candidateName
@@ -209,7 +211,7 @@ class _ReceiptBody extends StatelessWidget {
                       children: [
                         Expanded(
                           child: _ReceiptField(
-                            label: 'Receipt No.',
+                            label: context.l10n.receiptNumber,
                             child: Text(
                               '#${receipt.sequence}',
                               style: textTheme.titleMedium,
@@ -219,7 +221,7 @@ class _ReceiptBody extends StatelessWidget {
                         Expanded(
                           flex: 2,
                           child: _ReceiptField(
-                            label: 'Cast At',
+                            label: context.l10n.receiptCastAt,
                             child: Text(
                               ElectionFormatters.dateTime(receipt.castAt),
                               style: textTheme.bodySmall,
@@ -230,7 +232,7 @@ class _ReceiptBody extends StatelessWidget {
                     ),
                     if (receipt.txHash != null)
                       _ReceiptField(
-                        label: 'Ethereum Transaction (Sepolia)',
+                        label: context.l10n.receiptTransaction,
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -244,7 +246,7 @@ class _ReceiptBody extends StatelessWidget {
                                 ),
                                 if (receipt.explorerUrl != null)
                                   IconButton(
-                                    tooltip: 'Copy Etherscan link',
+                                    tooltip: context.l10n.receiptCopyLink,
                                     icon: const Icon(
                                       AppIcons.contentCopy,
                                       color: AppColors.primaryDisplay,
@@ -268,13 +270,13 @@ class _ReceiptBody extends StatelessWidget {
                                   color: AppColors.primaryDisplay,
                                   size: AppSpacing.lg - 4,
                                 ),
-                                label: const Text('Verify on Etherscan'),
+                                label: Text(context.l10n.receiptVerify),
                               ),
                           ],
                         ),
                       ),
                     _ReceiptField(
-                      label: 'Receipt ID',
+                      label: context.l10n.receiptId,
                       isLast: true,
                       child: Text(
                         receipt.receiptId,
@@ -301,9 +303,7 @@ class _ReceiptBody extends StatelessWidget {
             const SizedBox(width: AppSpacing.sm),
             Expanded(
               child: Text(
-                'Your vote is recorded on the Ethereum blockchain and cannot be '
-                'changed by anyone. Tap "Verify on Etherscan" to check it '
-                'yourself.',
+                context.l10n.receiptFooter,
                 style: textTheme.labelMedium,
               ),
             ),
@@ -335,7 +335,7 @@ class _ReceiptField extends StatelessWidget {
           Text(
             label.toUpperCase(),
             style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                  letterSpacing: 1,
+                  letterSpacing: context.tracking(1),
                 ),
           ),
           const SizedBox(height: AppSpacing.xs),

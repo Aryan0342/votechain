@@ -4,6 +4,8 @@ import '../../../../theme/app_colors.dart';
 import '../../../../theme/app_radius.dart';
 import '../../../../theme/app_spacing.dart';
 import '../../domain/entities/face_processing_step.dart';
+import '../../../../l10n/l10n.dart';
+import '../../../../theme/app_typography.dart';
 
 /// Face processing pipeline step row.
 class FaceProcessingStepTile extends StatelessWidget {
@@ -160,11 +162,11 @@ class FaceProcessingRing extends StatelessWidget {
                 ),
                 const SizedBox(height: AppSpacing.xs),
                 Text(
-                  'CURRENT PROGRESS',
+                  context.l10n.faceProgressLabel,
                   textAlign: TextAlign.center,
                   style: textTheme.labelMedium?.copyWith(
                     color: AppColors.onSurfaceVariant,
-                    letterSpacing: 1,
+                    letterSpacing: context.tracking(1),
                     height: 1.2,
                   ),
                 ),
@@ -199,9 +201,7 @@ class FacePrivacyNote extends StatelessWidget {
           const SizedBox(width: AppSpacing.md),
           Expanded(
             child: Text(
-              'Your CNIC photos and selfie are compressed on your device and '
-              'sent over a secure connection for administrator review. They '
-              'are never written to the blockchain.',
+              context.l10n.facePrivacyNote,
               style: textTheme.bodySmall?.copyWith(
                 color: AppColors.onSurfaceVariant,
                 height: 1.5,

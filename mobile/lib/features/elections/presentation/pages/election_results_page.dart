@@ -11,6 +11,7 @@ import '../../../../theme/app_spacing.dart';
 import '../../domain/entities/election_results.dart';
 import '../formatters/election_formatters.dart';
 import '../providers/election_providers.dart';
+import '../../../../l10n/l10n.dart';
 
 /// Results for an ended/closed election — votes and share per candidate.
 class ElectionResultsPage extends ConsumerWidget {
@@ -25,7 +26,7 @@ class ElectionResultsPage extends ConsumerWidget {
     final title = ref.watch(electionDetailProvider(electionId)).valueOrNull?.title;
 
     return Scaffold(
-      appBar: const VoteChainAppBar(showBack: true, centerTitle: 'Results'),
+      appBar: VoteChainAppBar(showBack: true, centerTitle: context.l10n.resultsTitle),
       body: results.when(
         loading: () => const VoteChainLoadingView(),
         error: (error, _) => VoteChainMessageView.error(
@@ -56,7 +57,7 @@ class _ResultsBody extends StatelessWidget {
         vertical: AppSpacing.lg,
       ),
       children: [
-        Text(title ?? 'Election Results', style: textTheme.displayMedium),
+        Text(title ?? context.l10n.homeElectionResults, style: textTheme.displayMedium),
         const SizedBox(height: AppSpacing.sm),
         Row(
           children: [
@@ -67,8 +68,7 @@ class _ResultsBody extends StatelessWidget {
             ),
             const SizedBox(width: AppSpacing.sm),
             Text(
-              '${results.totalVotes} '
-              '${results.totalVotes == 1 ? 'vote' : 'votes'} cast',
+              context.l10n.resultsVotesCast(results.totalVotes),
               style: textTheme.bodyMedium?.copyWith(
                 color: AppColors.onSurfaceVariant,
               ),
@@ -77,8 +77,8 @@ class _ResultsBody extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.lg),
         if (results.candidates.isEmpty)
-          const VoteChainMessageView(
-            message: 'No results are available for this election.',
+          VoteChainMessageView(
+            message: context.l10n.resultsEmpty,
             icon: AppIcons.barChart,
             iconColor: AppColors.textSecondary,
           )
@@ -137,7 +137,7 @@ class _ResultRow extends StatelessWidget {
                   style: textTheme.titleMedium?.copyWith(color: color),
                 ),
                 Text(
-                  '${result.votes} ${result.votes == 1 ? 'vote' : 'votes'}',
+                  context.l10n.resultsVotes(result.votes),
                   style: textTheme.labelMedium,
                 ),
               ],
@@ -152,7 +152,7 @@ class _ResultRow extends StatelessWidget {
             minHeight: AppSpacing.sm,
             color: color,
             backgroundColor: AppColors.surfaceContainerHigh,
-            semanticsLabel: '${result.name} share',
+            semanticsLabel: context.l10n.resultsShare(result.name),
             semanticsValue: ElectionFormatters.percentage(result.percentage),
           ),
         ),

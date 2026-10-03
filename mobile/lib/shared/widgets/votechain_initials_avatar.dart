@@ -65,8 +65,8 @@ class VoteChainInitialsAvatar extends StatelessWidget {
             ),
           ),
           if (showCheck)
-            Positioned(
-              right: -2,
+            PositionedDirectional(
+              end: -2,
               bottom: -2,
               child: Container(
                 width: badgeSize,

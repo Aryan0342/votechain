@@ -18,6 +18,8 @@ import '../providers/verification_providers.dart';
 import '../../../verification/presentation/verification_routes.dart';
 import '../../../face_registration/presentation/face_registration_routes.dart';
 import '../widgets/verification_step_header.dart';
+import '../../../../l10n/l10n.dart';
+import '../../../../l10n/error_messages.dart';
 
 /// Review OCR-extracted CNIC fields before admin submission.
 class ReviewExtractedInfoPage extends ConsumerWidget {
@@ -35,7 +37,7 @@ class ReviewExtractedInfoPage extends ConsumerWidget {
         backgroundColor: AppColors.surfaceContainerLowest,
         body: Center(
           child: VoteChainPrimaryButton(
-            label: 'Return to Upload',
+            label: context.l10n.reviewReturn,
             onPressed: () => context.go(VerificationRoutes.uploadCnic),
           ),
         ),
@@ -63,12 +65,12 @@ class ReviewExtractedInfoPage extends ConsumerWidget {
                   const VerificationStepHeader(),
                   const SizedBox(height: AppSpacing.xl),
                   Text(
-                    'Confirm Your Information',
+                    context.l10n.reviewTitle,
                     style: textTheme.headlineMedium,
                   ),
                   const SizedBox(height: AppSpacing.sm),
                   Text(
-                    'Our AI extracted the following details from your CNIC. Please verify them against your physical document.',
+                    context.l10n.reviewBody,
                     style: textTheme.bodyMedium?.copyWith(
                       color: AppColors.onSurfaceVariant,
                     ),
@@ -101,7 +103,7 @@ class ReviewExtractedInfoPage extends ConsumerWidget {
                                   ),
                                   const SizedBox(width: AppSpacing.sm),
                                   Text(
-                                    'Document Analysis',
+                                    context.l10n.reviewAnalysis,
                                     style: textTheme.labelLarge,
                                   ),
                                 ],
@@ -122,7 +124,7 @@ class ReviewExtractedInfoPage extends ConsumerWidget {
                                 ),
                                 child: Text.rich(
                                   TextSpan(
-                                    text: 'OCR Confidence: ',
+                                    text: context.l10n.reviewOcr,
                                     style: textTheme.labelMedium?.copyWith(
                                       color: AppColors.onSurfaceVariant,
                                     ),
@@ -146,26 +148,26 @@ class ReviewExtractedInfoPage extends ConsumerWidget {
                           child: Column(
                             children: [
                               VoteChainReadOnlyField(
-                                label: 'Full Name',
+                                label: context.l10n.fullNameLabel,
                                 value: extraction.fullName,
                                 onEdit: () => _showEditDialog(
                                   context,
                                   ref,
                                   extraction,
-                                  'Full Name',
+                                  context.l10n.fullNameLabel,
                                   extraction.fullName,
                                   (v) => extraction.copyWith(fullName: v),
                                 ),
                               ),
                               const SizedBox(height: AppSpacing.lg),
                               VoteChainReadOnlyField(
-                                label: 'CNIC Number',
+                                label: context.l10n.fieldCnic,
                                 value: extraction.cnicNumber,
                                 onEdit: () => _showEditDialog(
                                   context,
                                   ref,
                                   extraction,
-                                  'CNIC Number',
+                                  context.l10n.fieldCnic,
                                   extraction.cnicNumber,
                                   (v) => extraction.copyWith(cnicNumber: v),
                                 ),
@@ -175,13 +177,13 @@ class ReviewExtractedInfoPage extends ConsumerWidget {
                                 children: [
                                   Expanded(
                                     child: VoteChainReadOnlyField(
-                                      label: 'Date of Birth',
+                                      label: context.l10n.fieldDob,
                                       value: extraction.dateOfBirth,
                                       onEdit: () => _showEditDialog(
                                         context,
                                         ref,
                                         extraction,
-                                        'Date of Birth',
+                                        context.l10n.fieldDob,
                                         extraction.dateOfBirth,
                                         (v) => extraction.copyWith(dateOfBirth: v),
                                       ),
@@ -190,13 +192,13 @@ class ReviewExtractedInfoPage extends ConsumerWidget {
                                   const SizedBox(width: AppSpacing.lg),
                                   Expanded(
                                     child: VoteChainReadOnlyField(
-                                      label: 'Gender',
+                                      label: context.l10n.fieldGender,
                                       value: extraction.gender,
                                       onEdit: () => _showEditDialog(
                                         context,
                                         ref,
                                         extraction,
-                                        'Gender',
+                                        context.l10n.fieldGender,
                                         extraction.gender,
                                         (v) => extraction.copyWith(gender: v),
                                       ),
@@ -209,13 +211,13 @@ class ReviewExtractedInfoPage extends ConsumerWidget {
                                 children: [
                                   Expanded(
                                     child: VoteChainReadOnlyField(
-                                      label: "Father's/Husband's Name",
+                                      label: context.l10n.fieldFather,
                                       value: extraction.fatherName,
                                       onEdit: () => _showEditDialog(
                                         context,
                                         ref,
                                         extraction,
-                                        "Father's/Husband's Name",
+                                        context.l10n.fieldFather,
                                         extraction.fatherName,
                                         (v) => extraction.copyWith(fatherName: v),
                                       ),
@@ -224,13 +226,13 @@ class ReviewExtractedInfoPage extends ConsumerWidget {
                                   const SizedBox(width: AppSpacing.lg),
                                   Expanded(
                                     child: VoteChainReadOnlyField(
-                                      label: 'Issue Date',
+                                      label: context.l10n.fieldIssue,
                                       value: extraction.issueDate,
                                       onEdit: () => _showEditDialog(
                                         context,
                                         ref,
                                         extraction,
-                                        'Issue Date',
+                                        context.l10n.fieldIssue,
                                         extraction.issueDate,
                                         (v) => extraction.copyWith(issueDate: v),
                                       ),
@@ -240,13 +242,13 @@ class ReviewExtractedInfoPage extends ConsumerWidget {
                               ),
                               const SizedBox(height: AppSpacing.lg),
                               VoteChainReadOnlyField(
-                                label: 'Expiry Date',
+                                label: context.l10n.fieldExpiry,
                                 value: extraction.expiryDate,
                                 onEdit: () => _showEditDialog(
                                   context,
                                   ref,
                                   extraction,
-                                  'Expiry Date',
+                                  context.l10n.fieldExpiry,
                                   extraction.expiryDate,
                                   (v) => extraction.copyWith(expiryDate: v),
                                 ),
@@ -276,7 +278,7 @@ class ReviewExtractedInfoPage extends ConsumerWidget {
                         const SizedBox(width: AppSpacing.md),
                         Expanded(
                           child: Text(
-                            'If any information is incorrect, please edit before continuing. This data will be cryptographically hashed and linked to your biometric identity.',
+                            context.l10n.reviewNote,
                             style: textTheme.bodySmall?.copyWith(
                               color: AppColors.onSurfaceVariant,
                             ),
@@ -288,7 +290,7 @@ class ReviewExtractedInfoPage extends ConsumerWidget {
                   if (state.errorMessage != null) ...[
                     const SizedBox(height: AppSpacing.md),
                     Text(
-                      state.errorMessage!,
+                      context.localize(state.errorMessage!),
                       style: textTheme.labelMedium?.copyWith(
                         color: AppColors.error,
                       ),
@@ -296,7 +298,7 @@ class ReviewExtractedInfoPage extends ConsumerWidget {
                   ],
                   const SizedBox(height: AppSpacing.xl),
                   VoteChainPrimaryButton(
-                    label: 'Continue to Verification',
+                    label: context.l10n.reviewContinue,
                     icon: AppIcons.arrowForward,
                     isLoading: state.isSubmitting,
                     onPressed: () async {
@@ -308,7 +310,7 @@ class ReviewExtractedInfoPage extends ConsumerWidget {
                   ),
                   const SizedBox(height: AppSpacing.md),
                   VoteChainSecondaryButton(
-                    label: 'Back',
+                    label: context.l10n.commonBack,
                     onPressed: () => context.go(VerificationRoutes.uploadCnic),
                   ),
                   const SizedBox(height: AppSpacing.lg),
@@ -333,7 +335,7 @@ class ReviewExtractedInfoPage extends ConsumerWidget {
     final result = await showDialog<String>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text('Edit $fieldLabel'),
+        title: Text(context.l10n.reviewEditTitle(fieldLabel)),
         content: TextField(
           controller: controller,
           autofocus: true,
@@ -341,11 +343,11 @@ class ReviewExtractedInfoPage extends ConsumerWidget {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Cancel'),
+            child: Text(context.l10n.commonCancel),
           ),
           TextButton(
             onPressed: () => Navigator.of(context).pop(controller.text),
-            child: const Text('Save'),
+            child: Text(context.l10n.commonSave),
           ),
         ],
       ),

@@ -1,3 +1,4 @@
+import 'package:votechain_mobile/l10n/generated/app_localizations_en.dart';
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -316,15 +317,19 @@ void main() {
   group('ElectionFormatters', () {
     test('timing copy per phase', () {
       expect(
-        ElectionFormatters.timing(buildElection(), testNow),
+        ElectionFormatters.timing(AppLocalizationsEn(), buildElection(), testNow),
         'Ends in 14h 20m',
       );
       expect(
-        ElectionFormatters.duration(const Duration(days: 2, hours: 3)),
+        ElectionFormatters.duration(
+          AppLocalizationsEn(),
+          const Duration(days: 2, hours: 3),
+        ),
         '2d 3h',
       );
       expect(
         ElectionFormatters.timing(
+          AppLocalizationsEn(),
           buildElection(phase: ElectionPhase.closed),
           testNow,
         ),

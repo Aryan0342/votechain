@@ -19,6 +19,7 @@ import '../../../../theme/app_spacing.dart';
 import '../../data/auth_assets.dart';
 import '../auth_routes.dart';
 import '../providers/auth_controllers.dart';
+import '../../../../l10n/l10n.dart';
 
 /// Forgot password — mock reset link flow.
 class ForgotPasswordPage extends ConsumerWidget {
@@ -61,17 +62,16 @@ class ForgotPasswordPage extends ConsumerWidget {
                     ),
                   ),
                   const SizedBox(height: AppSpacing.lg),
-                  const VoteChainPageHeader(
-                    title: 'Forgot Password?',
-                    subtitle:
-                        "Enter your registered email address or CNIC. We'll send you a secure password reset link.",
+                  VoteChainPageHeader(
+                    title: context.l10n.forgotTitle,
+                    subtitle: context.l10n.forgotSubtitle,
                     maxSubtitleWidth: 360,
                   ),
                   const SizedBox(height: AppSpacing.xl),
                   VoteChainFormErrorBlock(message: state.errorMessage),
                   VoteChainTextField(
-                    label: 'Email or CNIC',
-                    hint: 'e.g. john@example.com',
+                    label: context.l10n.identifierLabel,
+                    hint: context.l10n.forgotHint,
                     icon: AppIcons.mail,
                     onChanged: controller.setIdentifier,
                     keyboardType: TextInputType.emailAddress,
@@ -79,15 +79,15 @@ class ForgotPasswordPage extends ConsumerWidget {
                   ),
                   const SizedBox(height: AppSpacing.lg),
                   VoteChainPrimaryButton(
-                    label: 'Send Reset Link',
+                    label: context.l10n.sendResetLink,
                     icon: AppIcons.send,
                     isLoading: state.isSubmitting,
-                    loadingLabel: 'Sending...',
+                    loadingLabel: context.l10n.sendingLabel,
                     onPressed: () => controller.submit(),
                   ),
                   const SizedBox(height: AppSpacing.md),
                   VoteChainTextButton(
-                    label: 'Back to Login',
+                    label: context.l10n.backToLogin,
                     expanded: true,
                     onPressed: () => context.go(AuthRoutes.login),
                   ),
@@ -99,8 +99,8 @@ class ForgotPasswordPage extends ConsumerWidget {
                 left: AppSpacing.screenHorizontal,
                 right: AppSpacing.screenHorizontal,
                 bottom: AppSpacing.lg,
-                child: const VoteChainSuccessBanner(
-                  message: 'Password reset link sent successfully.',
+                child: VoteChainSuccessBanner(
+                  message: context.l10n.resetLinkSent,
                 ),
               ),
           ],

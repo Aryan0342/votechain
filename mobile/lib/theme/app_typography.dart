@@ -6,6 +6,13 @@ import 'app_colors.dart';
 /// VoteChain typography tokens — Poppins headings, Inter body.
 ///
 /// Stitch scale from [docs/STITCH_ANALYSIS.md]; maps to M3 [TextTheme] roles.
+/// `context.tracking(1.2)`: letter spacing that is dropped for Urdu, whose
+/// letters join into each other and break apart when spaced.
+extension AppTypographyContext on BuildContext {
+  double tracking(double value) =>
+      AppTypography.isUrdu(Localizations.localeOf(this)) ? 0 : value;
+}
+
 abstract final class AppTypography {
   /// Urdu is set in Noto Nastaliq Urdu. Nastaliq has tall, stacked glyphs, so
   /// it needs a larger size and generous line height, and letter spacing must

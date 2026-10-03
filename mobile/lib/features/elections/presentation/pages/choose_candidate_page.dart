@@ -15,6 +15,7 @@ import '../elections_routes.dart';
 import '../providers/election_providers.dart';
 import '../widgets/candidate_card.dart';
 import '../widgets/election_bottom_bar.dart';
+import '../../../../l10n/l10n.dart';
 
 /// Ballot — pick exactly one candidate, then continue to review.
 class ChooseCandidatePage extends ConsumerWidget {
@@ -28,7 +29,7 @@ class ChooseCandidatePage extends ConsumerWidget {
     final selectedId = ref.watch(ballotSelectionProvider(electionId));
 
     return Scaffold(
-      appBar: const VoteChainAppBar(showBack: true, centerTitle: 'Ballot'),
+      appBar: VoteChainAppBar(showBack: true, centerTitle: context.l10n.ballotTitle),
       body: election.when(
         loading: () => const VoteChainLoadingView(),
         error: (error, _) => VoteChainMessageView.error(
@@ -45,7 +46,7 @@ class ChooseCandidatePage extends ConsumerWidget {
             ? ElectionBottomBar(
                 children: [
                   VoteChainPrimaryButton(
-                    label: 'Continue',
+                    label: context.l10n.commonContinue,
                     icon: AppIcons.arrowForward,
                     onPressed: selectedId == null ||
                             data.candidateById(selectedId) == null
@@ -79,10 +80,10 @@ class _BallotList extends ConsumerWidget {
         vertical: AppSpacing.lg,
       ),
       children: [
-        Text('Choose Your Candidate', style: textTheme.displayMedium),
+        Text(context.l10n.ballotChoose, style: textTheme.displayMedium),
         const SizedBox(height: AppSpacing.sm),
         Text(
-          'Select one candidate to continue.',
+          context.l10n.ballotSelectOne,
           style: textTheme.bodyMedium?.copyWith(
             color: AppColors.onSurfaceVariant,
           ),
@@ -118,20 +119,20 @@ class BallotUnavailableView extends StatelessWidget {
   Widget build(BuildContext context) {
     if (election.hasVoted) {
       return VoteChainMessageView(
-        title: 'You have already voted',
-        message: 'Your ballot for this election has been recorded.',
+        title: context.l10n.ballotAlreadyVotedTitle,
+        message: context.l10n.ballotAlreadyVotedBody,
         icon: AppIcons.checkCircle,
         iconColor: AppColors.primaryDisplay,
-        actionLabel: 'View Receipt',
+        actionLabel: context.l10n.actionViewReceipt,
         onAction: () => context.go(ElectionsRoutes.receipt(election.id)),
       );
     }
     return VoteChainMessageView(
-      title: 'Voting is not open',
-      message: 'This election is not accepting votes right now.',
+      title: context.l10n.ballotNotOpenTitle,
+      message: context.l10n.ballotNotOpenBody,
       icon: AppIcons.pending,
       iconColor: AppColors.warning,
-      actionLabel: 'Back to election',
+      actionLabel: context.l10n.ballotBackToElection,
       onAction: () => context.go(ElectionsRoutes.details(election.id)),
     );
   }

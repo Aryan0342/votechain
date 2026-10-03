@@ -16,6 +16,7 @@ import '../../domain/entities/face_processing_step.dart';
 import '../face_registration_routes.dart';
 import '../providers/face_registration_providers.dart';
 import '../widgets/face_processing_widgets.dart';
+import '../../../../l10n/l10n.dart';
 
 /// Validates the liveness selfie, then compresses and uploads the CNIC photos
 /// and selfie. Advances to the completion screen only when all succeed.
@@ -95,14 +96,13 @@ class _AiFaceProcessingPageState extends ConsumerState<AiFaceProcessingPage> {
                 children: [
                   const SizedBox(height: AppSpacing.xl),
                   Text(
-                    'Preparing Your Verification',
+                    context.l10n.faceProcTitle,
                     textAlign: TextAlign.center,
                     style: textTheme.displayMedium,
                   ),
                   const SizedBox(height: AppSpacing.md),
                   Text(
-                    'Checking your selfie and securely uploading your CNIC '
-                    'photos for administrator review.',
+                    context.l10n.faceProcBody,
                     textAlign: TextAlign.center,
                     style: textTheme.bodyLarge?.copyWith(
                       color: AppColors.onSurfaceVariant,
@@ -115,25 +115,25 @@ class _AiFaceProcessingPageState extends ConsumerState<AiFaceProcessingPage> {
                     step: FaceProcessingStep.faceDetected,
                     activeStep: view.activeStep,
                     failedStep: view.failedStep,
-                    title: 'Face Detected in Selfie',
+                    title: context.l10n.faceProcDetected,
                   ),
                   FaceProcessingStepTile(
                     step: FaceProcessingStep.optimizingImages,
                     activeStep: view.activeStep,
                     failedStep: view.failedStep,
-                    title: 'Optimizing Photos',
+                    title: context.l10n.faceProcOptimize,
                   ),
                   FaceProcessingStepTile(
                     step: FaceProcessingStep.uploadingDocuments,
                     activeStep: view.activeStep,
                     failedStep: view.failedStep,
-                    title: 'Uploading CNIC Photos & Selfie',
+                    title: context.l10n.faceProcUpload,
                   ),
                   FaceProcessingStepTile(
                     step: FaceProcessingStep.complete,
                     activeStep: view.activeStep,
                     failedStep: view.failedStep,
-                    title: 'Ready for Admin Review',
+                    title: context.l10n.faceProcReady,
                   ),
                   if (view.isFailed) ...[
                     const SizedBox(height: AppSpacing.lg),
@@ -142,23 +142,23 @@ class _AiFaceProcessingPageState extends ConsumerState<AiFaceProcessingPage> {
                     const SizedBox(height: AppSpacing.md),
                     if (view.needsCnicRecapture)
                       VoteChainPrimaryButton(
-                        label: 'Recapture CNIC Photo',
+                        label: context.l10n.faceRecaptureCnic,
                         onPressed: () =>
                             context.go(VerificationRoutes.uploadCnic),
                       )
                     else if (view.failedStep == FaceProcessingStep.faceDetected)
                       VoteChainPrimaryButton(
-                        label: 'Repeat Liveness Check',
+                        label: context.l10n.faceRepeatLiveness,
                         onPressed: _restartFaceCheck,
                       )
                     else ...[
                       VoteChainPrimaryButton(
-                        label: 'Retry Upload',
+                        label: context.l10n.faceRetryUpload,
                         onPressed: _runPipeline,
                       ),
                       const SizedBox(height: AppSpacing.sm),
                       VoteChainSecondaryButton(
-                        label: 'Back to Capture',
+                        label: context.l10n.faceBackToCapture,
                         onPressed: _restartFaceCheck,
                       ),
                     ],

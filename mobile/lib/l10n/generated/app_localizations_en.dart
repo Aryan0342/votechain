@@ -579,6 +579,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get candidateSelect => 'Select Candidate';
 
   @override
+  String get candidateSymbolTitle => 'Election symbol';
+
+  @override
   String candidateSymbol(String symbol) {
     return 'Symbol: $symbol';
   }

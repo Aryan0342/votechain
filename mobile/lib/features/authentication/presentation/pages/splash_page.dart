@@ -11,8 +11,8 @@ import 'package:google_fonts/google_fonts.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../shared/widgets/votechain_background.dart';
 import '../../../../shared/widgets/votechain_fill_scroll.dart';
+import '../../../../shared/widgets/votechain_logo.dart';
 import '../../../../theme/app_colors.dart';
-import '../../../../theme/app_icons.dart';
 import '../../../../theme/app_radius.dart';
 import '../../../../theme/app_spacing.dart';
 import '../../../verification/presentation/verification_restore_navigation.dart';
@@ -210,35 +210,12 @@ class _AnimatedLogo extends StatelessWidget {
               duration: 2000.ms,
               curve: Curves.easeInOut,
             ),
-        Container(
-          width: 124,
-          height: 124,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: AppColors.surfaceContainer,
-            border: Border.all(
-              color: AppColors.primaryDisplay.withValues(alpha: 0.6),
-              width: 1.5,
-            ),
-          ),
-          child: const Icon(
-            AppIcons.shield,
-            size: 56,
-            color: AppColors.primaryDisplay,
-          ),
-        ).animate().fadeIn(duration: 450.ms).scale(
-              begin: const Offset(0.6, 0.6),
-              duration: 650.ms,
-              curve: Curves.easeOutBack,
-            ),
-        const Icon(Icons.check_rounded,
-                size: 34, color: AppColors.primaryDisplay)
+        const VoteChainLogo(size: 150)
             .animate()
-            .fadeIn(delay: 500.ms, duration: 350.ms)
+            .fadeIn(duration: 450.ms)
             .scale(
-              begin: const Offset(0.3, 0.3),
-              delay: 500.ms,
-              duration: 450.ms,
+              begin: const Offset(0.7, 0.7),
+              duration: 650.ms,
               curve: Curves.easeOutBack,
             ),
       ],

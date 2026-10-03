@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../shared/widgets/votechain_logo.dart';
 import '../../../../shared/widgets/votechain_form_error.dart';
 import '../../../../shared/widgets/votechain_inline_link.dart';
 import '../../../../shared/widgets/votechain_page_header.dart';
@@ -44,26 +45,7 @@ class LoginPage extends ConsumerWidget {
                   child: Column(
                     children: [
                       const SizedBox(height: AppSpacing.lg),
-                      // Drawn in code (same badge as the splash), so it is there
-                      // offline and there is no image to wait for.
-                      Container(
-                        width: 72,
-                        height: 72,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: AppColors.surfaceContainer,
-                          border: Border.all(
-                            color:
-                                AppColors.primaryDisplay.withValues(alpha: 0.6),
-                            width: 1.5,
-                          ),
-                        ),
-                        child: const Icon(
-                          AppIcons.shield,
-                          size: 34,
-                          color: AppColors.primaryDisplay,
-                        ),
-                      ),
+                      const VoteChainLogo(size: 96),
                       const SizedBox(height: 28),
                       VoteChainPageHeader(
                         title: context.l10n.loginTitle,

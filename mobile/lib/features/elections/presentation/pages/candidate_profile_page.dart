@@ -1,6 +1,7 @@
 // Stitch: candidate-profile.png
 
 import '../../../../shared/widgets/votechain_content_text.dart';
+import '../widgets/candidate_symbol_tile.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -133,6 +134,16 @@ class _ProfileBody extends StatelessWidget {
             textAlign: TextAlign.center,
             style: textTheme.titleLarge?.copyWith(
               color: AppColors.primaryDisplay,
+            ),
+          ),
+        ],
+        if (CandidateSymbolTile.hasImage(candidate.symbolImage)) ...[
+          const SizedBox(height: AppSpacing.md),
+          Center(
+            child: CandidateSymbolTile(
+              dataUri: candidate.symbolImage,
+              size: 96,
+              semanticLabel: candidate.symbol,
             ),
           ),
         ],

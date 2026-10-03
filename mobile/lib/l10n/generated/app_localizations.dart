@@ -1130,6 +1130,12 @@ abstract class AppLocalizations {
   /// **'Select Candidate'**
   String get candidateSelect;
 
+  /// No description provided for @candidateSymbolTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Election symbol'**
+  String get candidateSymbolTitle;
+
   /// No description provided for @candidateSymbol.
   ///
   /// In en, this message translates to:

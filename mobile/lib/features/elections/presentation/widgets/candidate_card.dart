@@ -7,6 +7,8 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../shared/widgets/votechain_initials_avatar.dart';
+import '../../../../shared/widgets/votechain_text_button.dart';
+import 'candidate_symbol_tile.dart';
 import '../../../../theme/app_animations.dart';
 import '../../../../theme/app_colors.dart';
 import '../../../../theme/app_icons.dart';
@@ -81,14 +83,33 @@ class CandidateCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                        crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
                           VoteChainInitialsAvatar(
                             initials: candidate.initials,
-                            size: 64,
+                            size: 56,
                             showCheck: selected,
                           ),
-                          const Spacer(),
+                          const SizedBox(width: AppSpacing.md),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                ContentText(
+                                  candidate.name,
+                                  style: textTheme.headlineMedium,
+                                ),
+                                if (candidate.party != null)
+                                  ContentText(
+                                    candidate.party!.toUpperCase(),
+                                    style: textTheme.labelLarge?.copyWith(
+                                      color: AppColors.primaryDisplay,
+                                      letterSpacing: context.tracking(1),
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ),
                           Icon(
                             selected
                                 ? AppIcons.radioChecked
@@ -99,21 +120,37 @@ class CandidateCard extends StatelessWidget {
                           ),
                         ],
                       ),
-                      const SizedBox(height: AppSpacing.md),
-                      ContentText(candidate.name,
-                          style: textTheme.headlineMedium),
-                      if (candidate.party != null) ...[
-                        const SizedBox(height: AppSpacing.xs),
-                        ContentText(
-                          candidate.party!.toUpperCase(),
-                          style: textTheme.labelLarge?.copyWith(
-                            color: AppColors.primaryDisplay,
-                            letterSpacing: context.tracking(1),
-                          ),
+                      if (CandidateSymbolTile.hasImage(
+                          candidate.symbolImage)) ...[
+                        const SizedBox(height: AppSpacing.md),
+                        Row(
+                          children: [
+                            CandidateSymbolTile(
+                              dataUri: candidate.symbolImage,
+                              size: 72,
+                              semanticLabel: candidate.symbol,
+                            ),
+                            const SizedBox(width: AppSpacing.md),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    context.l10n.candidateSymbolTitle,
+                                    style: textTheme.labelMedium,
+                                  ),
+                                  if (candidate.symbol != null)
+                                    ContentText(
+                                      candidate.symbol!,
+                                      style: textTheme.titleMedium,
+                                    ),
+                                ],
+                              ),
+                            ),
+                          ],
                         ),
-                      ],
-                      if (candidate.symbol != null) ...[
-                        const SizedBox(height: AppSpacing.xs),
+                      ] else if (candidate.symbol != null) ...[
+                        const SizedBox(height: AppSpacing.sm),
                         Text(
                           context.l10n.candidateSymbol(
                             '\u2066${candidate.symbol!}\u2069',
@@ -132,18 +169,13 @@ class CandidateCard extends StatelessWidget {
                           ),
                         ),
                       ],
-                      const SizedBox(height: AppSpacing.sm),
+                      const SizedBox(height: AppSpacing.md),
                       Row(
                         children: [
-                          TextButton(
+                          VoteChainTextButton(
+                            label: context.l10n.candidateViewProfile,
+                            icon: Icons.person_outline_rounded,
                             onPressed: onViewProfile,
-                            style: TextButton.styleFrom(
-                              padding: EdgeInsets.zero,
-                              minimumSize:
-                                  const Size(0, AppSpacing.touchTargetMin),
-                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                            ),
-                            child: Text(context.l10n.candidateViewProfile),
                           ),
                         ],
                       ),

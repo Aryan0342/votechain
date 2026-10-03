@@ -589,6 +589,9 @@ class AppLocalizationsUr extends AppLocalizations {
   String get candidateSelect => 'امیدوار منتخب کریں';
 
   @override
+  String get candidateSymbolTitle => 'انتخابی نشان';
+
+  @override
   String candidateSymbol(String symbol) {
     return 'انتخابی نشان: $symbol';
   }

@@ -1,6 +1,7 @@
 // Stitch: confirm-vote.png (+ recording-vote.png while submitting)
 
 import '../../../../shared/widgets/votechain_content_text.dart';
+import '../widgets/candidate_symbol_tile.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -162,6 +163,14 @@ class _ConfirmBody extends StatelessWidget {
                     color: AppColors.primaryDisplay,
                     letterSpacing: context.tracking(1),
                   ),
+                ),
+              ],
+              if (CandidateSymbolTile.hasImage(candidate.symbolImage)) ...[
+                const SizedBox(height: AppSpacing.md),
+                CandidateSymbolTile(
+                  dataUri: candidate.symbolImage,
+                  size: 72,
+                  semanticLabel: candidate.symbol,
                 ),
               ],
               const SizedBox(height: AppSpacing.md),

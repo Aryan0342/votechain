@@ -172,6 +172,7 @@
   "candidateMissingTitle": "امیدوار نہیں ملا",
   "candidateMissingBody": "یہ امیدوار اب اس انتخاب کا حصہ نہیں ہے۔",
   "candidateSelect": "امیدوار منتخب کریں",
+  "candidateSymbolTitle": "انتخابی نشان",
   "candidateSymbol": "انتخابی نشان: {symbol}",
   "candidateManifesto": "منشور",
   "candidateNoManifesto": "اس امیدوار نے منشور شائع نہیں کیا۔",

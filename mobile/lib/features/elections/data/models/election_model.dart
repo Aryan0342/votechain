@@ -9,6 +9,7 @@ class CandidateModel {
     required this.name,
     this.party,
     this.symbol,
+    this.symbolImage,
     this.manifesto,
   });
 
@@ -18,6 +19,7 @@ class CandidateModel {
       name: readString(json['name']) ?? '',
       party: readString(json['party']),
       symbol: readString(json['symbol']),
+      symbolImage: readString(json['symbolImage']),
       manifesto: readString(json['manifesto']),
     );
   }
@@ -26,6 +28,7 @@ class CandidateModel {
   final String name;
   final String? party;
   final String? symbol;
+  final String? symbolImage;
   final String? manifesto;
 
   Candidate toEntity() => Candidate(
@@ -33,6 +36,7 @@ class CandidateModel {
         name: name,
         party: party,
         symbol: symbol,
+        symbolImage: symbolImage,
         manifesto: manifesto,
       );
 }

@@ -2467,3 +2467,14 @@ input[type='time'].field-input::-webkit-calendar-picker-indicator:hover {
     grid-template-columns: 1fr;
   }
 }
+
+/* Election symbol picture in the candidate drawer */
+.symbol-preview {
+  width: 72px;
+  height: 72px;
+  flex: none;
+  object-fit: contain;
+  padding: 6px;
+  border-radius: var(--radius-input);
+  background: #f3f6fc;
+}

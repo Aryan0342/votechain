@@ -78,6 +78,9 @@ class HomeDashboardPage extends ConsumerWidget {
             ),
             children: [
               Row(
+                // The buttons line up with the first line of the greeting, also
+                // when the greeting wraps onto two lines.
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Expanded(
                     child: _Greeting(

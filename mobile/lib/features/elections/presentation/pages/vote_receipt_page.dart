@@ -11,6 +11,7 @@ import '../../../../shared/widgets/votechain_page_header.dart';
 import '../../../../shared/widgets/votechain_primary_button.dart';
 import '../../../../shared/widgets/votechain_state_views.dart';
 import '../../../../shared/widgets/votechain_status_badge.dart';
+import '../../../../shared/widgets/votechain_text_button.dart';
 import '../../../../theme/app_colors.dart';
 import '../../../../theme/app_icons.dart';
 import '../../../../theme/app_radius.dart';
@@ -247,21 +248,13 @@ class _ReceiptBody extends StatelessWidget {
                 ),
                 if (receipt.explorerUrl != null) ...[
                   const SizedBox(height: AppSpacing.sm),
-                  Center(
-                    child: TextButton.icon(
-                      onPressed: () => _openExplorer(
-                        context,
-                        receipt.explorerUrl!,
-                      ),
-                      icon: const Icon(
-                        AppIcons.link,
-                        color: AppColors.brandSecondary,
-                        size: 20,
-                      ),
-                      label: Text(
-                        context.l10n.receiptVerify,
-                        style: const TextStyle(color: AppColors.brandSecondary),
-                      ),
+                  VoteChainTextButton(
+                    label: context.l10n.receiptVerify,
+                    icon: AppIcons.link,
+                    expanded: true,
+                    onPressed: () => _openExplorer(
+                      context,
+                      receipt.explorerUrl!,
                     ),
                   ),
                 ],

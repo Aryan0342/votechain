@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { electionApi } from '../api/endpoints';
 import { candidateLockReason } from '../utils/electionRules';
+import { fileToSymbolImage } from '../utils/symbolImage';
 import { Avatar, Button, Drawer, ErrorAlert, Field } from './ui';
 
-const EMPTY = { name: '', party: '', symbol: '', manifesto: '' };
+const EMPTY = { name: '', party: '', symbol: '', symbolImage: '', manifesto: '' };
 
 /**
  * Add / edit candidate side panel (Stitch "Add New Candidate").
@@ -20,12 +21,15 @@ export default function CandidateDrawer({ election, elections, candidate, onClos
           name: candidate.name || '',
           party: candidate.party || '',
           symbol: candidate.symbol || '',
+          symbolImage: candidate.symbolImage || '',
           manifesto: candidate.manifesto || '',
         }
       : {}),
   }));
   const [error, setError] = useState(null);
   const [saving, setSaving] = useState(false);
+  const [imageError, setImageError] = useState('');
+  const fileInput = useRef(null);
 
   const set = (key) => (event) => setForm({ ...form, [key]: event.target.value });
 
@@ -37,6 +41,8 @@ export default function CandidateDrawer({ election, elections, candidate, onClos
       name: form.name.trim(),
       party: form.party.trim(),
       symbol: form.symbol.trim(),
+      // '' removes a picture that was set before.
+      symbolImage: form.symbolImage,
       manifesto: form.manifesto.trim(),
     };
 
@@ -48,6 +54,20 @@ export default function CandidateDrawer({ election, elections, candidate, onClos
     } catch (err) {
       setError(err);
       setSaving(false);
+    }
+  };
+
+  const pickImage = async (event) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    setImageError('');
+    try {
+      setForm((current) => ({ ...current, symbolImage: '' }));
+      const symbolImage = await fileToSymbolImage(file);
+      setForm((current) => ({ ...current, symbolImage }));
+    } catch (err) {
+      setImageError(err.message);
     }
   };
 
@@ -78,8 +98,29 @@ export default function CandidateDrawer({ election, elections, candidate, onClos
         <ErrorAlert error={error} />
 
         <div className="avatar-preview">
-          <Avatar name={form.name || '?'} size={64} tone="secondary" />
-          <p>Candidates are shown with their initials. Photo uploads are not supported yet.</p>
+          {form.symbolImage ? (
+            <img className="symbol-preview" src={form.symbolImage} alt="Election symbol" />
+          ) : (
+            <Avatar name={form.name || '?'} size={64} tone="secondary" />
+          )}
+          <div className="stack" style={{ gap: 8 }}>
+            <p>
+              Add the election symbol as a picture. Voters see it on the ballot next to the candidate.
+              PNG, JPG, WebP or SVG; it is shrunk to 256 px.
+            </p>
+            <div className="row" style={{ gap: 8 }}>
+              <Button type="button" variant="secondary" onClick={() => fileInput.current?.click()}>
+                {form.symbolImage ? 'Change picture' : 'Upload symbol picture'}
+              </Button>
+              {form.symbolImage && (
+                <Button type="button" variant="secondary" onClick={() => setForm({ ...form, symbolImage: '' })}>
+                  Remove
+                </Button>
+              )}
+            </div>
+            {imageError && <p className="field-error">{imageError}</p>}
+            <input ref={fileInput} type="file" accept="image/*" hidden onChange={pickImage} />
+          </div>
         </div>
 
         <Field

@@ -1,7 +1,7 @@
 name: votechain_mobile
 description: VoteChain voter mobile application.
 publish_to: none
-version: 0.1.0+1
+version: 1.0.0+1
 
 environment:
   sdk: ^3.5.0
@@ -44,3 +44,4 @@ flutter:
   # app looks the same offline; google_fonts picks these up by file name.
   assets:
     - assets/google_fonts/
+    - assets/branding/logo.png

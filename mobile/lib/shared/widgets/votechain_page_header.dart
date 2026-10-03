@@ -1,3 +1,4 @@
+import 'votechain_logo.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -91,7 +92,7 @@ class VoteChainAppBar extends StatelessWidget implements PreferredSizeWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(AppIcons.shield, color: AppColors.primaryDisplay),
+                  const VoteChainLogo(size: 30),
                   const SizedBox(width: AppSpacing.sm),
                   // The brand name is a wordmark: Latin Poppins in every language.
                   Text(

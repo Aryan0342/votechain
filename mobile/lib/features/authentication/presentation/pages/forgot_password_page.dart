@@ -14,6 +14,7 @@ import '../../../../shared/widgets/votechain_text_button.dart';
 import '../../../../shared/widgets/votechain_text_field.dart';
 import '../../../../theme/app_colors.dart';
 import '../../../../theme/app_icons.dart';
+import '../../../../theme/app_radius.dart';
 import '../../../../theme/app_spacing.dart';
 import '../../data/auth_assets.dart';
 import '../auth_routes.dart';
@@ -41,16 +42,21 @@ class ForgotPasswordPage extends ConsumerWidget {
               wrapInSafeArea: false,
               child: Column(
                 children: [
-                  CachedNetworkImage(
-                    imageUrl: AuthAssets.forgotPasswordHero,
-                    width: 256,
-                    height: 256,
-                    fit: BoxFit.contain,
-                    errorWidget: (_, __, ___) => Icon(
-                      AppIcons.shieldLock,
-                      size: 120,
-                      color: AppColors.brandSecondary.withValues(
-                        alpha: 0.6,
+                  // The artwork has its own square background; round its corners
+                  // so it looks intentional against the page.
+                  ClipRRect(
+                    borderRadius: AppRadius.cardBorder,
+                    child: CachedNetworkImage(
+                      imageUrl: AuthAssets.forgotPasswordHero,
+                      width: 256,
+                      height: 256,
+                      fit: BoxFit.contain,
+                      errorWidget: (_, __, ___) => Icon(
+                        AppIcons.shieldLock,
+                        size: 120,
+                        color: AppColors.brandSecondary.withValues(
+                          alpha: 0.6,
+                        ),
                       ),
                     ),
                   ),

@@ -136,7 +136,7 @@ export default function ExistingCandidatesModal({ election, onClose, onSaved }) 
                     style={{ width: 18, height: 18, accentColor: 'var(--color-primary-light)' }}
                     aria-label={`Select ${candidate.name}`}
                   />
-                  <Avatar name={candidate.name} size={40} />
+                  <Avatar name={candidate.name} size={40} image={candidate.symbolImage} />
                   <div className="candidate-body">
                     <strong>{candidate.name}</strong>
                     <p>

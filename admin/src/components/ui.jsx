@@ -251,7 +251,19 @@ export function PageHeader({ title, subtitle, eyebrow, back, actions }) {
   );
 }
 
-export function Avatar({ name, size = 40, tone = 'secondary' }) {
+export function Avatar({ name, size = 40, tone = 'secondary', image }) {
+  // A candidate's election symbol picture, when there is one.
+  if (image) {
+    return (
+      <img
+        className="avatar-image"
+        src={image}
+        alt=""
+        style={{ width: size, height: size }}
+      />
+    );
+  }
+
   return (
     <span
       className={`avatar avatar-${tone}`}

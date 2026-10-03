@@ -2478,3 +2478,12 @@ input[type='time'].field-input::-webkit-calendar-picker-indicator:hover {
   border-radius: var(--radius-input);
   background: #f3f6fc;
 }
+
+/* Election symbol picture used in place of initials */
+.avatar-image {
+  flex: none;
+  object-fit: contain;
+  padding: 3px;
+  border-radius: 12px;
+  background: #f3f6fc;
+}

@@ -206,6 +206,7 @@ class CandidateCard extends StatelessWidget {
                           VoteChainTextButton(
                             label: context.l10n.candidateViewProfile,
                             icon: Icons.person_outline_rounded,
+                            compact: true,
                             onPressed: onViewProfile,
                           ),
                         ],

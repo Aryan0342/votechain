@@ -13,12 +13,17 @@ class VoteChainTextButton extends StatelessWidget {
     required this.onPressed,
     this.icon,
     this.expanded = false,
+    this.compact = false,
   });
 
   final String label;
   final VoidCallback onPressed;
   final IconData? icon;
   final bool expanded;
+
+  /// A smaller button (36 dp high, smaller text) for secondary actions inside
+  /// cards.
+  final bool compact;
 
   /// Light blue on the dark blue tint: readable without shouting.
   static const _foreground = Color(0xFF93C5FD);
@@ -34,23 +39,28 @@ class VoteChainTextButton extends StatelessWidget {
         backgroundColor: AppColors.secondaryContainer,
         minimumSize: Size(
           expanded ? double.infinity : 0,
-          AppSpacing.touchTargetMin,
+          compact ? 36 : AppSpacing.touchTargetMin,
         ),
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+        // Still a comfortable tap target: the material tap area stays 48 dp.
+        padding: EdgeInsets.symmetric(
+          horizontal: compact ? AppSpacing.sm + AppSpacing.xs : AppSpacing.md,
+        ),
+        visualDensity: compact ? VisualDensity.compact : null,
         shape: RoundedRectangleBorder(
           borderRadius: AppRadius.buttonBorder,
           side: BorderSide(
             color: AppColors.brandSecondary.withValues(alpha: 0.35),
           ),
         ),
-        textStyle: textTheme.labelLarge?.copyWith(color: _foreground),
+        textStyle: (compact ? textTheme.labelMedium : textTheme.labelLarge)
+            ?.copyWith(color: _foreground),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         mainAxisSize: expanded ? MainAxisSize.max : MainAxisSize.min,
         children: [
           if (icon != null) ...[
-            Icon(icon, size: 20),
+            Icon(icon, size: compact ? 16 : 20),
             const SizedBox(width: AppSpacing.sm),
           ],
           Flexible(child: Text(label, textAlign: TextAlign.center)),

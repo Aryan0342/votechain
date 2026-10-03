@@ -21,18 +21,60 @@ import '../../../verification/presentation/verification_restore_navigation.dart'
 import '../auth_routes.dart';
 import '../providers/auth_controllers.dart';
 
+enum _RegisterField { name, email, phone, password, confirm }
+
+/// Works out which field a validation or server message is about, so the
+/// message can be shown right under that field.
+_RegisterField? _fieldFor(String? message) {
+  if (message == null) return null;
+  final text = message.toLowerCase();
+  if (text.contains('full name')) return _RegisterField.name;
+  if (text.contains('email')) return _RegisterField.email;
+  if (text.contains('phone')) return _RegisterField.phone;
+  if (text.contains('do not match')) return _RegisterField.confirm;
+  if (text.contains('password')) return _RegisterField.password;
+  return null;
+}
+
 /// Registration step 1 — personal information.
-class RegisterPage extends ConsumerWidget {
+class RegisterPage extends ConsumerStatefulWidget {
   const RegisterPage({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<RegisterPage> createState() => _RegisterPageState();
+}
+
+class _RegisterPageState extends ConsumerState<RegisterPage> {
+  final Map<_RegisterField, FocusNode> _nodes = {
+    for (final field in _RegisterField.values) field: FocusNode(),
+  };
+
+  @override
+  void dispose() {
+    for (final node in _nodes.values) {
+      node.dispose();
+    }
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final state = ref.watch(registerControllerProvider);
     final controller = ref.read(registerControllerProvider.notifier);
+    final errorField = _fieldFor(state.errorMessage);
+    String? errorFor(_RegisterField field) =>
+        errorField == field ? state.errorMessage : null;
 
     return Scaffold(
       backgroundColor: AppColors.surfaceContainerLowest,
-      appBar: const VoteChainAppBar(showBrand: true),
+      appBar: VoteChainAppBar(
+        showBrand: true,
+        showBack: true,
+        // Back to the login screen it was opened from.
+        onBack: () => context.canPop()
+            ? context.pop()
+            : context.go(AuthRoutes.login),
+      ),
       body: VoteChainScrollForm(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -58,6 +100,8 @@ class RegisterPage extends ConsumerWidget {
                     label: 'Full Name',
                     hint: 'Enter your full name',
                     icon: AppIcons.person,
+                    focusNode: _nodes[_RegisterField.name],
+                    errorText: errorFor(_RegisterField.name),
                     onChanged: controller.setFullName,
                     textInputAction: TextInputAction.next,
                   ),
@@ -66,6 +110,8 @@ class RegisterPage extends ConsumerWidget {
                     label: 'Email Address',
                     hint: 'example@email.com',
                     icon: AppIcons.mail,
+                    focusNode: _nodes[_RegisterField.email],
+                    errorText: errorFor(_RegisterField.email),
                     keyboardType: TextInputType.emailAddress,
                     onChanged: controller.setEmail,
                     textInputAction: TextInputAction.next,
@@ -75,6 +121,8 @@ class RegisterPage extends ConsumerWidget {
                     label: 'Phone Number',
                     hint: '+92 300 0000000',
                     icon: AppIcons.call,
+                    focusNode: _nodes[_RegisterField.phone],
+                    errorText: errorFor(_RegisterField.phone),
                     keyboardType: TextInputType.phone,
                     onChanged: controller.setPhone,
                     textInputAction: TextInputAction.next,
@@ -83,6 +131,8 @@ class RegisterPage extends ConsumerWidget {
                   VoteChainPasswordField(
                     label: 'Password',
                     hint: 'Min. 8 characters',
+                    focusNode: _nodes[_RegisterField.password],
+                    errorText: errorFor(_RegisterField.password),
                     onChanged: controller.setPassword,
                     textInputAction: TextInputAction.next,
                   ),
@@ -90,13 +140,15 @@ class RegisterPage extends ConsumerWidget {
                   VoteChainPasswordField(
                     label: 'Confirm Password',
                     hint: 'Repeat your password',
+                    focusNode: _nodes[_RegisterField.confirm],
+                    errorText: errorFor(_RegisterField.confirm),
                     onChanged: controller.setConfirmPassword,
                     textInputAction: TextInputAction.done,
                   ),
                 ],
               ),
             ),
-            if (state.errorMessage != null) ...[
+            if (state.errorMessage != null && errorField == null) ...[
               const SizedBox(height: AppSpacing.md),
               VoteChainFormError(message: state.errorMessage!),
             ],
@@ -107,6 +159,13 @@ class RegisterPage extends ConsumerWidget {
               isLoading: state.isSubmitting,
               onPressed: () async {
                 final ok = await controller.submit();
+                if (!ok) {
+                  // Jump to the field the error is about so it is in view.
+                  final message =
+                      ref.read(registerControllerProvider).errorMessage;
+                  final field = _fieldFor(message);
+                  if (field != null) _nodes[field]?.requestFocus();
+                }
                 if (ok && context.mounted) {
                   final user = ref.read(registerControllerProvider).user;
                   if (user != null) {

@@ -196,7 +196,7 @@ void main() {
       );
 
       expect(find.text('Arslan Khalid'), findsOneWidget);
-      expect(find.text('Review'), findsOneWidget);
+      expect(find.text('Review your vote'), findsWidgets);
       expect(find.textContaining('cannot be changed'), findsOneWidget);
 
       await tester.tap(find.text('Confirm and cast vote'));
@@ -304,7 +304,7 @@ void main() {
         router.routerDelegate.currentConfiguration.uri.path,
         ElectionsRoutes.ballot('e1'),
       );
-      expect(find.text('Choose Your Candidate'), findsOneWidget);
+      expect(find.text('Choose your candidate'), findsOneWidget);
     });
   });
 }

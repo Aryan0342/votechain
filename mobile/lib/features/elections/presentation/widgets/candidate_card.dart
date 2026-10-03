@@ -98,18 +98,12 @@ class CandidateCard extends StatelessWidget {
                       ),
                     ),
                   ],
-                  const SizedBox(height: AppSpacing.xs),
-                  Text(
-                    electionTitle,
-                    style: textTheme.bodySmall?.copyWith(
-                      color: AppColors.onSurfaceVariant,
-                      fontStyle: FontStyle.italic,
-                    ),
-                  ),
                   if (candidate.symbol != null) ...[
                     const SizedBox(height: AppSpacing.xs),
                     Text(
-                      context.l10n.candidateSymbol(candidate.symbol!),
+                      context.l10n.candidateSymbol(
+                        '\u2066${candidate.symbol!}\u2069',
+                      ),
                       style: textTheme.labelMedium,
                     ),
                   ],
@@ -135,13 +129,6 @@ class CandidateCard extends StatelessWidget {
                           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                         ),
                         child: Text(context.l10n.candidateViewProfile),
-                      ),
-                      const Spacer(),
-                      Icon(
-                        AppIcons.howToVote,
-                        color: selected
-                            ? AppColors.primaryDisplay
-                            : AppColors.textSecondary,
                       ),
                     ],
                   ),

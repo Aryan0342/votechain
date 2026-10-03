@@ -91,43 +91,52 @@ class LoginPage extends ConsumerWidget {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              SizedBox(
-                                height: AppSpacing.touchTargetMin,
-                                child: Checkbox(
-                                  value: state.rememberMe,
-                                  onChanged: (v) =>
-                                      controller.setRememberMe(v ?? false),
-                                  activeColor: AppColors.primaryDisplay,
-                                  side: const BorderSide(
-                                    color: AppColors.outlineVariant,
+                          // Flexible so a longer language or a larger text size
+                          // wraps instead of overflowing the screen.
+                          Flexible(
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                SizedBox(
+                                  height: AppSpacing.touchTargetMin,
+                                  child: Checkbox(
+                                    value: state.rememberMe,
+                                    onChanged: (v) =>
+                                        controller.setRememberMe(v ?? false),
+                                    activeColor: AppColors.primaryDisplay,
+                                    side: const BorderSide(
+                                      color: AppColors.outlineVariant,
+                                    ),
                                   ),
                                 ),
-                              ),
-                              Text(
-                                'Remember Me',
-                                style: textTheme.bodySmall?.copyWith(
-                                  color: AppColors.onSurfaceVariant,
+                                Flexible(
+                                  child: Text(
+                                    'Remember Me',
+                                    style: textTheme.bodySmall?.copyWith(
+                                      color: AppColors.onSurfaceVariant,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Flexible(
+                            child: TextButton(
+                              style: TextButton.styleFrom(
+                                minimumSize: Size.zero,
+                                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: AppSpacing.sm,
                                 ),
                               ),
-                            ],
-                          ),
-                          TextButton(
-                            style: TextButton.styleFrom(
-                              minimumSize: Size.zero,
-                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: AppSpacing.sm,
-                              ),
-                            ),
-                            onPressed: () =>
-                                context.push(AuthRoutes.forgotPassword),
-                            child: Text(
-                              'Forgot Password?',
-                              style: textTheme.bodySmall?.copyWith(
-                                color: AppColors.primaryDisplay,
+                              onPressed: () =>
+                                  context.push(AuthRoutes.forgotPassword),
+                              child: Text(
+                                'Forgot Password?',
+                                textAlign: TextAlign.end,
+                                style: textTheme.bodySmall?.copyWith(
+                                  color: AppColors.primaryDisplay,
+                                ),
                               ),
                             ),
                           ),

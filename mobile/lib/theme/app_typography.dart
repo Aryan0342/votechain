@@ -7,6 +7,58 @@ import 'app_colors.dart';
 ///
 /// Stitch scale from [docs/STITCH_ANALYSIS.md]; maps to M3 [TextTheme] roles.
 abstract final class AppTypography {
+  /// Urdu is set in Noto Nastaliq Urdu. Nastaliq has tall, stacked glyphs, so
+  /// it needs a larger size and generous line height, and letter spacing must
+  /// be zero because Urdu letters join into one another.
+  static bool isUrdu(Locale locale) => locale.languageCode == 'ur';
+
+  static TextStyle _urdu(
+    TextStyle style, {
+    double scale = 1.1,
+    double height = 1.9,
+  }) {
+    return GoogleFonts.notoNastaliqUrdu(
+      textStyle: style.copyWith(
+        fontSize: (style.fontSize ?? 14) * scale,
+        height: height,
+        letterSpacing: 0,
+      ),
+    );
+  }
+
+  /// The text theme for [locale]: Poppins/Inter for English, Nastaliq for Urdu.
+  static TextTheme textThemeFor(Locale locale) {
+    final english = textTheme;
+    if (!isUrdu(locale)) return english;
+
+    TextStyle? urdu(TextStyle? style, {double height = 1.9}) =>
+        style == null ? null : _urdu(style, height: height);
+
+    return TextTheme(
+      displayLarge: urdu(english.displayLarge, height: 1.7),
+      displayMedium: urdu(english.displayMedium, height: 1.7),
+      displaySmall: urdu(english.displaySmall, height: 1.7),
+      headlineLarge: urdu(english.headlineLarge, height: 1.7),
+      headlineMedium: urdu(english.headlineMedium, height: 1.75),
+      headlineSmall: urdu(english.headlineSmall, height: 1.8),
+      titleLarge: urdu(english.titleLarge, height: 1.8),
+      titleMedium: urdu(english.titleMedium, height: 1.85),
+      titleSmall: urdu(english.titleSmall, height: 1.85),
+      bodyLarge: urdu(english.bodyLarge, height: 2.0),
+      bodyMedium: urdu(english.bodyMedium, height: 2.0),
+      bodySmall: urdu(english.bodySmall, height: 2.0),
+      labelLarge: urdu(english.labelLarge, height: 1.9),
+      labelMedium: urdu(english.labelMedium, height: 1.9),
+      labelSmall: urdu(english.labelSmall, height: 1.9),
+    );
+  }
+
+  static TextStyle statusBadgeFor(Locale locale) =>
+      isUrdu(locale) ? _urdu(statusBadge, height: 1.6) : statusBadge;
+
+  static TextStyle buttonLabelFor(Locale locale) =>
+      isUrdu(locale) ? _urdu(buttonLabel, height: 1.5) : buttonLabel;
+
   static TextTheme get textTheme {
     final poppins = GoogleFonts.poppinsTextTheme(
       ThemeData(brightness: Brightness.dark).textTheme,

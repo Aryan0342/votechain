@@ -1,5 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/localization/locale_controller.dart';
+import '../../../../core/storage/app_preferences.dart';
 import '../../domain/entities/auth_user.dart';
 import '../../domain/failures/auth_failure.dart';
 import '../../domain/repositories/auth_repository.dart';
@@ -9,8 +11,14 @@ import '../../domain/use_cases/register_use_case.dart';
 import '../../domain/use_cases/get_current_user_use_case.dart';
 import 'auth_providers.dart';
 
-/// Splash bootstrap state.
-enum SplashStatus { loading, navigateLogin, navigateAuthenticated }
+/// Where the splash screen sends the voter next.
+enum SplashStatus {
+  loading,
+  navigateLanguage,
+  navigateOnboarding,
+  navigateLogin,
+  navigateAuthenticated,
+}
 
 class SplashState {
   const SplashState({
@@ -32,14 +40,24 @@ class SplashState {
 }
 
 class SplashController extends StateNotifier<SplashState> {
-  SplashController(this._restoreSession, this._sessionController)
-      : super(const SplashState(status: SplashStatus.loading));
+  SplashController(
+    this._restoreSession,
+    this._sessionController,
+    this._localeController,
+    this._preferences,
+  ) : super(const SplashState(status: SplashStatus.loading));
 
   final RestoreSessionUseCase _restoreSession;
   final AuthSessionController _sessionController;
+  final LocaleController _localeController;
+  final AppPreferences _preferences;
 
+  /// Restores the saved language and session, then decides the first screen:
+  /// signed-in voters go straight in; new voters pick a language and see the
+  /// onboarding once; everyone else lands on login.
   Future<void> initialize() async {
-    await Future<void>.delayed(const Duration(milliseconds: 2800));
+    await _localeController.load();
+    final onboardingSeen = await _preferences.readOnboardingSeen();
 
     final user = await _restoreSession();
 
@@ -52,7 +70,13 @@ class SplashController extends StateNotifier<SplashState> {
       return;
     }
 
-    state = const SplashState(status: SplashStatus.navigateLogin);
+    if (!_localeController.state.chosen) {
+      state = const SplashState(status: SplashStatus.navigateLanguage);
+    } else if (!onboardingSeen) {
+      state = const SplashState(status: SplashStatus.navigateOnboarding);
+    } else {
+      state = const SplashState(status: SplashStatus.navigateLogin);
+    }
   }
 }
 
@@ -61,6 +85,8 @@ final splashControllerProvider =
   return SplashController(
     ref.watch(restoreSessionUseCaseProvider),
     ref.read(authSessionProvider.notifier),
+    ref.read(localeControllerProvider.notifier),
+    ref.read(appPreferencesProvider),
   );
 });
 

@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'core/localization/locale_controller.dart';
+import 'l10n/l10n.dart';
 import 'routes/app_router.dart';
 import 'theme/app_theme.dart';
 
@@ -10,13 +14,24 @@ class VoteChainApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final router = ref.watch(appRouterProvider);
+    final locale = ref.watch(localeControllerProvider).locale;
+    final theme = AppTheme.darkFor(locale);
 
     return MaterialApp.router(
       title: 'VoteChain',
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.dark,
-      darkTheme: AppTheme.dark,
+      theme: theme,
+      darkTheme: theme,
       themeMode: ThemeMode.dark,
+      // Urdu switches the whole app to right-to-left automatically.
+      locale: locale,
+      supportedLocales: AppLanguages.supported,
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
       routerConfig: router,
     );
   }

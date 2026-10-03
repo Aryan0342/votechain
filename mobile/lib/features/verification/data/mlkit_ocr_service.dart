@@ -115,7 +115,11 @@ class MlKitOcrService {
     final topDiff = a.top - b.top;
     if (topDiff.abs() > rowThreshold) return topDiff < 0 ? -1 : 1;
     final leftDiff = a.left - b.left;
-    return leftDiff < 0 ? -1 : leftDiff > 0 ? 1 : 0;
+    return leftDiff < 0
+        ? -1
+        : leftDiff > 0
+            ? 1
+            : 0;
   }
 
   int _compareOcrBoxes(
@@ -129,7 +133,11 @@ class MlKitOcrService {
     final topDiff = a.top - b.top;
     if (topDiff.abs() > rowThreshold) return topDiff < 0 ? -1 : 1;
     final leftDiff = a.left - b.left;
-    return leftDiff < 0 ? -1 : leftDiff > 0 ? 1 : 0;
+    return leftDiff < 0
+        ? -1
+        : leftDiff > 0
+            ? 1
+            : 0;
   }
 
   List<OcrTextLine> _mergeWrappedOcrLines(List<OcrTextLine> lines) {
@@ -228,9 +236,11 @@ class MlKitOcrService {
     if (combined > 14) return false;
 
     final leftIsDigitHeavy =
-        RegExp(r'^[\dOoIiSsBbZz\s\-]+$', caseSensitive: false).hasMatch(left.trim());
+        RegExp(r'^[\dOoIiSsBbZz\s\-]+$', caseSensitive: false)
+            .hasMatch(left.trim());
     final rightIsDigitHeavy =
-        RegExp(r'^[\dOoIiSsBbZz\s\-]+$', caseSensitive: false).hasMatch(right.trim());
+        RegExp(r'^[\dOoIiSsBbZz\s\-]+$', caseSensitive: false)
+            .hasMatch(right.trim());
 
     return leftIsDigitHeavy &&
         rightIsDigitHeavy &&

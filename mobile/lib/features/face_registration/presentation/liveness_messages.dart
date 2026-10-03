@@ -1,91 +1,93 @@
+import '../../../l10n/error_messages.dart';
+import '../../../l10n/l10n.dart';
 import '../domain/liveness/liveness_challenge.dart';
 import 'providers/live_face_verification_controller.dart';
 
 /// User-facing instruction for the current liveness state.
-String livenessInstruction(LiveFaceVerificationState state) {
+String livenessInstruction(
+    AppLocalizations l10n, LiveFaceVerificationState state) {
   switch (state.cameraStatus) {
     case FaceCameraStatus.initializing:
     case FaceCameraStatus.paused:
-      return 'Starting camera...';
+      return l10n.liveStarting;
     case FaceCameraStatus.permissionDenied:
-      return 'Camera access needed';
+      return l10n.liveCameraNeeded;
     case FaceCameraStatus.unavailable:
     case FaceCameraStatus.error:
-      return 'Camera unavailable';
+      return l10n.liveCameraUnavailable;
     case FaceCameraStatus.ready:
       break;
   }
 
-  if (state.isCapturing) return 'Hold still — capturing selfie...';
-  if (state.capturedSelfiePath != null) return 'Liveness check passed';
+  if (state.isCapturing) return l10n.liveHoldStill;
+  if (state.capturedSelfiePath != null) return l10n.livePassed;
 
   final snapshot = state.snapshot;
-  if (snapshot.isFailed) return 'Check not completed';
+  if (snapshot.isFailed) return l10n.liveNotCompleted;
 
-  final hint = _hintMessage(snapshot.hint);
+  final hint = _hintMessage(l10n, snapshot.hint);
   switch (snapshot.step) {
     case LivenessStep.positionFace:
-      return hint ?? 'Position your face inside the oval';
+      return hint ?? l10n.livePositionOval;
     case LivenessStep.blink:
-      return hint ?? 'Blink your eyes';
+      return hint ?? l10n.liveStepBlink;
     case LivenessStep.turnHead:
       if (hint != null) return hint;
       return switch (snapshot.pendingTurn) {
         HeadTurnSide.left => snapshot.completedTurns.isEmpty
-            ? 'Slowly turn your head to the left'
-            : 'Now turn your head to the left',
+            ? l10n.liveTurnLeftSlow
+            : l10n.liveTurnLeftNow,
         HeadTurnSide.right => snapshot.completedTurns.isEmpty
-            ? 'Slowly turn your head to the right'
-            : 'Now turn your head to the right',
-        null => 'Look straight at the camera',
+            ? l10n.liveTurnRightSlow
+            : l10n.liveTurnRightNow,
+        null => l10n.liveLookStraight,
       };
     case LivenessStep.returnToCenter:
-      return hint ?? 'Look straight at the camera';
+      return hint ?? l10n.liveLookStraight;
     case LivenessStep.completed:
-      return 'Hold still — capturing selfie...';
+      return l10n.liveHoldStill;
     case LivenessStep.failed:
-      return 'Check not completed';
+      return l10n.liveNotCompleted;
   }
 }
 
-String? _hintMessage(LivenessHint hint) {
+String? _hintMessage(AppLocalizations l10n, LivenessHint hint) {
   switch (hint) {
     case LivenessHint.none:
       return null;
     case LivenessHint.noFace:
-      return 'Position your face inside the frame';
+      return l10n.liveHintNoFace;
     case LivenessHint.multipleFaces:
-      return 'Only one person should be in the frame';
+      return l10n.liveHintMultiple;
     case LivenessHint.moveCloser:
-      return 'Move a little closer';
+      return l10n.liveHintCloser;
     case LivenessHint.moveBack:
-      return 'Move a little further away';
+      return l10n.liveHintBack;
     case LivenessHint.centerFace:
-      return 'Center your face in the frame';
+      return l10n.liveHintCenter;
     case LivenessHint.lookStraight:
-      return 'Look straight at the camera';
+      return l10n.liveLookStraight;
   }
 }
 
 /// Explanation shown when an attempt fails or the camera cannot start.
-String? livenessErrorMessage(LiveFaceVerificationState state) {
-  if (state.errorMessage != null) return state.errorMessage;
+String? livenessErrorMessage(
+    AppLocalizations l10n, LiveFaceVerificationState state) {
+  final raw = state.errorMessage;
+  if (raw != null) return localizeMessage(l10n, raw);
+
   switch (state.snapshot.failure) {
     case null:
       return null;
     case LivenessFailure.noFace:
-      return 'Your face left the frame. Keep your face inside the oval and '
-          'try again.';
+      return l10n.liveFailNoFace;
     case LivenessFailure.multipleFaces:
-      return 'More than one face was detected. Make sure only you are in '
-          'front of the camera and try again.';
+      return l10n.liveFailMultiple;
     case LivenessFailure.faceChanged:
-      return 'A different face was detected during the check. Please try '
-          'again.';
+      return l10n.liveFailChanged;
     case LivenessFailure.timeout:
-      return 'The liveness check timed out. Find good lighting, follow the '
-          'instructions and try again.';
+      return l10n.liveFailTimeout;
     case LivenessFailure.captureFailed:
-      return 'Could not capture your selfie. Please try again.';
+      return l10n.errCaptureFailed;
   }
 }

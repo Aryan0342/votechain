@@ -35,7 +35,7 @@ abstract final class OcrDebugLogger {
         final line = block.lines[l];
         _log([
           '    line[$l]: ${line.text}'
-          '${line.boundingBox != null ? ' @${line.boundingBox}' : ''}',
+              '${line.boundingBox != null ? ' @${line.boundingBox}' : ''}',
         ]);
       }
     }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../theme/app_colors.dart';
 import '../../theme/app_spacing.dart';
+import '../../l10n/error_messages.dart';
 
 /// Inline form validation / submission error message.
 class VoteChainFormError extends StatelessWidget {
@@ -12,7 +13,7 @@ class VoteChainFormError extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Text(
-      message,
+      context.localize(message),
       style: Theme.of(context).textTheme.labelMedium?.copyWith(
             color: AppColors.error,
           ),

@@ -33,6 +33,12 @@ const candidateSchema = new mongoose.Schema(
       trim: true,
       maxlength: 60,
     },
+    // The election symbol as a small picture: a "data:image/...;base64,..."
+    // string (the admin panel shrinks it to about 256 px before sending).
+    symbolImage: {
+      type: String,
+      maxlength: 150000,
+    },
     manifesto: {
       type: String,
       trim: true,

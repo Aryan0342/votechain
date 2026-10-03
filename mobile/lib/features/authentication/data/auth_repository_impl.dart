@@ -101,7 +101,8 @@ class AuthRepositoryImpl implements AuthRepository {
     final trimmed = identifier.trim();
 
     if (!trimmed.contains('@')) {
-      throw const AuthFailure('Please sign in with your registered email address.');
+      throw const AuthFailure(
+          'Please sign in with your registered email address.');
     }
 
     return trimmed;

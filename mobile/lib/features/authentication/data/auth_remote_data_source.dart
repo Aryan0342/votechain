@@ -48,7 +48,8 @@ class AuthRemoteDataSource {
     final token = data['token'] as String?;
 
     if (token == null || token.isEmpty) {
-      throw const AuthFailure('Login response did not include an access token.');
+      throw const AuthFailure(
+          'Login response did not include an access token.');
     }
 
     final userJson = data['user'];

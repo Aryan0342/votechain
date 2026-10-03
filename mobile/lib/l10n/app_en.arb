@@ -1,0 +1,564 @@
+{
+  "@@locale": "en",
+  "appName": "VoteChain",
+  "splashTagline": "Secure, transparent mobile voting",
+  "splashStatus": "Preparing VoteChain…",
+  "splashSlow": "Still getting things ready…",
+  "commonSkip": "Skip",
+  "commonNext": "Next",
+  "commonGetStarted": "Get started",
+  "commonContinue": "Continue",
+  "commonLanguage": "Language",
+  "languageSheetTitle": "Choose your language",
+  "onboardingTitle1": "Vote safely from your phone",
+  "onboardingBody1": "No queues or travel. Vote from wherever you are while the election is open.",
+  "onboardingTitle2": "Verify once. Vote with confidence.",
+  "onboardingBody2": "Keep your CNIC ready. We verify your identity and face once to protect your vote.",
+  "onboardingTitle3": "Once cast, your vote is final",
+  "onboardingBody3": "Your vote is recorded on blockchain. You receive a receipt so you can verify the transaction yourself.",
+  "onboardingHaveAccount": "I already have an account",
+  "commonCancel": "Cancel",
+  "commonSave": "Save",
+  "commonBack": "Back",
+  "commonTryAgain": "Try again",
+  "commonSomethingWrong": "Something went wrong",
+  "stepOf": "STEP {current} OF {total}",
+  "@stepOf": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "stepSemantics": "Step {current} of {total}: {name}",
+  "@stepSemantics": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "securityFooter": "Your data is encrypted and secured using blockchain technology.",
+  "loginTitle": "Welcome back",
+  "loginSubtitle": "Log in to continue voting securely.",
+  "identifierLabel": "Email or CNIC",
+  "identifierHint": "Enter email or CNIC",
+  "passwordLabel": "Password",
+  "rememberMe": "Remember me",
+  "forgotPasswordLink": "Forgot password?",
+  "loginButton": "Log in",
+  "loginLoading": "Securing connection…",
+  "noAccountPrefix": "Don't have an account? ",
+  "registerLink": "Register",
+  "registerStep": "Personal Information",
+  "registerTitle": "Create your account",
+  "registerSubtitle": "Enter your details to get started.",
+  "fullNameLabel": "Full Name",
+  "fullNameHint": "Enter your full name",
+  "emailLabel": "Email Address",
+  "phoneLabel": "Phone Number",
+  "passwordHint": "Min. 8 characters",
+  "confirmPasswordLabel": "Confirm Password",
+  "confirmPasswordHint": "Repeat your password",
+  "registerInfo": "The next step verifies your identity with your CNIC and your face, so that voting stays secure.",
+  "haveAccountPrefix": "Already have an account? ",
+  "loginLink": "Login",
+  "forgotTitle": "Forgot password?",
+  "forgotSubtitle": "Enter your registered email or CNIC.",
+  "forgotHint": "Email or CNIC",
+  "forgotUnavailable": "Password reset is not available yet.",
+  "sendResetLink": "Send Reset Link",
+  "sendingLabel": "Sending…",
+  "backToLogin": "Back to Login",
+  "resetLinkSent": "Password reset link sent successfully.",
+  "errIdentifierRequired": "Email or CNIC is required.",
+  "errPasswordRequired": "Password is required.",
+  "errFullNameRequired": "Full name is required.",
+  "errNameTooLong": "Full name must not exceed 120 characters.",
+  "errEmailRequired": "Email address is required.",
+  "errEmailInvalid": "Enter a valid email address.",
+  "errPhoneRequired": "Phone number is required.",
+  "errPhoneInvalid": "Enter a valid phone number.",
+  "errPasswordShort": "Password must be at least 8 characters.",
+  "errPasswordMismatch": "Passwords do not match.",
+  "errResetUnavailable": "Password reset is not available yet. Please contact support.",
+  "errSignInWithEmail": "Please sign in with your registered email address.",
+  "errNetwork": "Can't reach the server. Check your internet connection and try again.",
+  "errTimeout": "The request took too long. Please try again.",
+  "errUnexpected": "Something went wrong. Please try again.",
+  "errInvalidCredentials": "Incorrect email or password.",
+  "errEmailTaken": "This email is already registered.",
+  "errCnicTaken": "This CNIC is already registered to another account.",
+  "errSessionExpired": "Your session has expired. Please log in again.",
+  "errNoPermission": "You do not have permission to do this.",
+  "errValidation": "Please check the details you entered.",
+  "errUserNotFound": "Account not found.",
+  "errElectionNotFound": "Election not found.",
+  "errCandidateNotFound": "Candidate not found.",
+  "errVotingClosed": "Voting is not open for this election.",
+  "errAlreadyVoted": "You have already voted in this election.",
+  "errNotApproved": "Only verified and approved voters can vote.",
+  "errResultsLater": "Results are available after voting ends.",
+  "errNotVoted": "You have not voted in this election.",
+  "errLedgerBusy": "The system is busy. Please try again.",
+  "errCnicImageRequired": "A CNIC image is required.",
+  "errUploadBoth": "Upload both CNIC images before submitting.",
+  "errAlreadySubmitted": "Verification has already been submitted.",
+  "errVerificationComplete": "Verification is already complete.",
+  "errDocumentsLocked": "Documents cannot be changed after verification is submitted.",
+  "errImageType": "Images must be JPEG, PNG or WebP.",
+  "errOcrUnavailable": "The document scanner is unavailable right now. Please try again shortly.",
+  "errCnicFormat": "CNIC must be in the format 35202-1234567-1.",
+  "errCnicRequired": "CNIC number is required.",
+  "homeGreetingMorning": "Good Morning, {name}",
+  "@homeGreetingMorning": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "homeGreetingAfternoon": "Good Afternoon, {name}",
+  "@homeGreetingAfternoon": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "homeGreetingEvening": "Good Evening, {name}",
+  "@homeGreetingEvening": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "homeVoterFallback": "Voter",
+  "homeVerifiedVoter": "Verified Voter",
+  "homeVoterLabel": "Voter",
+  "homeViewActive": "View active election",
+  "homeNoActive": "No active elections right now",
+  "homeQuickActions": "Quick Actions",
+  "homeBrowseElections": "Browse Elections",
+  "homeElectionResults": "Election Results",
+  "homeSignOutTitle": "Sign out?",
+  "homeSignOutMessage": "You will need to sign in again to vote.",
+  "homeSignOut": "Sign out",
+  "homeBadgeVerified": "Identity Verified",
+  "homeBadgePending": "Verification pending",
+  "homeIdentityVerifiedTitle": "Your Identity is Verified",
+  "homeIdentityReviewTitle": "Your identity is under review",
+  "homeCheckIdentity": "Identity verified",
+  "homeCheckFace": "Face registered",
+  "homeCheckEligible": "Eligible to vote",
+  "homeStatActive": "Active",
+  "homeStatUpcoming": "Upcoming",
+  "homeStatVoted": "Voted",
+  "electionsTitle": "Elections",
+  "electionsAvailable": "Available Elections",
+  "electionsSearchHint": "Search elections or candidates…",
+  "electionsEmptyTitle": "No elections found",
+  "electionsEmptyFiltered": "Try a different filter or search term.",
+  "electionsEmptyNone": "There are no elections available right now. Pull down to refresh.",
+  "filterAll": "All",
+  "filterActive": "Active",
+  "filterUpcoming": "Upcoming",
+  "filterEnded": "Ended",
+  "phaseActive": "Active",
+  "phaseUpcoming": "Upcoming",
+  "phaseEnded": "Ended",
+  "phaseClosed": "Closed",
+  "badgeVoted": "Voted",
+  "electionCandidates": "{count, plural, =1{1 candidate} other{{count} candidates}}",
+  "@electionCandidates": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "electionEndsIn": "Ends in {duration}",
+  "@electionEndsIn": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "electionStartsIn": "Starts in {duration}",
+  "@electionStartsIn": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "electionEndedOn": "Ended {date}",
+  "@electionEndedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "durationDaysHours": "{days}d {hours}h",
+  "@durationDaysHours": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "durationDays": "{days}d",
+  "@durationDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "durationHoursMinutes": "{hours}h {minutes}m",
+  "@durationHoursMinutes": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "durationHours": "{hours}h",
+  "@durationHours": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "durationMinutes": "{minutes}m",
+  "@durationMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "durationUnderMinute": "<1m",
+  "actionViewAndVote": "View Details & Vote",
+  "actionViewReceipt": "View Receipt",
+  "actionViewResults": "View Results",
+  "actionStarts": "Starts {date}",
+  "@actionStarts": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "actionVotingStarts": "Voting starts {date}",
+  "@actionVotingStarts": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "actionCastVote": "Cast Your Vote",
+  "detailsTitle": "Election Details",
+  "detailsLive": "Live Election",
+  "detailsTotalCandidates": "Total Candidates",
+  "detailsStatus": "Status",
+  "detailsAbout": "About this Election",
+  "detailsTimeline": "Voting Timeline",
+  "detailsStarts": "Voting Starts",
+  "detailsEnds": "Voting Ends",
+  "detailsCandidates": "Candidates",
+  "detailsNoCandidates": "No candidates have been added yet.",
+  "detailsRules": "Election Rules",
+  "rule1Title": "One vote per voter",
+  "rule1Body": "Each verified voter can cast exactly one ballot. A vote cannot be changed once submitted.",
+  "rule2Title": "Verifiable on the blockchain",
+  "rule2Body": "Every vote is recorded on the Ethereum blockchain and your receipt links to the transaction on Etherscan.",
+  "rule3Title": "Results after voting closes",
+  "rule3Body": "Results are published once the voting period ends.",
+  "candidateProfileTitle": "Candidate Profile",
+  "candidateMissingTitle": "Candidate not found",
+  "candidateMissingBody": "This candidate is no longer part of the election.",
+  "candidateSelect": "Select Candidate",
+  "candidateSymbolTitle": "Election symbol",
+  "candidateSymbol": "Symbol: {symbol}",
+  "@candidateSymbol": {
+    "placeholders": {
+      "symbol": {
+        "type": "String"
+      }
+    }
+  },
+  "candidateManifesto": "Manifesto",
+  "candidateNoManifesto": "This candidate has not published a manifesto.",
+  "candidateSelectedSemantics": "{name}, selected",
+  "@candidateSelectedSemantics": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "candidateViewProfile": "View Profile",
+  "ballotTitle": "Ballot",
+  "ballotStamp": "VOTE",
+  "ballotChoose": "Choose your candidate",
+  "ballotSelectOne": "Select one candidate to continue.",
+  "ballotAlreadyVotedTitle": "You have already voted",
+  "ballotAlreadyVotedBody": "Your ballot for this election has been recorded.",
+  "ballotNotOpenTitle": "Voting is not open",
+  "ballotNotOpenBody": "This election is not accepting votes right now.",
+  "ballotBackToElection": "Back to election",
+  "confirmStepIdentity": "Identity",
+  "confirmStepBallot": "Ballot",
+  "confirmStepReview": "Review",
+  "confirmStepLedger": "Record",
+  "confirmAlreadyVoted": "Already voted.",
+  "confirmTitle": "Review your vote",
+  "confirmRecordingTitle": "Recording Vote",
+  "confirmMissingTitle": "Candidate not found",
+  "confirmMissingBody": "Please go back and choose a candidate.",
+  "confirmChangeSelection": "Change selection",
+  "confirmAbout": "You are about to cast your official vote.",
+  "confirmButton": "Confirm and cast vote",
+  "confirmImportant": "Important",
+  "confirmWarning": "Once your vote is submitted, it cannot be changed. It will be permanently recorded on the blockchain.",
+  "recordingTitle": "Recording Your Vote",
+  "recordingBody": "Please wait while your vote is securely recorded on the blockchain.",
+  "recordingSemantics": "Recording your vote",
+  "recordingStepSelection": "Selection confirmed",
+  "recordingStepLedger": "Recording on the blockchain",
+  "recordingCaption": "Sending your ballot to the blockchain…",
+  "recordingStepReceipt": "Issuing your receipt",
+  "recordingFooter": "Your vote cannot be modified once confirmed.",
+  "receiptTitle": "Receipt",
+  "receiptHeading": "Your vote has been recorded",
+  "receiptPending": "Vote submitted",
+  "receiptDetails": "View verification details",
+  "receiptCopy": "Copy receipt",
+  "receiptCopied": "Receipt copied to clipboard",
+  "receiptOnChain": "Recorded securely on the Ethereum blockchain",
+  "receiptOnLedger": "Your vote is saved. Recording it on the blockchain is in progress.",
+  "receiptIssuer": "Receipt issuer",
+  "receiptConfirmed": "Confirmed",
+  "receiptElection": "Election",
+  "receiptCandidate": "Candidate",
+  "receiptNumber": "Receipt No.",
+  "receiptCastAt": "Cast At",
+  "receiptTransaction": "Ethereum Transaction (Sepolia)",
+  "receiptCopyLink": "Copy Etherscan link",
+  "receiptVerify": "Verify on Etherscan",
+  "receiptId": "Receipt ID",
+  "receiptFooter": "Your vote is recorded on the Ethereum blockchain and cannot be changed by anyone. Tap \"Verify on Etherscan\" to check it yourself.",
+  "receiptBack": "Back to Elections",
+  "receiptOpenFailed": "Could not open Etherscan",
+  "receiptLinkCopied": "Etherscan link copied to clipboard",
+  "resultsTitle": "Results",
+  "resultsHeading": "Election Results",
+  "resultsVotesCast": "{count, plural, =1{1 vote cast} other{{count} votes cast}}",
+  "@resultsVotesCast": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "resultsVotes": "{count, plural, =1{1 vote} other{{count} votes}}",
+  "@resultsVotes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "resultsEmpty": "No results are available for this election.",
+  "resultsShare": "{name} share",
+  "@resultsShare": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "verifyStepLabel": "Identity Verification",
+  "uploadTitle": "Verify Your Identity",
+  "uploadBody": "Upload clear images of your CNIC to verify your identity before participating in elections. This process is fully automated and encrypted.",
+  "uploadEncTitle": "End-to-End Encrypted",
+  "uploadEncSub": "Your data is secured using AES-256 encryption.",
+  "uploadOcrTitle": "AI OCR Processing",
+  "uploadOcrSub": "Automated character recognition for speed.",
+  "uploadPrivacyTitle": "Personal Data Protected",
+  "uploadPrivacySub": "Compliant with global privacy standards.",
+  "uploadFront": "Front Side of CNIC",
+  "uploadBack": "Back Side of CNIC",
+  "cardUploaded": "Uploaded",
+  "cardRequired": "Required",
+  "cardCaptured": "Document captured successfully",
+  "cardTap": "Tap to capture or upload",
+  "cardSupported": "Supported: JPG, PNG (max 5 MB)",
+  "scanTitle": "Scanning Your CNIC",
+  "scanBody": "Please wait while our AI securely extracts your identity information.",
+  "scanUploadTitle": "Upload Complete",
+  "scanUploadSub": "Securely transferred",
+  "scanDetectTitle": "Detecting Document",
+  "scanDetectSub": "CNIC front recognised",
+  "scanExtractTitle": "Extracting Information",
+  "scanExtractSub": "Reading the card details…",
+  "scanFaceTitle": "Face Verification",
+  "scanFaceSub": "Pending",
+  "scanProcessing": "PROCESSING",
+  "reviewReturn": "Return to Upload",
+  "reviewTitle": "Confirm Your Information",
+  "reviewBody": "Our AI extracted the following details from your CNIC. Please verify them against your physical document.",
+  "reviewAnalysis": "Document Analysis",
+  "reviewOcr": "OCR Confidence: ",
+  "fieldFullName": "Full Name",
+  "fieldCnic": "CNIC Number",
+  "fieldDob": "Date of Birth",
+  "fieldGender": "Gender",
+  "fieldFather": "Father's/Husband's Name",
+  "fieldIssue": "Issue Date",
+  "fieldExpiry": "Expiry Date",
+  "reviewNote": "If any information is incorrect, please edit before continuing. This data will be cryptographically hashed and linked to your biometric identity.",
+  "reviewContinue": "Continue to Verification",
+  "reviewEditTitle": "Edit {field}",
+  "@reviewEditTitle": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "pendingTitle": "Verification Submitted Successfully",
+  "pendingBody": "Your identity documents have been received. An administrator will review your submission before you can access the voting platform.",
+  "pendingTime": "Within 24 Hours",
+  "pendingReturn": "Return to Login",
+  "pendingSupport": "Contact Support",
+  "pendingSupportMail": "Support: support@votechain.app",
+  "tlDone": "Completed",
+  "tlOcr": "OCR Verification",
+  "tlFace": "Face Registration",
+  "tlWaiting": "Waiting for Admin Approval",
+  "tlWaitingSub": "Our team is validating your data",
+  "faceProcTitle": "Preparing Your Verification",
+  "faceProcBody": "Checking your selfie and securely uploading your CNIC photos for administrator review.",
+  "faceProcDetected": "Face Detected in Selfie",
+  "faceProcOptimize": "Optimizing Photos",
+  "faceProcUpload": "Uploading CNIC Photos & Selfie",
+  "faceProcReady": "Ready for Admin Review",
+  "faceRecaptureCnic": "Recapture CNIC Photo",
+  "faceRepeatLiveness": "Repeat Liveness Check",
+  "faceRetryUpload": "Retry Upload",
+  "faceBackToCapture": "Back to Capture",
+  "faceRegTitle": "Register Your Face",
+  "faceRegBody": "A quick liveness check confirms a real person is present. Your selfie is reviewed by an administrator together with your CNIC.",
+  "faceTipLook": "Look directly at the camera",
+  "faceTipGlasses": "Remove glasses if possible",
+  "faceTipLight": "Ensure good lighting",
+  "faceTipFrame": "Keep face inside the frame",
+  "faceBadgeSecure": "Stored Securely",
+  "faceBadgeLiveness": "Liveness Check",
+  "faceBadgeOnly": "Used Only For Voting",
+  "faceCapture": "Capture Face",
+  "faceConsent": "By proceeding, you agree to on-device face detection and to your selfie being uploaded for administrator review.",
+  "faceDoneTitle": "Verification Complete",
+  "faceDoneBody": "Your liveness check passed and your CNIC photos and selfie were uploaded. Submit them for administrator approval.",
+  "faceDoneLiveness": "Liveness Check",
+  "faceDonePassed": "Passed",
+  "faceDoneContinue": "Continue to Approval",
+  "faceDoneUploading": "Uploading documents…",
+  "faceDoneSubmitting": "Submitting…",
+  "faceFixCnic": "Fix CNIC Details",
+  "faceRegisterAgain": "Register Face Again",
+  "liveAppBar": "VoteChain | Identity Verification",
+  "liveHeading": "Liveness Check",
+  "liveBody": "Follow the prompts so we can confirm a real person is in front of the camera.",
+  "liveStepCentered": "Face centered",
+  "liveStepBlink": "Blink your eyes",
+  "liveStepTurn": "Turn head left and right",
+  "liveStepStraight": "Look straight",
+  "liveBadgeDevice": "On-Device",
+  "liveBadgeLiveness": "Liveness Detection",
+  "liveBadgeAdmin": "Admin Review",
+  "liveAllowCamera": "Allow Camera Access",
+  "liveTryAgain": "Try Again",
+  "liveCapturing": "Capturing…",
+  "liveInProgress": "Liveness check in progress…",
+  "liveFooter": "Your selfie is sent securely for administrator review and is never stored on-chain.",
+  "liveStarting": "Starting camera…",
+  "liveCameraNeeded": "Camera access needed",
+  "liveCameraUnavailable": "Camera unavailable",
+  "liveHoldStill": "Hold still — capturing selfie…",
+  "livePassed": "Liveness check passed",
+  "liveNotCompleted": "Check not completed",
+  "livePositionOval": "Position your face inside the oval",
+  "liveTurnLeftSlow": "Slowly turn your head to the left",
+  "liveTurnLeftNow": "Now turn your head to the left",
+  "liveTurnRightSlow": "Slowly turn your head to the right",
+  "liveTurnRightNow": "Now turn your head to the right",
+  "liveLookStraight": "Look straight at the camera",
+  "liveHintNoFace": "Position your face inside the frame",
+  "liveHintMultiple": "Only one person should be in the frame",
+  "liveHintCloser": "Move a little closer",
+  "liveHintBack": "Move a little further away",
+  "liveHintCenter": "Center your face in the frame",
+  "liveFailNoFace": "Your face left the frame. Keep your face inside the oval and try again.",
+  "liveFailMultiple": "More than one face was detected. Make sure only you are in front of the camera and try again.",
+  "liveFailChanged": "A different face was detected during the check. Please try again.",
+  "liveFailTimeout": "The liveness check timed out. Find good lighting, follow the instructions and try again.",
+  "errCnicFrontMissing": "CNIC front image is missing. Please upload again.",
+  "errVerifyContinue": "Unable to continue verification. Please try again.",
+  "errVerifyUpload": "Unable to upload your documents. Please try again.",
+  "errCnicInvalidReview": "CNIC is missing or invalid. Go back and enter your CNIC (35202-1234567-1) on the review screen.",
+  "errVerifySubmit": "Unable to submit verification. Please try again.",
+  "errCnicPhotoGone": "Your saved CNIC photo is no longer available on this device. Please capture the missing side again.",
+  "errCnicFormatBefore": "Enter a valid CNIC in the format 35202-1234567-1 before continuing.",
+  "errServerDocs": "The server did not confirm all documents. Please try again.",
+  "errVerifyIncomplete": "Verification data is incomplete. Please restart the flow.",
+  "errSelfieMissing": "Your selfie is missing. Please repeat the face liveness check.",
+  "errNoPhotos": "No verification photos to upload.",
+  "errReadCnic": "Unable to read the CNIC image. Please try another photo.",
+  "errReadCnicClearer": "Unable to read the CNIC. Please upload a clearer image.",
+  "errPhotoGone": "A verification photo is no longer available on this device. Please capture it again.",
+  "errPrepPhoto": "Unable to prepare a verification photo. Please capture it again.",
+  "errNoFrontCamera": "No front camera was found on this device.",
+  "errCameraNotReady": "Camera is not ready. Please try again.",
+  "errCaptureFailed": "Could not capture your selfie. Please try again.",
+  "errCameraPermission": "Camera access is required for the liveness check. Allow camera access for VoteChain in your device settings, then try again.",
+  "errCameraStart": "Unable to start the camera. Please try again.",
+  "errCameraAnalyse": "Unable to analyse the camera feed. Please try again.",
+  "errSelfieGone": "Your selfie is no longer available. Please repeat the liveness check.",
+  "errSelfieAnalyse": "Could not analyse your selfie. Please repeat the liveness check.",
+  "errNoFaceInSelfie": "No face was found in the captured selfie. Please try again in good lighting.",
+  "errManyFacesInSelfie": "More than one face was found in the selfie. Make sure only you are in the frame.",
+  "errNoSelfie": "No selfie was captured. Please complete the liveness check.",
+  "errSelfieCheck": "Could not check your selfie. Please try again.",
+  "faceProgressLabel": "CURRENT PROGRESS",
+  "facePrivacyNote": "Your CNIC photos and selfie are compressed on your device and sent over a secure connection for administrator review. They are never written to the blockchain.",
+  "faceLivePreview": "Live Preview",
+  "faceLiveLink": "Live Link Active",
+  "errPhoneShort": "Phone number is too short. Check the digits after the country code.",
+  "errPhoneLong": "Phone number is too long. Check the digits after the country code.",
+  "errPhonePakistan": "Phone number: a Pakistani mobile number has 10 digits and starts with 3, for example 300 1234567.",
+  "phoneCountryTitle": "Choose your country",
+  "phoneCountryTooltip": "Country code"
+}

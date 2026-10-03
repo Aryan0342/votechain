@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../../theme/app_colors.dart';
 import '../../theme/app_spacing.dart';
+import '../../l10n/l10n.dart';
 
 /// Low-opacity hero / background illustration layer.
 class VoteChainBackgroundIllustration extends StatelessWidget {
@@ -81,7 +82,7 @@ class VoteChainSecurityFooter extends StatelessWidget {
             WidgetSpan(
               alignment: PlaceholderAlignment.middle,
               child: Padding(
-                padding: const EdgeInsets.only(right: AppSpacing.sm),
+                padding: const EdgeInsetsDirectional.only(end: AppSpacing.sm),
                 child: Icon(
                   Icons.verified_user_outlined,
                   size: AppSpacing.sm + AppSpacing.xs,
@@ -90,8 +91,7 @@ class VoteChainSecurityFooter extends StatelessWidget {
               ),
             ),
             TextSpan(
-              text: message ??
-                  'Your data is encrypted and secured using blockchain technology.',
+              text: message ?? context.l10n.securityFooter,
             ),
           ],
         ),

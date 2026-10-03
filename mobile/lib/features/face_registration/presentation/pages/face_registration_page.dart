@@ -17,6 +17,7 @@ import '../face_registration_routes.dart';
 import '../providers/face_registration_providers.dart';
 import '../widgets/face_guideline_tile.dart';
 import '../widgets/face_scan_frame.dart';
+import '../../../../l10n/l10n.dart';
 
 /// Face liveness onboarding (step 3 of 4) — starts the live camera check.
 class FaceRegistrationPage extends ConsumerWidget {
@@ -42,21 +43,19 @@ class FaceRegistrationPage extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const VoteChainStepIndicator(
+            VoteChainStepIndicator(
               currentStep: 3,
               totalSteps: 4,
-              stepLabel: 'Identity Verification',
+              stepLabel: context.l10n.verifyStepLabel,
             ),
             const SizedBox(height: AppSpacing.xl),
             Text(
-              'Register Your Face',
+              context.l10n.faceRegTitle,
               style: textTheme.headlineMedium,
             ),
             const SizedBox(height: AppSpacing.sm),
             Text(
-              'A quick liveness check confirms a real person is present. '
-              'Your selfie is reviewed by an administrator together with '
-              'your CNIC.',
+              context.l10n.faceRegBody,
               style: textTheme.bodyLarge?.copyWith(
                 color: AppColors.onSurfaceVariant,
               ),
@@ -69,45 +68,44 @@ class FaceRegistrationPage extends ConsumerWidget {
               ),
             ),
             const SizedBox(height: AppSpacing.lg),
-            const FaceGuidelineTile(
+            FaceGuidelineTile(
               icon: Icons.remove_red_eye_outlined,
-              label: 'Look directly at the camera',
+              label: context.l10n.faceTipLook,
             ),
             const SizedBox(height: AppSpacing.sm),
-            const FaceGuidelineTile(
+            FaceGuidelineTile(
               icon: Icons.visibility_off_outlined,
-              label: 'Remove glasses if possible',
+              label: context.l10n.faceTipGlasses,
             ),
             const SizedBox(height: AppSpacing.sm),
-            const FaceGuidelineTile(
+            FaceGuidelineTile(
               icon: Icons.light_mode_outlined,
-              label: 'Ensure good lighting',
+              label: context.l10n.faceTipLight,
             ),
             const SizedBox(height: AppSpacing.sm),
-            const FaceGuidelineTile(
+            FaceGuidelineTile(
               icon: Icons.center_focus_strong_outlined,
-              label: 'Keep face inside the frame',
+              label: context.l10n.faceTipFrame,
             ),
             const SizedBox(height: AppSpacing.lg),
             Wrap(
               spacing: AppSpacing.sm,
               runSpacing: AppSpacing.sm,
-              children: const [
-                FaceTrustBadge(label: 'Stored Securely'),
-                FaceTrustBadge(label: 'Liveness Check'),
-                FaceTrustBadge(label: 'Used Only For Voting'),
+              children: [
+                FaceTrustBadge(label: context.l10n.faceBadgeSecure),
+                FaceTrustBadge(label: context.l10n.faceBadgeLiveness),
+                FaceTrustBadge(label: context.l10n.faceBadgeOnly),
               ],
             ),
             const SizedBox(height: AppSpacing.xl),
             VoteChainPrimaryButton(
-              label: 'Capture Face',
+              label: context.l10n.faceCapture,
               icon: AppIcons.face,
               onPressed: startLivenessCheck,
             ),
             const SizedBox(height: AppSpacing.md),
             Text(
-              'By proceeding, you agree to on-device face detection and to '
-              'your selfie being uploaded for administrator review.',
+              context.l10n.faceConsent,
               textAlign: TextAlign.center,
               style: textTheme.bodySmall?.copyWith(
                 color: AppColors.onSurfaceVariant,

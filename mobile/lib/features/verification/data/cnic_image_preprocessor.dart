@@ -76,8 +76,7 @@ class CnicImagePreprocessor {
       );
     }
 
-    final outPath =
-        '${Directory.systemTemp.path}${Platform.pathSeparator}'
+    final outPath = '${Directory.systemTemp.path}${Platform.pathSeparator}'
         'cnic_ocr_${DateTime.now().millisecondsSinceEpoch}.jpg';
     final encoded = img.encodeJpg(image, quality: 94);
     await File(outPath).writeAsBytes(encoded, flush: true);
@@ -243,8 +242,7 @@ class CnicImagePreprocessor {
     }
 
     final mean = count == 0 ? 0.0 : sum / count;
-    final blurScore =
-        laplacianCount == 0 ? 0.0 : laplacianSum / laplacianCount;
+    final blurScore = laplacianCount == 0 ? 0.0 : laplacianSum / laplacianCount;
 
     if (kDebugMode) {
       debugPrint(

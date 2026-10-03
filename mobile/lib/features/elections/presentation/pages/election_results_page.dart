@@ -1,3 +1,4 @@
+import '../../../../shared/widgets/votechain_content_text.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -11,6 +12,7 @@ import '../../../../theme/app_spacing.dart';
 import '../../domain/entities/election_results.dart';
 import '../formatters/election_formatters.dart';
 import '../providers/election_providers.dart';
+import '../../../../l10n/l10n.dart';
 
 /// Results for an ended/closed election — votes and share per candidate.
 class ElectionResultsPage extends ConsumerWidget {
@@ -22,27 +24,41 @@ class ElectionResultsPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final results = ref.watch(electionResultsProvider(electionId));
     // Title is a nicety — results render even if this lookup fails.
-    final title = ref.watch(electionDetailProvider(electionId)).valueOrNull?.title;
+    final election = ref.watch(electionDetailProvider(electionId)).valueOrNull;
+    final title = election?.title;
+    // A winner is only shown in green once voting is over; while it is still
+    // running every bar is the same neutral blue.
+    final finished = election?.phase.isFinished ?? true;
 
     return Scaffold(
-      appBar: const VoteChainAppBar(showBack: true, centerTitle: 'Results'),
+      appBar: VoteChainAppBar(
+          showBack: true, centerTitle: context.l10n.resultsTitle),
       body: results.when(
         loading: () => const VoteChainLoadingView(),
         error: (error, _) => VoteChainMessageView.error(
           message: error.toString(),
           onAction: () => ref.invalidate(electionResultsProvider(electionId)),
         ),
-        data: (data) => _ResultsBody(title: title, results: data),
+        data: (data) => _ResultsBody(
+          title: title,
+          results: data,
+          finished: finished,
+        ),
       ),
     );
   }
 }
 
 class _ResultsBody extends StatelessWidget {
-  const _ResultsBody({required this.title, required this.results});
+  const _ResultsBody({
+    required this.title,
+    required this.results,
+    required this.finished,
+  });
 
   final String? title;
   final ElectionResults results;
+  final bool finished;
 
   @override
   Widget build(BuildContext context) {
@@ -56,7 +72,10 @@ class _ResultsBody extends StatelessWidget {
         vertical: AppSpacing.lg,
       ),
       children: [
-        Text(title ?? 'Election Results', style: textTheme.displayMedium),
+        ContentText(
+          title ?? context.l10n.homeElectionResults,
+          style: textTheme.headlineLarge,
+        ),
         const SizedBox(height: AppSpacing.sm),
         Row(
           children: [
@@ -67,8 +86,7 @@ class _ResultsBody extends StatelessWidget {
             ),
             const SizedBox(width: AppSpacing.sm),
             Text(
-              '${results.totalVotes} '
-              '${results.totalVotes == 1 ? 'vote' : 'votes'} cast',
+              context.l10n.resultsVotesCast(results.totalVotes),
               style: textTheme.bodyMedium?.copyWith(
                 color: AppColors.onSurfaceVariant,
               ),
@@ -77,8 +95,8 @@ class _ResultsBody extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.lg),
         if (results.candidates.isEmpty)
-          const VoteChainMessageView(
-            message: 'No results are available for this election.',
+          VoteChainMessageView(
+            message: context.l10n.resultsEmpty,
             icon: AppIcons.barChart,
             iconColor: AppColors.textSecondary,
           )
@@ -90,7 +108,8 @@ class _ResultsBody extends StatelessWidget {
                   if (i > 0) const SizedBox(height: AppSpacing.lg),
                   _ResultRow(
                     result: results.candidates[i],
-                    isLeader: leaderVotes > 0 &&
+                    isLeader: finished &&
+                        leaderVotes > 0 &&
                         results.candidates[i].votes == leaderVotes,
                   ),
                 ],
@@ -111,7 +130,8 @@ class _ResultRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    final color = isLeader ? AppColors.primaryDisplay : AppColors.brandSecondary;
+    final color =
+        isLeader ? AppColors.primaryDisplay : AppColors.brandSecondary;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -123,9 +143,9 @@ class _ResultRow extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(result.name, style: textTheme.titleMedium),
+                  ContentText(result.name, style: textTheme.titleMedium),
                   if (result.party != null)
-                    Text(result.party!, style: textTheme.labelMedium),
+                    ContentText(result.party!, style: textTheme.labelMedium),
                 ],
               ),
             ),
@@ -134,10 +154,10 @@ class _ResultRow extends StatelessWidget {
               children: [
                 Text(
                   ElectionFormatters.percentage(result.percentage),
-                  style: textTheme.titleMedium?.copyWith(color: color),
+                  style: textTheme.titleLarge?.copyWith(color: color),
                 ),
                 Text(
-                  '${result.votes} ${result.votes == 1 ? 'vote' : 'votes'}',
+                  context.l10n.resultsVotes(result.votes),
                   style: textTheme.labelMedium,
                 ),
               ],
@@ -149,10 +169,10 @@ class _ResultRow extends StatelessWidget {
           borderRadius: AppRadius.pillBorder,
           child: LinearProgressIndicator(
             value: (result.percentage / 100).clamp(0, 1).toDouble(),
-            minHeight: AppSpacing.sm,
+            minHeight: 8,
             color: color,
             backgroundColor: AppColors.surfaceContainerHigh,
-            semanticsLabel: '${result.name} share',
+            semanticsLabel: context.l10n.resultsShare(result.name),
             semanticsValue: ElectionFormatters.percentage(result.percentage),
           ),
         ),

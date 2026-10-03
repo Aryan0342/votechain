@@ -9,6 +9,8 @@ import '../features/authentication/presentation/pages/forgot_password_page.dart'
 import '../features/authentication/presentation/pages/login_page.dart';
 import '../features/authentication/presentation/pages/register_page.dart';
 import '../features/authentication/presentation/pages/splash_page.dart';
+import '../features/onboarding/presentation/pages/language_selection_page.dart';
+import '../features/onboarding/presentation/pages/onboarding_page.dart';
 import '../features/authentication/presentation/providers/app_bootstrap_provider.dart';
 import '../features/face_registration/presentation/face_registration_routes.dart';
 import '../features/face_registration/presentation/pages/ai_face_processing_page.dart';
@@ -43,6 +45,16 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: AuthRoutes.splash,
         name: AuthRoutes.splashName,
         builder: (context, state) => const SplashPage(),
+      ),
+      GoRoute(
+        path: AuthRoutes.language,
+        name: AuthRoutes.languageName,
+        builder: (context, state) => const LanguageSelectionPage(),
+      ),
+      GoRoute(
+        path: AuthRoutes.onboarding,
+        name: AuthRoutes.onboardingName,
+        builder: (context, state) => const OnboardingPage(),
       ),
       GoRoute(
         path: AuthRoutes.login,

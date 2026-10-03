@@ -11,6 +11,7 @@ import '../../domain/entities/verification_phase.dart';
 import '../providers/verification_providers.dart';
 import '../verification_routes.dart';
 import '../widgets/cnic_scan_visual.dart';
+import '../../../../l10n/l10n.dart';
 
 /// AI scanning animation — auto-advances to review when OCR completes.
 class AiScanningPage extends ConsumerStatefulWidget {
@@ -71,13 +72,13 @@ class _AiScanningPageState extends ConsumerState<AiScanningPage> {
                 children: [
                   const SizedBox(height: AppSpacing.xl),
                   Text(
-                    'Scanning Your CNIC',
+                    context.l10n.scanTitle,
                     textAlign: TextAlign.center,
                     style: textTheme.displayMedium,
                   ),
                   const SizedBox(height: AppSpacing.md),
                   Text(
-                    'Please wait while our AI securely extracts your identity information.',
+                    context.l10n.scanBody,
                     textAlign: TextAlign.center,
                     style: textTheme.bodyLarge?.copyWith(
                       color: AppColors.onSurfaceVariant,
@@ -87,8 +88,8 @@ class _AiScanningPageState extends ConsumerState<AiScanningPage> {
                   CnicScanVisual(progress: progress),
                   const SizedBox(height: AppSpacing.xxl),
                   ScanStepCard(
-                    title: 'Upload Complete',
-                    subtitle: 'Securely tunnelled',
+                    title: context.l10n.scanUploadTitle,
+                    subtitle: context.l10n.scanUploadSub,
                     isComplete: _stepComplete(
                       ScanPipelineStep.uploadComplete,
                       activeStep,
@@ -100,8 +101,8 @@ class _AiScanningPageState extends ConsumerState<AiScanningPage> {
                   ),
                   const SizedBox(height: AppSpacing.md),
                   ScanStepCard(
-                    title: 'Detecting Document',
-                    subtitle: 'CNIC Front recognized',
+                    title: context.l10n.scanDetectTitle,
+                    subtitle: context.l10n.scanDetectSub,
                     isComplete: _stepComplete(
                       ScanPipelineStep.detectingDocument,
                       activeStep,
@@ -113,8 +114,8 @@ class _AiScanningPageState extends ConsumerState<AiScanningPage> {
                   ),
                   const SizedBox(height: AppSpacing.md),
                   ScanStepCard(
-                    title: 'Extracting Information',
-                    subtitle: 'Scanning biometric data...',
+                    title: context.l10n.scanExtractTitle,
+                    subtitle: context.l10n.scanExtractSub,
                     isComplete: _stepComplete(
                       ScanPipelineStep.extractingInformation,
                       activeStep,
@@ -126,8 +127,8 @@ class _AiScanningPageState extends ConsumerState<AiScanningPage> {
                   ),
                   const SizedBox(height: AppSpacing.md),
                   ScanStepCard(
-                    title: 'Face Verification',
-                    subtitle: 'Pending',
+                    title: context.l10n.scanFaceTitle,
+                    subtitle: context.l10n.scanFaceSub,
                     isComplete: _stepComplete(
                       ScanPipelineStep.faceVerification,
                       activeStep,

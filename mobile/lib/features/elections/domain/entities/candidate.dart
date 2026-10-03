@@ -5,6 +5,7 @@ class Candidate {
     required this.name,
     this.party,
     this.symbol,
+    this.symbolImage,
     this.manifesto,
   });
 
@@ -12,6 +13,10 @@ class Candidate {
   final String name;
   final String? party;
   final String? symbol;
+
+  /// The symbol as a picture (`data:image/...;base64,...`), when the admin
+  /// added one.
+  final String? symbolImage;
   final String? manifesto;
 
   /// Up to two uppercase initials for avatar placeholders.

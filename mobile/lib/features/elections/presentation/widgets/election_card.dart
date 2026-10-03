@@ -1,3 +1,4 @@
+import '../../../../shared/widgets/votechain_content_text.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../shared/widgets/votechain_primary_button.dart';
@@ -10,6 +11,7 @@ import '../../../../theme/app_spacing.dart';
 import '../../domain/entities/election.dart';
 import '../formatters/election_formatters.dart';
 import 'election_badges.dart';
+import '../../../../l10n/l10n.dart';
 
 /// Election summary card — Stitch "Available Elections" list item.
 class ElectionCard extends StatelessWidget {
@@ -65,10 +67,10 @@ class ElectionCard extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: AppSpacing.sm + AppSpacing.xs),
-                Text(election.title, style: textTheme.headlineMedium),
+                ContentText(election.title, style: textTheme.headlineMedium),
                 if (election.description.isNotEmpty) ...[
                   const SizedBox(height: AppSpacing.xs),
-                  Text(
+                  ContentText(
                     election.description,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
@@ -84,19 +86,20 @@ class ElectionCard extends StatelessWidget {
                     const SizedBox(width: AppSpacing.sm),
                     Expanded(
                       child: Text(
-                        ElectionFormatters.timing(election, now),
+                        ElectionFormatters.timing(context.l10n, election, now),
                         style: textTheme.labelLarge?.copyWith(color: accent),
                       ),
                     ),
                     Text(
-                      '${election.candidates.length} '
-                      '${election.candidates.length == 1 ? 'candidate' : 'candidates'}',
+                      context.l10n.electionCandidates(
+                        election.candidates.length,
+                      ),
                       style: textTheme.labelMedium,
                     ),
                   ],
                 ),
                 const SizedBox(height: AppSpacing.md),
-                _buildAction(),
+                _buildAction(context),
               ],
             ),
           ),
@@ -105,16 +108,16 @@ class ElectionCard extends StatelessWidget {
     );
   }
 
-  Widget _buildAction() {
+  Widget _buildAction(BuildContext context) {
     switch (election.primaryAction) {
       case ElectionAction.vote:
         return VoteChainPrimaryButton(
-          label: 'View Details & Vote',
+          label: context.l10n.actionViewAndVote,
           onPressed: onOpenDetails,
         );
       case ElectionAction.viewReceipt:
         final receipt = VoteChainSecondaryButton(
-          label: 'View Receipt',
+          label: context.l10n.actionViewReceipt,
           icon: AppIcons.receiptLong,
           onPressed: onViewReceipt,
         );
@@ -126,7 +129,7 @@ class ElectionCard extends StatelessWidget {
             receipt,
             const SizedBox(height: AppSpacing.sm),
             VoteChainSecondaryButton(
-              label: 'View Results',
+              label: context.l10n.actionViewResults,
               icon: AppIcons.barChart,
               onPressed: onViewResults,
             ),
@@ -134,12 +137,14 @@ class ElectionCard extends StatelessWidget {
         );
       case ElectionAction.awaitingStart:
         return VoteChainSecondaryButton(
-          label: 'Starts ${ElectionFormatters.dateTime(election.startDate)}',
+          label: context.l10n.actionStarts(
+            ElectionFormatters.dateTime(election.startDate),
+          ),
           onPressed: null,
         );
       case ElectionAction.viewResults:
         return VoteChainSecondaryButton(
-          label: 'View Results',
+          label: context.l10n.actionViewResults,
           icon: AppIcons.barChart,
           onPressed: onViewResults,
         );

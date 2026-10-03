@@ -1,3 +1,5 @@
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:votechain_mobile/l10n/generated/app_localizations.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -45,6 +47,14 @@ Future<GoRouter> pumpElectionsApp(
       ],
       child: MaterialApp.router(
         theme: AppTheme.dark,
+        locale: const Locale('en'),
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
         routerConfig: router,
       ),
     ),
@@ -186,15 +196,15 @@ void main() {
       );
 
       expect(find.text('Arslan Khalid'), findsOneWidget);
-      expect(find.text('Review'), findsOneWidget);
+      expect(find.text('Review your vote'), findsWidgets);
       expect(find.textContaining('cannot be changed'), findsOneWidget);
 
-      await tester.tap(find.text('Confirm Vote'));
+      await tester.tap(find.text('Confirm and cast vote'));
       await tester.pump();
 
       // Recording state replaces the buttons — no second submit possible.
       expect(find.text('Recording Your Vote'), findsOneWidget);
-      expect(find.text('Confirm Vote'), findsNothing);
+      expect(find.text('Confirm and cast vote'), findsNothing);
       expect(repository.castVoteCalls, ['e1:c1']);
 
       repository.elections = [buildElection(hasVoted: true)];
@@ -207,8 +217,8 @@ void main() {
         router.routerDelegate.currentConfiguration.uri.path,
         ElectionsRoutes.receipt('e1'),
       );
-      expect(find.text('Voting Receipt'), findsOneWidget);
-      expect(find.text('Recorded on the VoteChain ledger'), findsOneWidget);
+      expect(find.text('Vote submitted'), findsWidgets);
+      expect(find.text('Your vote is saved. Recording it on the blockchain is in progress.'), findsOneWidget);
       expect(find.text('#7'), findsOneWidget);
       expect(repository.castVoteCalls, hasLength(1));
 
@@ -237,15 +247,15 @@ void main() {
         initialLocation: ElectionsRoutes.confirm('e1', 'c1'),
       );
 
-      await tester.tap(find.text('Confirm Vote'));
+      await tester.tap(find.text('Confirm and cast vote'));
       await tester.pump();
       await tester.pump();
 
       expect(
-        find.text('Voting is not open for this election'),
+        find.text('Voting is not open for this election.'),
         findsOneWidget,
       );
-      expect(find.text('Confirm Vote'), findsOneWidget);
+      expect(find.text('Confirm and cast vote'), findsOneWidget);
     });
 
     testWidgets('already voted (409) navigates to the receipt',
@@ -263,7 +273,7 @@ void main() {
         initialLocation: ElectionsRoutes.confirm('e1', 'c1'),
       );
 
-      await tester.tap(find.text('Confirm Vote'));
+      await tester.tap(find.text('Confirm and cast vote'));
       await tester.pump();
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 500));
@@ -273,7 +283,7 @@ void main() {
         ElectionsRoutes.receipt('e1'),
       );
       expect(
-        find.text('You have already voted in this election'),
+        find.text('You have already voted in this election.'),
         findsOneWidget,
       );
     });
@@ -286,7 +296,7 @@ void main() {
         initialLocation: ElectionsRoutes.confirm('e1', 'c1'),
       );
 
-      await tester.tap(find.text('Change Selection'));
+      await tester.tap(find.text('Change selection'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 500));
 
@@ -294,7 +304,7 @@ void main() {
         router.routerDelegate.currentConfiguration.uri.path,
         ElectionsRoutes.ballot('e1'),
       );
-      expect(find.text('Choose Your Candidate'), findsOneWidget);
+      expect(find.text('Choose your candidate'), findsOneWidget);
     });
   });
 }

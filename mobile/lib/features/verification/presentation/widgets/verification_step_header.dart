@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../../../../theme/app_colors.dart';
 import '../../../../theme/app_radius.dart';
 import '../../../../theme/app_spacing.dart';
+import '../../../../l10n/l10n.dart';
+import '../../../../theme/app_typography.dart';
 
 /// Step 2 of 4 progress header for identity verification.
 class VerificationStepHeader extends StatelessWidget {
@@ -10,12 +12,14 @@ class VerificationStepHeader extends StatelessWidget {
     super.key,
     this.currentStep = 2,
     this.totalSteps = 4,
-    this.stepLabel = 'Identity Verification',
+    this.stepLabel,
   });
 
   final int currentStep;
   final int totalSteps;
-  final String stepLabel;
+
+  /// Defaults to the translated "Identity Verification".
+  final String? stepLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -28,30 +32,36 @@ class VerificationStepHeader extends StatelessWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Container(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.sm + AppSpacing.xs,
-                vertical: AppSpacing.xs,
-              ),
-              decoration: BoxDecoration(
-                color: AppColors.primaryDisplay.withValues(alpha: 0.1),
-                borderRadius: AppRadius.pillBorder,
-                border: Border.all(
-                  color: AppColors.primaryDisplay.withValues(alpha: 0.2),
+            Flexible(
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.sm + AppSpacing.xs,
+                  vertical: AppSpacing.xs,
                 ),
-              ),
-              child: Text(
-                'STEP $currentStep OF $totalSteps'.toUpperCase(),
-                style: textTheme.labelMedium?.copyWith(
-                  color: AppColors.primaryDisplay,
-                  letterSpacing: 1,
+                decoration: BoxDecoration(
+                  color: AppColors.primaryDisplay.withValues(alpha: 0.1),
+                  borderRadius: AppRadius.pillBorder,
+                  border: Border.all(
+                    color: AppColors.primaryDisplay.withValues(alpha: 0.2),
+                  ),
+                ),
+                child: Text(
+                  context.l10n.stepOf(currentStep, totalSteps),
+                  style: textTheme.labelMedium?.copyWith(
+                    color: AppColors.primaryDisplay,
+                    letterSpacing: context.tracking(1),
+                  ),
                 ),
               ),
             ),
-            Text(
-              stepLabel,
-              style: textTheme.labelMedium?.copyWith(
-                color: AppColors.onSurfaceVariant,
+            const SizedBox(width: AppSpacing.sm),
+            Flexible(
+              child: Text(
+                stepLabel ?? context.l10n.verifyStepLabel,
+                textAlign: TextAlign.end,
+                style: textTheme.labelMedium?.copyWith(
+                  color: AppColors.onSurfaceVariant,
+                ),
               ),
             ),
           ],

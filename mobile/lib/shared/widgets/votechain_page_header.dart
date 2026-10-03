@@ -33,7 +33,7 @@ class VoteChainPageHeader extends StatelessWidget {
             color: titleColor ?? AppColors.onSurface,
           ),
         ),
-        const SizedBox(height: AppSpacing.xs),
+        const SizedBox(height: AppSpacing.sm),
         ConstrainedBox(
           constraints: BoxConstraints(maxWidth: maxSubtitleWidth),
           child: Text(

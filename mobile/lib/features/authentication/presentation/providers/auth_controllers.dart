@@ -325,7 +325,8 @@ class ForgotPasswordController extends StateNotifier<ForgotPasswordState> {
       state = state.copyWith(identifier: value, clearError: true);
 
   Future<bool> submit() async {
-    state = state.copyWith(isSubmitting: true, clearError: true, success: false);
+    state =
+        state.copyWith(isSubmitting: true, clearError: true, success: false);
 
     try {
       await _useCase(identifier: state.identifier);

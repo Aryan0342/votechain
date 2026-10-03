@@ -76,6 +76,11 @@ T1 = {
     'errEmailInvalid': ('Enter a valid email address.', 'درست ای میل ایڈریس درج کریں۔'),
     'errPhoneRequired': ('Phone number is required.', 'فون نمبر درج کرنا ضروری ہے۔'),
     'errPhoneInvalid': ('Enter a valid phone number.', 'درست فون نمبر درج کریں۔'),
+    'errPhoneShort': ('Phone number is too short. Check the digits after the country code.', 'فون نمبر بہت چھوٹا ہے۔ ملک کے کوڈ کے بعد کے ہندسے دوبارہ دیکھیں۔'),
+    'errPhoneLong': ('Phone number is too long. Check the digits after the country code.', 'فون نمبر بہت لمبا ہے۔ ملک کے کوڈ کے بعد کے ہندسے دوبارہ دیکھیں۔'),
+    'errPhonePakistan': ('Phone number: a Pakistani mobile number has 10 digits and starts with 3, for example 300 1234567.', 'پاکستانی موبائل نمبر 10 ہندسوں کا ہوتا ہے اور 3 سے شروع ہوتا ہے، مثلاً 300 1234567۔'),
+    'phoneCountryTitle': ('Choose your country', 'اپنا ملک منتخب کریں'),
+    'phoneCountryTooltip': ('Country code', 'ملک کا کوڈ'),
     'errPasswordShort': ('Password must be at least 8 characters.', 'پاس ورڈ کم از کم 8 حروف کا ہونا چاہیے۔'),
     'errPasswordMismatch': ('Passwords do not match.', 'پاس ورڈ آپس میں مطابقت نہیں رکھتے۔'),
     'errResetUnavailable': (

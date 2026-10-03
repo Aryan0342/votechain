@@ -546,5 +546,10 @@
   "faceProgressLabel": "CURRENT PROGRESS",
   "facePrivacyNote": "Your CNIC photos and selfie are compressed on your device and sent over a secure connection for administrator review. They are never written to the blockchain.",
   "faceLivePreview": "Live Preview",
-  "faceLiveLink": "Live Link Active"
+  "faceLiveLink": "Live Link Active",
+  "errPhoneShort": "Phone number is too short. Check the digits after the country code.",
+  "errPhoneLong": "Phone number is too long. Check the digits after the country code.",
+  "errPhonePakistan": "Phone number: a Pakistani mobile number has 10 digits and starts with 3, for example 300 1234567.",
+  "phoneCountryTitle": "Choose your country",
+  "phoneCountryTooltip": "Country code"
 }

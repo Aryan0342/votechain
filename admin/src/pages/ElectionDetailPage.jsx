@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { electionApi } from '../api/endpoints';
+import BlockchainCard from '../components/BlockchainCard';
 import CandidateDrawer from '../components/CandidateDrawer';
 import ElectionResults from '../components/ElectionResults';
 import {
@@ -356,6 +357,8 @@ export default function ElectionDetailPage() {
               </div>
             )}
           </Card>
+
+          <BlockchainCard key={`${election._id}-${election.updatedAt}`} election={election} />
         </div>
 
         <div ref={resultsRef} id="results">

@@ -32,6 +32,16 @@ const env = {
   aiService: {
     baseUrl: process.env.AI_SERVICE_URL || 'http://localhost:8000',
   },
+  // Optional: when RPC URL, relayer key and contract address are all set,
+  // votes are also recorded on Ethereum. Otherwise voting works off-chain only.
+  blockchain: {
+    rpcUrl: process.env.BLOCKCHAIN_RPC_URL || '',
+    relayerPrivateKey: process.env.RELAYER_PRIVATE_KEY || '',
+    contractAddress: process.env.VOTING_CONTRACT_ADDRESS || '',
+    chainId: Number(process.env.BLOCKCHAIN_CHAIN_ID) || 11155111,
+    explorerUrl: process.env.BLOCKCHAIN_EXPLORER_URL || 'https://sepolia.etherscan.io',
+    voterHashSalt: process.env.VOTER_HASH_SALT || process.env.JWT_SECRET || '',
+  },
 };
 
 /**

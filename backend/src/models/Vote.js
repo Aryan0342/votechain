@@ -40,6 +40,19 @@ const voteSchema = new mongoose.Schema(
       type: Date,
       required: true,
     },
+    // Ethereum record of this vote (see blockchainService). 'none' means the
+    // vote was cast while the blockchain was not configured.
+    chainStatus: {
+      type: String,
+      enum: ['none', 'pending', 'submitted', 'confirmed'],
+      default: 'none',
+    },
+    txHash: {
+      type: String,
+    },
+    blockNumber: {
+      type: Number,
+    },
   },
   {
     toJSON: {

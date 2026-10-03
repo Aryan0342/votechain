@@ -42,8 +42,14 @@ export const electionApi = {
       body,
     }),
   results: (id) => request(`/api/v1/elections/${id}/results`),
+  syncBlockchain: (id) =>
+    request(`/api/v1/elections/${id}/blockchain/sync`, { method: 'POST' }),
   removeCandidate: (id, candidateId) =>
     request(`/api/v1/elections/${id}/candidates/${candidateId}`, {
       method: 'DELETE',
     }),
+};
+
+export const blockchainApi = {
+  config: () => request('/api/v1/blockchain/config'),
 };

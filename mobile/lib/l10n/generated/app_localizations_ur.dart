@@ -611,6 +611,9 @@ class AppLocalizationsUr extends AppLocalizations {
   String get ballotTitle => 'بیلٹ';
 
   @override
+  String get ballotStamp => 'ووٹ';
+
+  @override
   String get ballotChoose => 'اپنا امیدوار منتخب کریں';
 
   @override

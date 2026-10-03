@@ -174,7 +174,7 @@ export default function CandidatesPage() {
                       <tr key={candidate._id}>
                         <td style={{ minWidth: 200 }}>
                           <div className="cell-main">
-                            <Avatar name={candidate.name} size={38} />
+                            <Avatar name={candidate.name} size={38} image={candidate.symbolImage} />
                             <div style={{ minWidth: 0 }}>
                               <div className="cell-title">{candidate.name}</div>
                               <div className="cell-sub">

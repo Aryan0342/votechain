@@ -12,6 +12,7 @@ import '../../../../widgets/votechain_primary_button.dart';
 import '../../../../shared/widgets/votechain_page_header.dart'
     show VoteChainAppBar;
 import '../providers/verification_providers.dart';
+import '../../../authentication/presentation/auth_routes.dart';
 import '../verification_routes.dart';
 import '../widgets/cnic_upload_card.dart';
 import '../widgets/verification_security_tile.dart';
@@ -31,7 +32,12 @@ class UploadCnicPage extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: AppColors.surfaceContainerLowest,
-      appBar: const VoteChainAppBar(showBrand: true),
+      appBar: VoteChainAppBar(
+        showBrand: true,
+        showBack: true,
+        onBack: () =>
+            context.canPop() ? context.pop() : context.go(AuthRoutes.register),
+      ),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(

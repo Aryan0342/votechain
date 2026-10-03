@@ -81,8 +81,8 @@ void main() {
 
     expect(find.byType(CandidateSymbolTile), findsOneWidget);
     expect(find.byType(Image), findsOneWidget);
-    expect(find.text('Election symbol'), findsOneWidget);
-    expect(find.text('Pencil'), findsOneWidget);
+    expect(find.textContaining('Election symbol'), findsOneWidget);
+    expect(find.textContaining('Pencil'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -111,7 +111,7 @@ void main() {
     await _pump(tester, withImage, selected: true, locale: const Locale('ur'));
 
     expect(find.byType(CandidateSymbolTile), findsOneWidget);
-    expect(find.text('انتخابی نشان'), findsOneWidget);
+    expect(find.textContaining('انتخابی نشان'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

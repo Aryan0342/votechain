@@ -354,7 +354,7 @@ export default function ElectionDetailPage() {
               <div className="candidate-list">
                 {election.candidates.map((candidate) => (
                   <div className="candidate" key={candidate._id}>
-                    <Avatar name={candidate.name} size={44} />
+                    <Avatar name={candidate.name} size={44} image={candidate.symbolImage} />
                     <div className="candidate-body">
                       <strong>{candidate.name}</strong>
                       <p>

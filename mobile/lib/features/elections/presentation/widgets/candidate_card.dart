@@ -94,7 +94,7 @@ class CandidateCard extends StatelessWidget {
                                 ? AppIcons.radioChecked
                                 : AppIcons.radioUnchecked,
                             color: selected
-                                ? AppColors.brandSecondary
+                                ? AppColors.primaryDisplay
                                 : AppColors.textSecondary,
                           ),
                         ],

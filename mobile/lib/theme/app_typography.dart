@@ -42,21 +42,21 @@ abstract final class AppTypography {
         style == null ? null : _urdu(style, height: height);
 
     return TextTheme(
-      displayLarge: urdu(english.displayLarge, height: 1.7),
-      displayMedium: urdu(english.displayMedium, height: 1.7),
-      displaySmall: urdu(english.displaySmall, height: 1.7),
-      headlineLarge: urdu(english.headlineLarge, height: 1.7),
-      headlineMedium: urdu(english.headlineMedium, height: 1.75),
-      headlineSmall: urdu(english.headlineSmall, height: 1.8),
-      titleLarge: urdu(english.titleLarge, height: 1.8),
-      titleMedium: urdu(english.titleMedium, height: 1.85),
-      titleSmall: urdu(english.titleSmall, height: 1.85),
-      bodyLarge: urdu(english.bodyLarge, height: 2.0),
-      bodyMedium: urdu(english.bodyMedium, height: 2.0),
-      bodySmall: urdu(english.bodySmall, height: 2.0),
-      labelLarge: urdu(english.labelLarge, height: 1.9),
-      labelMedium: urdu(english.labelMedium, height: 1.9),
-      labelSmall: urdu(english.labelSmall, height: 1.9),
+      displayLarge: urdu(english.displayLarge, height: 2.0),
+      displayMedium: urdu(english.displayMedium, height: 2.0),
+      displaySmall: urdu(english.displaySmall, height: 2.0),
+      headlineLarge: urdu(english.headlineLarge, height: 2.0),
+      headlineMedium: urdu(english.headlineMedium, height: 2.05),
+      headlineSmall: urdu(english.headlineSmall, height: 2.1),
+      titleLarge: urdu(english.titleLarge, height: 2.1),
+      titleMedium: urdu(english.titleMedium, height: 2.15),
+      titleSmall: urdu(english.titleSmall, height: 2.15),
+      bodyLarge: urdu(english.bodyLarge, height: 2.4),
+      bodyMedium: urdu(english.bodyMedium, height: 2.4),
+      bodySmall: urdu(english.bodySmall, height: 2.4),
+      labelLarge: urdu(english.labelLarge, height: 2.1),
+      labelMedium: urdu(english.labelMedium, height: 2.1),
+      labelSmall: urdu(english.labelSmall, height: 2.1),
     );
   }
 

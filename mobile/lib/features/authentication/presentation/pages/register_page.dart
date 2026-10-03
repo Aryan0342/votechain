@@ -20,6 +20,7 @@ import '../../../../theme/app_spacing.dart';
 import '../../../verification/presentation/verification_restore_navigation.dart';
 import '../auth_routes.dart';
 import '../providers/auth_controllers.dart';
+import '../widgets/phone_field.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../l10n/error_messages.dart';
 
@@ -73,9 +74,8 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
         showBrand: true,
         showBack: true,
         // Back to the login screen it was opened from.
-        onBack: () => context.canPop()
-            ? context.pop()
-            : context.go(AuthRoutes.login),
+        onBack: () =>
+            context.canPop() ? context.pop() : context.go(AuthRoutes.login),
       ),
       body: VoteChainScrollForm(
         child: Column(
@@ -118,14 +118,10 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                     textInputAction: TextInputAction.next,
                   ),
                   const SizedBox(height: AppSpacing.lg),
-                  VoteChainTextField(
+                  PhoneField(
                     label: context.l10n.phoneLabel,
-                    hint: '+92 300 0000000',
-                    latinInput: true,
-                    icon: AppIcons.call,
                     focusNode: _nodes[_RegisterField.phone],
                     errorText: errorFor(_RegisterField.phone),
-                    keyboardType: TextInputType.phone,
                     onChanged: controller.setPhone,
                     textInputAction: TextInputAction.next,
                   ),

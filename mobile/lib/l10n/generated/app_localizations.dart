@@ -2365,6 +2365,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Live Link Active'**
   String get faceLiveLink;
+
+  /// No description provided for @errPhoneShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone number is too short. Check the digits after the country code.'**
+  String get errPhoneShort;
+
+  /// No description provided for @errPhoneLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone number is too long. Check the digits after the country code.'**
+  String get errPhoneLong;
+
+  /// No description provided for @errPhonePakistan.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone number: a Pakistani mobile number has 10 digits and starts with 3, for example 300 1234567.'**
+  String get errPhonePakistan;
+
+  /// No description provided for @phoneCountryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose your country'**
+  String get phoneCountryTitle;
+
+  /// No description provided for @phoneCountryTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Country code'**
+  String get phoneCountryTooltip;
 }
 
 class _AppLocalizationsDelegate

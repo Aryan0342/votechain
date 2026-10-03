@@ -48,6 +48,12 @@ Map<String, String> _exact(AppLocalizations l) => {
       'a valid email address is required': l.errEmailInvalid,
       'phone number is required': l.errPhoneRequired,
       'a valid phone number is required': l.errPhoneInvalid,
+      'phone number is too short. check the digits after the country code':
+          l.errPhoneShort,
+      'phone number is too long. check the digits after the country code':
+          l.errPhoneLong,
+      'phone number: a pakistani mobile number has 10 digits and starts with 3, for example 300 1234567':
+          l.errPhonePakistan,
       'password must be at least 8 characters': l.errPasswordShort,
       'passwords do not match': l.errPasswordMismatch,
       'password reset is not available yet. please contact support':

@@ -1266,4 +1266,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get faceLiveLink => 'Live Link Active';
+
+  @override
+  String get errPhoneShort =>
+      'Phone number is too short. Check the digits after the country code.';
+
+  @override
+  String get errPhoneLong =>
+      'Phone number is too long. Check the digits after the country code.';
+
+  @override
+  String get errPhonePakistan =>
+      'Phone number: a Pakistani mobile number has 10 digits and starts with 3, for example 300 1234567.';
+
+  @override
+  String get phoneCountryTitle => 'Choose your country';
+
+  @override
+  String get phoneCountryTooltip => 'Country code';
 }

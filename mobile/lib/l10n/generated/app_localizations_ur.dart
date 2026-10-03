@@ -1274,4 +1274,22 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get faceLiveLink => 'لائیو رابطہ فعال';
+
+  @override
+  String get errPhoneShort =>
+      'فون نمبر بہت چھوٹا ہے۔ ملک کے کوڈ کے بعد کے ہندسے دوبارہ دیکھیں۔';
+
+  @override
+  String get errPhoneLong =>
+      'فون نمبر بہت لمبا ہے۔ ملک کے کوڈ کے بعد کے ہندسے دوبارہ دیکھیں۔';
+
+  @override
+  String get errPhonePakistan =>
+      'پاکستانی موبائل نمبر 10 ہندسوں کا ہوتا ہے اور 3 سے شروع ہوتا ہے، مثلاً 300 1234567۔';
+
+  @override
+  String get phoneCountryTitle => 'اپنا ملک منتخب کریں';
+
+  @override
+  String get phoneCountryTooltip => 'ملک کا کوڈ';
 }

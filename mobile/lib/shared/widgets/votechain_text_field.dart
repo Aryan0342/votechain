@@ -25,6 +25,7 @@ class VoteChainTextField extends StatelessWidget {
     this.inputFormatters,
     this.autofillHints,
     this.latinInput = false,
+    this.prefix,
   });
 
   final String label;
@@ -46,6 +47,9 @@ class VoteChainTextField extends StatelessWidget {
   /// left-to-right (so "+92 300 1234567" is not scrambled inside a right-to-left
   /// screen) while still aligning it to the screen's reading side.
   final bool latinInput;
+
+  /// Shown at the start of the field instead of [icon] (e.g. a country picker).
+  final Widget? prefix;
 
   @override
   Widget build(BuildContext context) {
@@ -101,54 +105,55 @@ class VoteChainTextField extends StatelessWidget {
                         ]
                       : null,
                 ),
-                child: TextField(
-                  controller: controller,
-                  focusNode: focusNode,
-                  keyboardType: keyboardType,
-                  textInputAction: textInputAction,
-                  obscureText: obscureText,
-                  onChanged: onChanged,
-                  onSubmitted: onSubmitted,
-                  inputFormatters: inputFormatters,
-                  autofillHints: autofillHints,
-                  textDirection: latinInput ? TextDirection.ltr : null,
-                  textAlign: latinInput &&
-                          Directionality.of(context) == TextDirection.rtl
-                      ? TextAlign.right
-                      : TextAlign.start,
-                  style: latinInput
-                      ? GoogleFonts.inter(textStyle: textTheme.bodyMedium)
-                      : textTheme.bodyMedium,
-                  decoration: InputDecoration(
-                    hintText: hint,
-                    hintStyle: latinInput
-                        ? GoogleFonts.inter(
-                            textStyle: textTheme.bodyMedium,
-                            color: AppColors.onSurfaceVariant
-                                .withValues(alpha: 0.6),
-                          )
-                        : null,
-                    hintTextDirection:
-                        latinInput ? TextDirection.ltr : null,
-                    filled: false,
-                    isDense: false,
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.md,
-                      vertical: AppSpacing.md,
+                child: Directionality(
+                  textDirection: latinInput
+                      ? TextDirection.ltr
+                      : Directionality.of(context),
+                  child: TextField(
+                    controller: controller,
+                    focusNode: focusNode,
+                    keyboardType: keyboardType,
+                    textInputAction: textInputAction,
+                    obscureText: obscureText,
+                    onChanged: onChanged,
+                    onSubmitted: onSubmitted,
+                    inputFormatters: inputFormatters,
+                    autofillHints: autofillHints,
+                    textDirection: latinInput ? TextDirection.ltr : null,
+                    style: latinInput
+                        ? GoogleFonts.inter(textStyle: textTheme.bodyMedium)
+                        : textTheme.bodyMedium,
+                    decoration: InputDecoration(
+                      hintText: hint,
+                      hintStyle: latinInput
+                          ? GoogleFonts.inter(
+                              textStyle: textTheme.bodyMedium,
+                              color: AppColors.onSurfaceVariant
+                                  .withValues(alpha: 0.6),
+                            )
+                          : null,
+                      hintTextDirection: latinInput ? TextDirection.ltr : null,
+                      filled: false,
+                      isDense: false,
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.md,
+                        vertical: AppSpacing.md,
+                      ),
+                      border: InputBorder.none,
+                      enabledBorder: InputBorder.none,
+                      focusedBorder: InputBorder.none,
+                      errorBorder: InputBorder.none,
+                      focusedErrorBorder: InputBorder.none,
+                      disabledBorder: InputBorder.none,
+                      prefixIcon: prefix ??
+                          Icon(
+                            icon,
+                            color: focused
+                                ? AppColors.primaryDisplay
+                                : AppColors.onSurfaceVariant,
+                          ),
+                      suffixIcon: suffix,
                     ),
-                    border: InputBorder.none,
-                    enabledBorder: InputBorder.none,
-                    focusedBorder: InputBorder.none,
-                    errorBorder: InputBorder.none,
-                    focusedErrorBorder: InputBorder.none,
-                    disabledBorder: InputBorder.none,
-                    prefixIcon: Icon(
-                      icon,
-                      color: focused
-                          ? AppColors.primaryDisplay
-                          : AppColors.onSurfaceVariant,
-                    ),
-                    suffixIcon: suffix,
                   ),
                 ),
               );

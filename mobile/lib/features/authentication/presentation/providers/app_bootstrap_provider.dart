@@ -7,7 +7,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 final hasCompletedSplashProvider = StateProvider<bool>((ref) => false);
 
 /// Notifies [GoRouter] when splash completion changes.
-final routerRefreshListenableProvider = Provider<RouterRefreshListenable>((ref) {
+final routerRefreshListenableProvider =
+    Provider<RouterRefreshListenable>((ref) {
   final listenable = RouterRefreshListenable();
   ref.onDispose(listenable.dispose);
 

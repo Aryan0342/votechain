@@ -84,19 +84,32 @@ class CandidateCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       if (hasSymbolImage)
-                        // With a picture the symbol leads, as on a paper ballot:
-                        // [symbol] [name, party, symbol name] [radio].
+                        // As on a paper ballot (and in the design mockup): the
+                        // symbol on the start side with "View profile" under it;
+                        // name, party, symbol name and slogan beside it.
                         Row(
-                          crossAxisAlignment: CrossAxisAlignment.center,
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            CandidateSymbolTile(
-                              dataUri: candidate.symbolImage,
-                              size: 88,
-                              semanticLabel: candidate.symbol == null
-                                  ? context.l10n.candidateSymbolTitle
-                                  : context.l10n.candidateSymbol(
-                                      candidate.symbol!,
-                                    ),
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                CandidateSymbolTile(
+                                  dataUri: candidate.symbolImage,
+                                  size: 88,
+                                  semanticLabel: candidate.symbol == null
+                                      ? context.l10n.candidateSymbolTitle
+                                      : context.l10n.candidateSymbol(
+                                          candidate.symbol!,
+                                        ),
+                                ),
+                                const SizedBox(height: AppSpacing.sm),
+                                VoteChainTextButton(
+                                  label: context.l10n.candidateViewProfile,
+                                  icon: AppIcons.arrowForward,
+                                  compact: true,
+                                  onPressed: onViewProfile,
+                                ),
+                              ],
                             ),
                             const SizedBox(width: AppSpacing.md),
                             Expanded(
@@ -115,21 +128,32 @@ class CandidateCard extends StatelessWidget {
                                         letterSpacing: context.tracking(1),
                                       ),
                                     ),
-                                  const SizedBox(height: AppSpacing.xs),
-                                  Text(
-                                    context.l10n.candidateSymbolTitle,
-                                    style: textTheme.labelSmall,
-                                  ),
-                                  if (candidate.symbol != null)
-                                    ContentText(
-                                      candidate.symbol!,
-                                      style: textTheme.bodyMedium?.copyWith(
+                                  if (candidate.symbol != null) ...[
+                                    const SizedBox(height: AppSpacing.xs),
+                                    Text(
+                                      context.l10n.candidateSymbol(
+                                        '\u2066${candidate.symbol!}\u2069',
+                                      ),
+                                      style: textTheme.bodySmall?.copyWith(
                                         color: AppColors.onSurfaceVariant,
                                       ),
                                     ),
+                                  ],
+                                  if (manifesto != null) ...[
+                                    const SizedBox(height: AppSpacing.sm),
+                                    Text(
+                                      '"$manifesto"',
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: textTheme.bodyMedium?.copyWith(
+                                        color: AppColors.onSurface,
+                                      ),
+                                    ),
+                                  ],
                                 ],
                               ),
                             ),
+                            const SizedBox(width: AppSpacing.sm),
                             Icon(
                               selected
                                   ? AppIcons.radioChecked
@@ -189,28 +213,30 @@ class CandidateCard extends StatelessWidget {
                           ),
                         ],
                       ],
-                      if (manifesto != null) ...[
-                        const SizedBox(height: AppSpacing.sm),
-                        Text(
-                          '"$manifesto"',
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: textTheme.bodySmall?.copyWith(
-                            color: AppColors.onSurfaceVariant,
-                          ),
-                        ),
-                      ],
-                      const SizedBox(height: AppSpacing.md),
-                      Row(
-                        children: [
-                          VoteChainTextButton(
-                            label: context.l10n.candidateViewProfile,
-                            icon: Icons.person_outline_rounded,
-                            compact: true,
-                            onPressed: onViewProfile,
+                      if (!hasSymbolImage) ...[
+                        if (manifesto != null) ...[
+                          const SizedBox(height: AppSpacing.sm),
+                          Text(
+                            '"$manifesto"',
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: textTheme.bodySmall?.copyWith(
+                              color: AppColors.onSurfaceVariant,
+                            ),
                           ),
                         ],
-                      ),
+                        const SizedBox(height: AppSpacing.md),
+                        Row(
+                          children: [
+                            VoteChainTextButton(
+                              label: context.l10n.candidateViewProfile,
+                              icon: AppIcons.arrowForward,
+                              compact: true,
+                              onPressed: onViewProfile,
+                            ),
+                          ],
+                        ),
+                      ],
                     ],
                   ),
                 ),

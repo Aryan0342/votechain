@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { electionApi } from '../api/endpoints';
 import BlockchainCard from '../components/BlockchainCard';
+import { recordElectionForPublish } from '../blockchain/wallet';
 import CandidateDrawer from '../components/CandidateDrawer';
 import ElectionResults from '../components/ElectionResults';
 import {
@@ -143,9 +144,13 @@ function StatusActions({ election, onConfirm }) {
 const CONFIRMATIONS = {
   publish: {
     title: 'Publish election?',
-    message: 'Voters will be able to see this election. Candidates are locked once voting starts.',
-    confirmLabel: 'Publish',
-    run: (id) => electionApi.changeStatus(id, 'published'),
+    message:
+      'MetaMask will ask you to confirm recording this election on the blockchain, then voters will be able to see it. Candidates are locked once voting starts.',
+    confirmLabel: 'Publish & confirm in MetaMask',
+    run: async (id, election) => {
+      await recordElectionForPublish(election);
+      return electionApi.changeStatus(id, 'published');
+    },
   },
   unpublish: {
     title: 'Move back to draft?',
@@ -398,7 +403,7 @@ export default function ElectionDetailPage() {
           {...confirmation}
           onClose={() => setConfirming(null)}
           onConfirm={async () => {
-            const result = await confirmation.run(election._id);
+            const result = await confirmation.run(election._id, election);
             if (confirming === 'delete') {
               navigate('/elections', { replace: true });
               return;

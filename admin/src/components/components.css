@@ -2430,8 +2430,19 @@ a.feature-card:hover {
 /* Date + time picker */
 .datetime-row {
   display: grid;
-  grid-template-columns: 3fr 2fr;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
   gap: var(--space-2);
+}
+
+.datetime-row > * {
+  min-width: 0;
+}
+
+/* Starts above Ends: side by side they do not fit in the form dialog. */
+.datetime-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
 }
 
 input[type='date'].field-input,

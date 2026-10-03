@@ -18,6 +18,7 @@ import '../../domain/entities/election.dart';
 import '../elections_routes.dart';
 import '../formatters/election_formatters.dart';
 import '../providers/election_providers.dart';
+import '../widgets/candidate_symbol_tile.dart';
 import '../widgets/election_badges.dart';
 import '../widgets/election_bottom_bar.dart';
 import '../../../../l10n/l10n.dart';
@@ -153,10 +154,18 @@ class _DetailsBody extends StatelessWidget {
                 for (var i = 0; i < election.candidates.length; i++) ...[
                   if (i > 0) const Divider(),
                   ListTile(
-                    leading: VoteChainInitialsAvatar(
-                      initials: election.candidates[i].initials,
-                      size: 40,
-                    ),
+                    leading: CandidateSymbolTile.hasImage(
+                      election.candidates[i].symbolImage,
+                    )
+                        ? CandidateSymbolTile(
+                            dataUri: election.candidates[i].symbolImage,
+                            size: 48,
+                            semanticLabel: election.candidates[i].symbol,
+                          )
+                        : VoteChainInitialsAvatar(
+                            initials: election.candidates[i].initials,
+                            size: 40,
+                          ),
                     title: ContentText(
                       election.candidates[i].name,
                       style: textTheme.titleMedium,

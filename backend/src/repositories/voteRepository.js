@@ -49,6 +49,30 @@ class VoteRepository {
   }
 
   /**
+   * Replaces every vote of an election in one go (used only to rebuild the
+   * ledger from the blockchain). The model blocks deletes on purpose, so this
+   * talks to the collection directly; if the new votes cannot be written the
+   * old ones are put back.
+   * @param {string} electionId
+   * @param {object[]} docs plain vote documents with ObjectId fields
+   * @returns {Promise<void>}
+   */
+  async replaceAllForElection(electionId, docs) {
+    const filter = { election: new mongoose.Types.ObjectId(String(electionId)) };
+    const previous = await Vote.collection.find(filter).toArray();
+
+    await Vote.collection.deleteMany(filter);
+
+    try {
+      if (docs.length) await Vote.collection.insertMany(docs);
+    } catch (error) {
+      await Vote.collection.deleteMany(filter);
+      if (previous.length) await Vote.collection.insertMany(previous);
+      throw error;
+    }
+  }
+
+  /**
    * Votes still waiting to be written to the blockchain, oldest first.
    * @param {string} electionId
    * @returns {Promise<import('mongoose').Document[]>}

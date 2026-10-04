@@ -17,10 +17,12 @@ async function startServer() {
   });
 
   const stopBlockchainRetry = voteService.startBlockchainRetry();
+  const stopIntegrityMonitor = voteService.startIntegrityMonitor();
 
   const shutdown = async (signal) => {
     console.log(`[VoteChain] Received ${signal}. Shutting down...`);
     stopBlockchainRetry();
+    stopIntegrityMonitor();
     server.close(async () => {
       await disconnectDatabase();
       process.exit(0);

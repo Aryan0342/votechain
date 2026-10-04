@@ -58,6 +58,8 @@ export const electionApi = {
 };
 
 export const blockchainApi = {
+  restoreVotes: (electionId) =>
+    request(`/api/v1/elections/${electionId}/blockchain/restore`, { method: 'POST' }),
   config: () => request('/api/v1/blockchain/config'),
   status: () => request('/api/v1/blockchain/status'),
 };

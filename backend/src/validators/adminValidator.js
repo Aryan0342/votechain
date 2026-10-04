@@ -49,7 +49,22 @@ const rejectVoterValidator = [
     .withMessage('Reason must not exceed 500 characters'),
 ];
 
+const setVoterStatusValidator = [
+  voterIdParam,
+  body('status')
+    .isIn(['approved', 'rejected', 'pending', 'not_started'])
+    .withMessage('Status must be approved, rejected, pending or not_started'),
+  body('reason')
+    .if(body('status').equals('rejected'))
+    .trim()
+    .notEmpty()
+    .withMessage('A rejection reason is required')
+    .isLength({ max: 500 })
+    .withMessage('Reason must not exceed 500 characters'),
+];
+
 module.exports = {
+  setVoterStatusValidator,
   listVotersValidator,
   voterIdValidator,
   voterDocumentValidator,

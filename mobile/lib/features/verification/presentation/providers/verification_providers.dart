@@ -50,6 +50,7 @@ class VerificationFlowState {
     this.uploadProgress = 0,
     this.documentsUploaded = false,
     this.needsCnicRecapture = false,
+    this.scanFailed = false,
   });
 
   final bool frontUploaded;
@@ -77,6 +78,9 @@ class VerificationFlowState {
   /// A CNIC photo is missing locally and must be captured again.
   final bool needsCnicRecapture;
 
+  /// The last scan could not read the CNIC.
+  final bool scanFailed;
+
   bool get canContinueUpload => frontUploaded && backUploaded;
 
   bool get isUploadingDocuments =>
@@ -103,6 +107,7 @@ class VerificationFlowState {
     double? uploadProgress,
     bool? documentsUploaded,
     bool? needsCnicRecapture,
+    bool? scanFailed,
     bool clearError = false,
     bool clearFrontImage = false,
     bool clearBackImage = false,
@@ -125,6 +130,7 @@ class VerificationFlowState {
       uploadProgress: uploadProgress ?? this.uploadProgress,
       documentsUploaded: documentsUploaded ?? this.documentsUploaded,
       needsCnicRecapture: needsCnicRecapture ?? this.needsCnicRecapture,
+      scanFailed: scanFailed ?? this.scanFailed,
     );
   }
 }
@@ -257,6 +263,7 @@ class VerificationFlowController extends StateNotifier<VerificationFlowState> {
 
     state = state.copyWith(
       isScanning: true,
+      scanFailed: false,
       activeScanStep: ScanPipelineStep.uploadComplete,
       clearError: true,
     );
@@ -290,15 +297,29 @@ class VerificationFlowController extends StateNotifier<VerificationFlowState> {
       if (!mounted) return;
       state = state.copyWith(
         isScanning: false,
+        scanFailed: true,
         errorMessage: error.message,
       );
     } catch (_) {
       if (!mounted) return;
       state = state.copyWith(
         isScanning: false,
+        scanFailed: true,
         errorMessage: LocalOcrRepositoryImpl.ocrReadFailureMessage,
       );
     }
+  }
+
+  /// Leaves a failed scan: the front photo is dropped so a new one is taken.
+  void discardFrontPhoto() {
+    _frontImage = null;
+    state = state.copyWith(
+      frontUploaded: false,
+      clearFrontImage: true,
+      scanFailed: false,
+      clearError: true,
+    );
+    unawaited(_persistProgress(step: VerificationLocalStep.upload));
   }
 
   void updateExtraction(CnicExtraction extraction) {
@@ -396,6 +417,10 @@ class VerificationFlowController extends StateNotifier<VerificationFlowState> {
         extraction: normalized,
       );
       return true;
+    } on VerificationFailure catch (error) {
+      // For example "CNIC is already registered to another account".
+      state = state.copyWith(isSubmitting: false, errorMessage: error.message);
+      return false;
     } catch (_) {
       state = state.copyWith(
         isSubmitting: false,

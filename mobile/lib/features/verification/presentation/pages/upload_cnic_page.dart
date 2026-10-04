@@ -85,6 +85,7 @@ class UploadCnicPage extends ConsumerWidget {
                   CnicUploadCard(
                     title: context.l10n.uploadFront,
                     isUploaded: state.frontUploaded,
+                    imagePath: state.cnicFrontImagePath,
                     onCameraTap: () =>
                         controller.pickFrontImage(ImageSource.camera),
                     onGalleryTap: () =>
@@ -94,6 +95,7 @@ class UploadCnicPage extends ConsumerWidget {
                   CnicUploadCard(
                     title: context.l10n.uploadBack,
                     isUploaded: state.backUploaded,
+                    imagePath: state.cnicBackImagePath,
                     onCameraTap: () =>
                         controller.pickBackImage(ImageSource.camera),
                     onGalleryTap: () =>

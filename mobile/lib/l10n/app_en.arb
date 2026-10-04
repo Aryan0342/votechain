@@ -686,5 +686,16 @@
         "type": "int"
       }
     }
-  }
+  },
+  "cardRetake": "Retake",
+  "cardChoosePhoto": "Choose photo",
+  "cardReplaceHint": "Tap Retake or Choose photo to replace it.",
+  "scanFailedTitle": "We could not read this CNIC",
+  "scanFailedBody": "The photo may be blurry, too dark, cut off or not a CNIC.",
+  "scanTipLight": "Use good light and avoid glare or shadows",
+  "scanTipFlat": "Lay the card flat and keep the phone steady",
+  "scanTipFrame": "Fit all four corners of the card inside the frame",
+  "scanRetakeFront": "Retake the front photo",
+  "scanTryAgain": "Try again",
+  "scanLongWait": "This is taking longer than usual. Hold on…"
 }

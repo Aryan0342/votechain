@@ -1,5 +1,6 @@
 const voteService = require('../services/voteService');
 const blockchainService = require('../services/blockchainService');
+const mirrorService = require('../services/mirrorService');
 const { sendSuccess } = require('../utils/apiResponse');
 const asyncHandler = require('../utils/asyncHandler');
 
@@ -78,7 +79,12 @@ const voteController = {
   getBlockchainStatus: asyncHandler(async (_req, res) => {
     return sendSuccess(res, {
       message: 'Blockchain status retrieved successfully',
-      data: { status: await voteService.blockchainHealth() },
+      data: {
+        status: {
+          ...(await voteService.blockchainHealth()),
+          backup: mirrorService.status,
+        },
+      },
     });
   }),
 

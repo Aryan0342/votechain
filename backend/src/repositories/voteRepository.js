@@ -1,5 +1,6 @@
 const mongoose = require('mongoose');
 const { Vote } = require('../models/Vote');
+const mirrorService = require('../services/mirrorService');
 
 /**
  * Data access layer for cast votes.
@@ -60,6 +61,8 @@ class VoteRepository {
   async replaceAllForElection(electionId, docs) {
     const filter = { election: new mongoose.Types.ObjectId(String(electionId)) };
     const previous = await Vote.collection.find(filter).toArray();
+    // These rows are replaced on purpose: the backup must not bring the old ones back.
+    await mirrorService.forget('votes', filter);
 
     await Vote.collection.deleteMany(filter);
 

@@ -35,6 +35,11 @@ async function main() {
 
   // The model refuses to delete votes on purpose; this script is the one
   // deliberate exception, so it talks to the collection directly.
+  // With a live backup configured, tell it too, or it would bring everything back.
+  const mirror = require('../src/services/mirrorService');
+  await mirror.forget('elections', {});
+  await mirror.forget('votes', {});
+
   const deletedVotes = await Vote.collection.deleteMany({});
   const deletedElections = await Election.deleteMany({});
   console.log(

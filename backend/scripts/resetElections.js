@@ -8,7 +8,9 @@
  *
  * It uses MONGODB_URI from backend/.env or the environment, so point it at
  * the database you mean. Elections that were recorded on the Ethereum
- * blockchain stay there forever: nobody can delete a blockchain record.
+ * blockchain stay there forever: nobody can delete a blockchain record. That
+ * is the point of the blockchain: after this, the old elections no longer match
+ * it. Fine for test data, never do it for a real election.
  */
 const { connectDatabase, disconnectDatabase } = require('../src/config/database');
 const { Election } = require('../src/models/Election');
@@ -31,7 +33,9 @@ async function main() {
     return;
   }
 
-  const deletedVotes = await Vote.deleteMany({});
+  // The model refuses to delete votes on purpose; this script is the one
+  // deliberate exception, so it talks to the collection directly.
+  const deletedVotes = await Vote.collection.deleteMany({});
   const deletedElections = await Election.deleteMany({});
   console.log(
     `\nDeleted ${deletedElections.deletedCount} elections and ${deletedVotes.deletedCount} votes.`,

@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:isolate';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
@@ -36,11 +37,47 @@ class CnicImagePreprocessor {
   static const double _maxMeanLuminance = 248;
 
   /// Corrects EXIF orientation, contrast, sharpness, and size; rejects unusable images.
+  ///
+  /// Decoding and filtering a photo of several megapixels takes seconds, so
+  /// it runs on a separate isolate: the screen keeps animating meanwhile.
   Future<PreprocessedCnicImage> preprocess(XFile source) async {
     final bytes = await File(source.path).readAsBytes();
-    final decoded = img.decodeImage(bytes);
+    final result = await Isolate.run(() => _process(bytes));
+
+    final failure = result.failure;
+    if (failure != null) throw VerificationFailure(failure);
+
+    final outPath = '${Directory.systemTemp.path}${Platform.pathSeparator}'
+        'cnic_ocr_${DateTime.now().millisecondsSinceEpoch}.jpg';
+    await File(outPath).writeAsBytes(result.jpeg!, flush: true);
+
+    OcrDebugLogger.logPreprocess(
+      originalWidth: result.originalWidth,
+      originalHeight: result.originalHeight,
+      processedWidth: result.processedWidth,
+      processedHeight: result.processedHeight,
+    );
+
+    return PreprocessedCnicImage(
+      file: XFile(outPath),
+      originalWidth: result.originalWidth,
+      originalHeight: result.originalHeight,
+      processedWidth: result.processedWidth,
+      processedHeight: result.processedHeight,
+    );
+  }
+
+  /// The pure image work (no files, no plugins): safe to run in an isolate.
+  _Processed _process(Uint8List bytes) {
+    img.Image? decoded;
+    try {
+      decoded = img.decodeImage(bytes);
+    } catch (_) {
+      // A file that is not a picture can make the decoder throw.
+      decoded = null;
+    }
     if (decoded == null) {
-      throw const VerificationFailure(
+      return const _Processed.failed(
         'Unable to read the CNIC image. Please try another photo.',
       );
     }
@@ -66,30 +103,18 @@ class CnicImagePreprocessor {
 
     final quality = _assessQuality(image);
     if (quality.isTooDark || quality.isTooBright) {
-      throw const VerificationFailure(
+      return const _Processed.failed(
         'CNIC image is too dark or washed out. Retake in better lighting.',
       );
     }
     if (quality.isTooBlurry) {
-      throw const VerificationFailure(
+      return const _Processed.failed(
         'CNIC image is too blurry. Hold steady and retake the photo.',
       );
     }
 
-    final outPath = '${Directory.systemTemp.path}${Platform.pathSeparator}'
-        'cnic_ocr_${DateTime.now().millisecondsSinceEpoch}.jpg';
-    final encoded = img.encodeJpg(image, quality: 94);
-    await File(outPath).writeAsBytes(encoded, flush: true);
-
-    OcrDebugLogger.logPreprocess(
-      originalWidth: originalWidth,
-      originalHeight: originalHeight,
-      processedWidth: image.width,
-      processedHeight: image.height,
-    );
-
-    return PreprocessedCnicImage(
-      file: XFile(outPath),
+    return _Processed(
+      jpeg: Uint8List.fromList(img.encodeJpg(image, quality: 94)),
       originalWidth: originalWidth,
       originalHeight: originalHeight,
       processedWidth: image.width,
@@ -269,4 +294,29 @@ class _ImageQuality {
   final bool isTooDark;
   final bool isTooBright;
   final bool isTooBlurry;
+}
+
+/// What the isolate sends back: the processed JPEG, or why the photo was refused.
+class _Processed {
+  const _Processed({
+    required Uint8List this.jpeg,
+    required this.originalWidth,
+    required this.originalHeight,
+    required this.processedWidth,
+    required this.processedHeight,
+  }) : failure = null;
+
+  const _Processed.failed(String this.failure)
+      : jpeg = null,
+        originalWidth = 0,
+        originalHeight = 0,
+        processedWidth = 0,
+        processedHeight = 0;
+
+  final Uint8List? jpeg;
+  final String? failure;
+  final int originalWidth;
+  final int originalHeight;
+  final int processedWidth;
+  final int processedHeight;
 }

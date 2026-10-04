@@ -23,7 +23,11 @@ class PhoneField extends StatefulWidget {
     this.focusNode,
     this.errorText,
     this.textInputAction,
+    this.initialNumber = '',
   });
+
+  /// A number typed earlier (`+923001234567`), shown again when the form is reopened.
+  final String initialNumber;
 
   final String label;
   final ValueChanged<String> onChanged;
@@ -45,6 +49,16 @@ class _PhoneFieldState extends State<PhoneField> {
   void initState() {
     super.initState();
     _node.addListener(_onFocus);
+
+    final earlier = widget.initialNumber;
+    if (earlier.isNotEmpty) {
+      final country = PhoneNumbers.countryOf(earlier);
+      if (country != null) {
+        _country = country;
+        final digits = earlier.replaceAll(RegExp(r'\D'), '');
+        _controller.text = digits.substring(country.dialCode.length);
+      }
+    }
   }
 
   @override

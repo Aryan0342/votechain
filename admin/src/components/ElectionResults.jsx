@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { electionApi } from '../api/endpoints';
+import { blockchainApi, electionApi } from '../api/endpoints';
 import { formatNumber, plural } from '../utils/format';
 import { playVoteSound, readSoundPreference, saveSoundPreference, unlockSound } from '../utils/voteSound';
-import { Button, Card, EmptyState, ErrorAlert, Icon, IconButton, Loading, ProgressBar } from './ui';
+import { Button, Card, ConfirmModal, EmptyState, ErrorAlert, Icon, IconButton, Loading, ProgressBar } from './ui';
 
 const POLL_MS = 4000;
 
@@ -17,6 +17,8 @@ export default function ElectionResults({ electionId }) {
   const [soundOn, setSoundOn] = useState(readSoundPreference);
   const [flash, setFlash] = useState({});
   const [lastUpdated, setLastUpdated] = useState(null);
+  const [restoring, setRestoring] = useState(false);
+  const [restoreNote, setRestoreNote] = useState(null);
   const previous = useRef(null);
   const soundRef = useRef(soundOn);
   soundRef.current = soundOn;
@@ -135,11 +137,24 @@ export default function ElectionResults({ electionId }) {
             style={{ marginBottom: 16 }}
           >
             <Icon name={results.blockchain.matches ? 'verified' : 'warning'} />
-            <span>
+            <span style={{ flex: 1 }}>
               {results.blockchain.matches
                 ? `Matches the blockchain (${plural(results.blockchain.onChainTotal, 'vote')}).`
                 : `The database is missing ${plural(results.blockchain.missing, 'vote')} that the blockchain has. Votes may have been deleted. The blockchain count is the true one: ${formatNumber(results.blockchain.onChainTotal)} vs ${formatNumber(results.blockchain.databaseTotal)} in the database.`}
             </span>
+          </div>
+        )}
+        {results?.blockchain?.recorded && !results.blockchain.matches && (
+          <div style={{ marginBottom: 16 }}>
+            <Button variant="secondary" size="sm" icon="history" onClick={() => setRestoring(true)}>
+              Restore votes from blockchain
+            </Button>
+          </div>
+        )}
+        {restoreNote && (
+          <div className="alert alert-success" role="status" style={{ marginBottom: 16 }}>
+            <Icon name="check_circle" />
+            <span>{restoreNote}</span>
           </div>
         )}
         {!results && !error && <Loading />}
@@ -178,6 +193,22 @@ export default function ElectionResults({ electionId }) {
         )}
       </Card>
 
+      {restoring && (
+        <ConfirmModal
+          title="Restore votes from the blockchain?"
+          message="The votes the blockchain has will be put back into the database for the voters and candidates that still exist. Receipt hashes will be new; the transaction links stay the real ones. Votes not yet on the blockchain are kept."
+          confirmLabel="Restore votes"
+          onClose={() => setRestoring(false)}
+          onConfirm={async () => {
+            const { summary } = await blockchainApi.restoreVotes(electionId);
+            setRestoring(false);
+            setRestoreNote(
+              `${summary.message}${summary.unknownVoter ? ` ${summary.unknownVoter} on-chain vote(s) belong to voters that no longer exist.` : ''}`,
+            );
+            await load(true);
+          }}
+        />
+      )}
     </>
   );
 }

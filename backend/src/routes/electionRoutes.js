@@ -92,6 +92,13 @@ router.post(
   voteController.syncBlockchain,
 );
 
+router.post(
+  '/:id/blockchain/restore',
+  adminOnly,
+  validate(electionIdValidator),
+  voteController.restoreFromBlockchain,
+);
+
 router.get(
   '/:id/results',
   validate(electionIdValidator),

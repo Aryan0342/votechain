@@ -276,7 +276,7 @@ class AppLocalizationsUr extends AppLocalizations {
   String get errVotingClosed => 'اس انتخاب کے لیے ووٹنگ جاری نہیں ہے۔';
 
   @override
-  String get errAlreadyVoted => 'آپ اس انتخاب میں پہلے ہی ووٹ دے چکے ہیں۔';
+  String get errAlreadyVoted => 'آپ اس انتخاب میں پہلے ہی ووٹ ڈال چکے ہیں۔';
 
   @override
   String get errNotApproved =>
@@ -286,7 +286,7 @@ class AppLocalizationsUr extends AppLocalizations {
   String get errResultsLater => 'نتائج ووٹنگ ختم ہونے کے بعد دستیاب ہوں گے۔';
 
   @override
-  String get errNotVoted => 'آپ نے اس انتخاب میں ووٹ نہیں دیا۔';
+  String get errNotVoted => 'آپ نے اس انتخاب میں ووٹ نہیں ڈالا۔';
 
   @override
   String get errLedgerBusy => 'سسٹم مصروف ہے۔ براہِ کرم دوبارہ کوشش کریں۔';
@@ -399,7 +399,7 @@ class AppLocalizationsUr extends AppLocalizations {
   String get homeStatUpcoming => 'آنے والے\nانتخابات';
 
   @override
-  String get homeStatVoted => 'جن میں آپ نے\nووٹ دیا';
+  String get homeStatVoted => 'جن میں آپ نے\nووٹ ڈالا';
 
   @override
   String get electionsTitle => 'انتخابات';
@@ -442,10 +442,10 @@ class AppLocalizationsUr extends AppLocalizations {
   String get phaseEnded => 'ختم شدہ';
 
   @override
-  String get phaseClosed => 'بند';
+  String get phaseClosed => 'ختم شدہ';
 
   @override
-  String get badgeVoted => 'ووٹ دے دیا';
+  String get badgeVoted => 'ووٹ ڈال دیا';
 
   @override
   String electionCandidates(int count) {
@@ -501,7 +501,7 @@ class AppLocalizationsUr extends AppLocalizations {
   String get durationUnderMinute => 'ایک منٹ سے کم';
 
   @override
-  String get actionViewAndVote => 'تفصیل دیکھیں اور ووٹ دیں';
+  String get actionViewAndVote => 'تفصیل دیکھیں اور ووٹ ڈالیں';
 
   @override
   String get actionViewReceipt => 'رسید دیکھیں';
@@ -532,7 +532,7 @@ class AppLocalizationsUr extends AppLocalizations {
   String get detailsTotalCandidates => 'کل امیدوار';
 
   @override
-  String get detailsStatus => 'صورتِ حال';
+  String get detailsStatus => 'حالت';
 
   @override
   String get detailsAbout => 'اس انتخاب کے بارے میں';
@@ -570,7 +570,7 @@ class AppLocalizationsUr extends AppLocalizations {
       'ہر ووٹ ایتھیریم بلاک چین پر درج ہوتا ہے اور آپ کی رسید Etherscan پر اس ٹرانزیکشن سے جڑی ہوتی ہے۔';
 
   @override
-  String get rule3Title => 'نتائج ووٹنگ بند ہونے کے بعد';
+  String get rule3Title => 'ووٹنگ ختم ہونے کے بعد نتائج';
 
   @override
   String get rule3Body =>
@@ -623,7 +623,7 @@ class AppLocalizationsUr extends AppLocalizations {
   String get ballotSelectOne => 'آگے بڑھنے کے لیے ایک امیدوار منتخب کریں۔';
 
   @override
-  String get ballotAlreadyVotedTitle => 'آپ ووٹ دے چکے ہیں';
+  String get ballotAlreadyVotedTitle => 'آپ ووٹ ڈال چکے ہیں';
 
   @override
   String get ballotAlreadyVotedBody =>
@@ -651,7 +651,7 @@ class AppLocalizationsUr extends AppLocalizations {
   String get confirmStepLedger => 'اندراج';
 
   @override
-  String get confirmAlreadyVoted => 'ووٹ پہلے ہی دیا جا چکا ہے۔';
+  String get confirmAlreadyVoted => 'ووٹ پہلے ہی ڈالا جا چکا ہے۔';
 
   @override
   String get confirmTitle => 'اپنے ووٹ کا جائزہ لیں';
@@ -1336,19 +1336,19 @@ class AppLocalizationsUr extends AppLocalizations {
   String get exitConfirm => 'باہر نکلیں';
 
   @override
-  String get homeLiveTitle => 'اس وقت لائیو انتخابات';
+  String get homeLiveTitle => 'اس وقت جاری انتخابات';
 
   @override
   String get homeLiveBadge => 'لائیو';
 
   @override
-  String get homeLiveVoteNow => 'ابھی ووٹ دیں';
+  String get homeLiveVoteNow => 'ابھی ووٹ ڈالیں';
 
   @override
-  String get homeLiveVoted => 'آپ ووٹ دے چکے ہیں';
+  String get homeLiveVoted => 'آپ ووٹ ڈال چکے ہیں';
 
   @override
-  String get filterVoted => 'ووٹ دیے';
+  String get filterVoted => 'ڈالے گئے ووٹ';
 
   @override
   String get electionsHeadingActive => 'جاری انتخابات';
@@ -1357,19 +1357,19 @@ class AppLocalizationsUr extends AppLocalizations {
   String get electionsHeadingUpcoming => 'آنے والے انتخابات';
 
   @override
-  String get electionsHeadingVoted => 'جن میں آپ نے ووٹ دیا';
+  String get electionsHeadingVoted => 'جن میں آپ نے ووٹ ڈالا';
 
   @override
   String get resultsOfficial => 'سرکاری نتائج';
 
   @override
-  String get resultsEnded => 'ختم';
+  String get resultsEnded => 'ختم شدہ';
 
   @override
   String get resultsInProgress => 'جاری';
 
   @override
-  String get resultsWinner => 'فاتح';
+  String get resultsWinner => 'کامیاب امیدوار';
 
   @override
   String get resultsLeading => 'آگے';
@@ -1443,7 +1443,7 @@ class AppLocalizationsUr extends AppLocalizations {
   @override
   String resultsSummary(
       String title, String winner, String percent, String votes, int total) {
-    return 'ووٹ چین کا نتیجہ: $title\nفاتح: $winner ($percent، $votes)\nکل ووٹ: $total';
+    return 'ووٹ چین کا نتیجہ: $title\nکامیاب امیدوار: $winner ($percent، $votes)\nکل ووٹ: $total';
   }
 
   @override
@@ -1454,5 +1454,39 @@ class AppLocalizationsUr extends AppLocalizations {
   @override
   String resultsSummaryNone(String title) {
     return 'ووٹ چین کا نتیجہ: $title\nکوئی ووٹ نہیں ڈالا گیا۔';
+  }
+
+  @override
+  String get resultsVoteShare => 'ووٹوں کا تناسب';
+
+  @override
+  String get resultsTop10 => 'ٹاپ 10';
+
+  @override
+  String get resultsAll => 'سب';
+
+  @override
+  String get resultsSearchHint => 'امیدوار یا جماعت تلاش کریں…';
+
+  @override
+  String get resultsNoMatches => 'آپ کی تلاش سے کوئی امیدوار نہیں ملا۔';
+
+  @override
+  String get resultsShareImage => 'نتیجے کا کارڈ شیئر کریں';
+
+  @override
+  String get resultsShareFailed => 'نتیجے کا کارڈ شیئر نہیں ہو سکا۔';
+
+  @override
+  String get resultsShareCardFooter => 'سرکاری نتیجہ · ووٹ چین';
+
+  @override
+  String resultsOthers(int count, String percent) {
+    return 'دیگر: $count امیدوار ($percent)';
+  }
+
+  @override
+  String resultsYourCandidate(int rank) {
+    return 'آپ کا امیدوار: #$rank';
   }
 }

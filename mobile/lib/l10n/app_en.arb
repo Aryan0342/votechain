@@ -569,5 +569,8 @@
   "homeLiveBadge": "LIVE",
   "homeLiveVoteNow": "Vote now",
   "homeLiveVoted": "You have voted",
-  "filterVoted": "Voted"
+  "filterVoted": "Voted",
+  "electionsHeadingActive": "Active Elections",
+  "electionsHeadingUpcoming": "Upcoming Elections",
+  "electionsHeadingVoted": "Elections You Voted In"
 }

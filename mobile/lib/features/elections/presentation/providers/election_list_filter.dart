@@ -25,6 +25,23 @@ enum ElectionListFilter {
     }
   }
 
+  /// The big title above the list: it says what the list shows, so "Election
+  /// Results" from Home is not headed "Available Elections".
+  String heading(AppLocalizations l10n) {
+    switch (this) {
+      case ElectionListFilter.all:
+        return l10n.electionsAvailable;
+      case ElectionListFilter.active:
+        return l10n.electionsHeadingActive;
+      case ElectionListFilter.upcoming:
+        return l10n.electionsHeadingUpcoming;
+      case ElectionListFilter.voted:
+        return l10n.electionsHeadingVoted;
+      case ElectionListFilter.ended:
+        return l10n.homeElectionResults;
+    }
+  }
+
   static ElectionListFilter fromQuery(String? value) {
     return ElectionListFilter.values.firstWhere(
       (filter) => filter.name == value,

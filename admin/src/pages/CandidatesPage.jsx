@@ -223,11 +223,14 @@ export default function CandidatesPage() {
                         <td>
                           <span
                             className={`badge badge-${lockReason ? 'muted' : 'success'}`}
-                            title={lockReason || 'Can still be edited'}
+                            title={
+                              lockReason
+                                ? `${lockReason}. Candidate details cannot be edited.`
+                                : 'Can still be edited'
+                            }
                           >
                             {lockReason ? 'Locked' : 'Editable'}
                           </span>
-                          <div className="cell-sub">{election.phase}</div>
                         </td>
                         <td className="actions">
                           <IconButton
@@ -270,9 +273,9 @@ export default function CandidatesPage() {
           elections={drawer.candidate ? undefined : elections}
           candidate={drawer.candidate}
           onClose={() => setDrawer(null)}
-          onSaved={(saved) => {
+          onSaved={(saved, options) => {
             replaceElection(saved);
-            setDrawer(null);
+            if (!options?.keepOpen) setDrawer(null);
           }}
         />
       )}

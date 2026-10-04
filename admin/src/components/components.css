@@ -24,6 +24,13 @@
   cursor: not-allowed;
 }
 
+.btn-primary:disabled {
+  opacity: 1;
+  background: #1f5133;
+  border-color: transparent;
+  color: #7fa58c;
+}
+
 .btn-sm {
   min-height: 34px;
   padding: 0 var(--space-3);
@@ -852,6 +859,20 @@ input[type='datetime-local'].field-input {
 
 .status-pill:hover {
   text-decoration: none;
+}
+
+/* A plain status line (not a button): icon and text, no pill */
+.status-note {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-text-secondary);
+  font: var(--text-small);
+}
+
+.status-note .icon {
+  font-size: 18px;
+  color: var(--color-primary-light);
 }
 
 .status-pill-warning {

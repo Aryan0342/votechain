@@ -101,7 +101,7 @@ export default function DashboardPage() {
                 {voters.pendingReview} awaiting review
               </Link>
             ) : (
-              <span className="status-pill">
+              <span className="status-note">
                 <Icon name="task_alt" />
                 No voters awaiting review
               </span>

@@ -98,7 +98,7 @@ export default function BlockchainCard({ election }) {
         <dl className="detail-list">
           <dt>Status</dt>
           <dd>{chain.closed ? 'Closed' : 'Open · new votes are added automatically'}</dd>
-          <dt>Votes on the blockchain</dt>
+          <dt>Recorded votes</dt>
           <dd>{plural(chain.totalVotes, 'vote')}</dd>
           <dt>Contract</dt>
           <dd>

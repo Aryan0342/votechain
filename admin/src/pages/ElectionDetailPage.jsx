@@ -405,9 +405,9 @@ export default function ElectionDetailPage() {
           election={election}
           candidate={candidateDrawer.candidate}
           onClose={() => setCandidateDrawer(null)}
-          onSaved={(saved) => {
+          onSaved={(saved, options) => {
             keepVotes(saved);
-            setCandidateDrawer(null);
+            if (!options?.keepOpen) setCandidateDrawer(null);
           }}
         />
       )}

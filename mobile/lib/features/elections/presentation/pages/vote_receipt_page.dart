@@ -308,69 +308,73 @@ class _ReceiptBody extends StatelessWidget {
                   ),
                 ],
                 // Hash and ids are for people who want proof; the rest of the
-                // voters need not read them.
-                Theme(
-                  data: Theme.of(context).copyWith(
-                    dividerColor: Colors.transparent,
-                  ),
-                  child: ExpansionTile(
-                    tilePadding: EdgeInsets.zero,
-                    childrenPadding: const EdgeInsets.only(
-                      bottom: AppSpacing.sm,
+                // voters need not read them. The transparent Material lets the
+                // tile's ink splash show above the card's background.
+                Material(
+                  type: MaterialType.transparency,
+                  child: Theme(
+                    data: Theme.of(context).copyWith(
+                      dividerColor: Colors.transparent,
                     ),
-                    iconColor: AppColors.onSurfaceVariant,
-                    collapsedIconColor: AppColors.onSurfaceVariant,
-                    title: Text(
-                      context.l10n.receiptDetails,
-                      style: textTheme.labelLarge?.copyWith(
-                        color: AppColors.onSurfaceVariant,
+                    child: ExpansionTile(
+                      tilePadding: EdgeInsets.zero,
+                      childrenPadding: const EdgeInsets.only(
+                        bottom: AppSpacing.sm,
                       ),
-                    ),
-                    expandedCrossAxisAlignment: CrossAxisAlignment.start,
-                    expandedAlignment: Alignment.centerLeft,
-                    children: [
-                      if (receipt.txHash != null)
+                      iconColor: AppColors.onSurfaceVariant,
+                      collapsedIconColor: AppColors.onSurfaceVariant,
+                      title: Text(
+                        context.l10n.receiptDetails,
+                        style: textTheme.labelLarge?.copyWith(
+                          color: AppColors.onSurfaceVariant,
+                        ),
+                      ),
+                      expandedCrossAxisAlignment: CrossAxisAlignment.start,
+                      expandedAlignment: Alignment.centerLeft,
+                      children: [
+                        if (receipt.txHash != null)
+                          _ReceiptField(
+                            label: context.l10n.receiptTransaction,
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: SelectableText(
+                                    receipt.txHash!,
+                                    textDirection: TextDirection.ltr,
+                                    textAlign: TextAlign.left,
+                                    style: hashStyle,
+                                  ),
+                                ),
+                                if (receipt.explorerUrl != null)
+                                  IconButton(
+                                    tooltip: context.l10n.receiptCopyLink,
+                                    icon: const Icon(
+                                      AppIcons.contentCopy,
+                                      color: AppColors.primaryDisplay,
+                                      size: 20,
+                                    ),
+                                    onPressed: () => _copyLink(
+                                      context,
+                                      receipt.explorerUrl!,
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ),
                         _ReceiptField(
-                          label: context.l10n.receiptTransaction,
-                          child: Row(
-                            children: [
-                              Expanded(
-                                child: SelectableText(
-                                  receipt.txHash!,
-                                  textDirection: TextDirection.ltr,
-                                  textAlign: TextAlign.left,
-                                  style: hashStyle,
-                                ),
-                              ),
-                              if (receipt.explorerUrl != null)
-                                IconButton(
-                                  tooltip: context.l10n.receiptCopyLink,
-                                  icon: const Icon(
-                                    AppIcons.contentCopy,
-                                    color: AppColors.primaryDisplay,
-                                    size: 20,
-                                  ),
-                                  onPressed: () => _copyLink(
-                                    context,
-                                    receipt.explorerUrl!,
-                                  ),
-                                ),
-                            ],
+                          label: context.l10n.receiptId,
+                          isLast: true,
+                          child: SelectableText(
+                            receipt.receiptId,
+                            textDirection: TextDirection.ltr,
+                            textAlign: TextAlign.left,
+                            style: hashStyle.copyWith(
+                              color: AppColors.textSecondary,
+                            ),
                           ),
                         ),
-                      _ReceiptField(
-                        label: context.l10n.receiptId,
-                        isLast: true,
-                        child: SelectableText(
-                          receipt.receiptId,
-                          textDirection: TextDirection.ltr,
-                          textAlign: TextAlign.left,
-                          style: hashStyle.copyWith(
-                            color: AppColors.textSecondary,
-                          ),
-                        ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ],

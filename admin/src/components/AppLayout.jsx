@@ -53,7 +53,7 @@ export default function AppLayout() {
 
         <div className="sidebar-footer">
           <Button icon="add" block onClick={() => navigate('/elections/new')}>
-            New election
+            Create election
           </Button>
         </div>
       </aside>

@@ -107,6 +107,22 @@ class BlockchainService {
     }
   }
 
+  /**
+   * What the contract holds for this election, or null when the blockchain is
+   * off. The candidate ids are the same bytes32 hashes the contract stores.
+   * @returns {Promise<{ exists: boolean, candidates: string[] }|null>}
+   */
+  async getElectionState(electionId) {
+    if (!this.enabled) return null;
+    const chain = await this.contract.getElection(toId(electionId));
+    return { exists: chain.exists, candidates: [...chain.candidates] };
+  }
+
+  /** The on-chain id (bytes32) of an off-chain candidate or election id. */
+  chainId(id) {
+    return toId(id);
+  }
+
   /** Remembers the outcome of the latest chain write for the admin status card. */
   noteSuccess() {
     this.lastSuccessAt = new Date();

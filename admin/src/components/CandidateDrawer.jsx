@@ -1,44 +1,88 @@
-import { useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { electionApi } from '../api/endpoints';
 import { candidateLockReason } from '../utils/electionRules';
 import { fileToSymbolImage } from '../utils/symbolImage';
-import { Avatar, Button, Drawer, ErrorAlert, Field } from './ui';
+import { Avatar, Button, ConfirmModal, Drawer, ErrorAlert, Field, Icon } from './ui';
 
 const EMPTY = { name: '', party: '', symbol: '', symbolImage: '', manifesto: '' };
+const LIMITS = { name: 120, party: 120, symbol: 60, manifesto: 2000 };
+
+const sameName = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase();
+
+/** "48 KB" / "1.2 MB" for the picture that was chosen. */
+function fileSize(bytes) {
+  if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
 
 /**
- * Add / edit candidate side panel (Stitch "Add New Candidate").
- * Pass `elections` to let the admin choose the election when adding.
+ * Add / edit candidate side panel.
+ * Pass `elections` to let the admin choose the election when adding; the
+ * election comes first because it decides which names are already taken.
  * @param {{ election?: object, elections?: object[], candidate?: object, onClose: Function, onSaved: (election: object) => void }} props
  */
 export default function CandidateDrawer({ election, elections, candidate, onClose, onSaved }) {
   const editable = (elections || []).filter((item) => !candidateLockReason(item));
   const [electionId, setElectionId] = useState(election?._id || editable[0]?._id || '');
-  const [form, setForm] = useState(() => ({
-    ...EMPTY,
-    ...(candidate
-      ? {
-          name: candidate.name || '',
-          party: candidate.party || '',
-          symbol: candidate.symbol || '',
-          symbolImage: candidate.symbolImage || '',
-          manifesto: candidate.manifesto || '',
-        }
-      : {}),
-  }));
+
+  const initial = useMemo(
+    () => ({
+      ...EMPTY,
+      ...(candidate
+        ? {
+            name: candidate.name || '',
+            party: candidate.party || '',
+            symbol: candidate.symbol || '',
+            symbolImage: candidate.symbolImage || '',
+            manifesto: candidate.manifesto || '',
+          }
+        : {}),
+    }),
+    [candidate],
+  );
+  const [form, setForm] = useState(initial);
+  const [pictureInfo, setPictureInfo] = useState(null);
   const [error, setError] = useState(null);
   const [saving, setSaving] = useState(false);
   const [imageError, setImageError] = useState('');
+  const [discarding, setDiscarding] = useState(false);
+  const [added, setAdded] = useState([]);
   const fileInput = useRef(null);
+  const nameInput = useRef(null);
+
+  // After a candidate is saved the form is empty again: back to the name.
+  useEffect(() => {
+    if (added.length) nameInput.current?.focus();
+  }, [added.length]);
 
   const set = (key) => (event) => setForm({ ...form, [key]: event.target.value });
 
+  const chooseElection = Boolean(elections) && !candidate;
+  const targetElection = chooseElection ? (elections || []).find((item) => item._id === electionId) : election;
+
+  const name = form.name.trim();
+  const duplicate =
+    name &&
+    (targetElection?.candidates || []).some(
+      (existing) => existing._id !== candidate?._id && sameName(existing.name, name),
+    );
+  const canSave = Boolean(name && electionId && !duplicate && !imageError);
+  const dirty = JSON.stringify(form) !== JSON.stringify(initial);
+  const justAdded = !candidate && added.length > 0 ? added[added.length - 1] : null;
+
+  const requestClose = () => {
+    if (saving) return;
+    if (dirty) setDiscarding(true);
+    else onClose();
+  };
+
   const save = async (event) => {
     event?.preventDefault();
+    if (!canSave || saving) return;
     setSaving(true);
     setError(null);
     const body = {
-      name: form.name.trim(),
+      name,
       party: form.party.trim(),
       symbol: form.symbol.trim(),
       // '' removes a picture that was set before.
@@ -47,10 +91,20 @@ export default function CandidateDrawer({ election, elections, candidate, onClos
     };
 
     try {
-      const { election: saved } = candidate
-        ? await electionApi.updateCandidate(electionId, candidate._id, body)
-        : await electionApi.addCandidate(electionId, body);
-      onSaved(saved);
+      if (candidate) {
+        const { election: saved } = await electionApi.updateCandidate(electionId, candidate._id, body);
+        onSaved(saved);
+        return;
+      }
+
+      // Adding: stay open with an empty form, admins usually enter several in a row.
+      const { election: saved } = await electionApi.addCandidate(electionId, body);
+      onSaved(saved, { keepOpen: true });
+      setAdded((current) => [...current, body.name]);
+      setForm(EMPTY);
+      setPictureInfo(null);
+      setImageError('');
+      setSaving(false);
     } catch (err) {
       setError(err);
       setSaving(false);
@@ -63,114 +117,182 @@ export default function CandidateDrawer({ election, elections, candidate, onClos
     if (!file) return;
     setImageError('');
     try {
-      setForm((current) => ({ ...current, symbolImage: '' }));
       const symbolImage = await fileToSymbolImage(file);
       setForm((current) => ({ ...current, symbolImage }));
+      setPictureInfo({ name: file.name, size: fileSize(file.size) });
     } catch (err) {
       setImageError(err.message);
     }
   };
 
-  const chooseElection = Boolean(elections) && !candidate;
-  const canSave = form.name.trim() && electionId;
+  const removeImage = () => {
+    setForm((current) => ({ ...current, symbolImage: '' }));
+    setPictureInfo(null);
+    setImageError('');
+  };
 
   return (
-    <Drawer
-      title={candidate ? 'Edit Candidate' : 'Add New Candidate'}
-      subtitle={
-        candidate || !chooseElection
-          ? election?.title
-          : 'Add a candidate to an election that has not started voting.'
-      }
-      onClose={onClose}
-      footer={
-        <div className="drawer-footer-row">
-          <Button variant="secondary" size="lg" onClick={onClose}>
-            Cancel
-          </Button>
-          <Button size="lg" type="submit" form="candidate-form" loading={saving} disabled={!canSave}>
-            {candidate ? 'Save changes' : 'Add candidate'}
-          </Button>
-        </div>
-      }
-    >
-      <form id="candidate-form" className="stack" style={{ gap: 20 }} onSubmit={save}>
-        <ErrorAlert error={error} />
+    <>
+      <Drawer
+        title={candidate ? 'Edit candidate' : 'Add candidate'}
+        subtitle={
+          candidate || !chooseElection
+            ? targetElection?.title
+            : 'Add a candidate to an election that has not started voting.'
+        }
+        onClose={requestClose}
+        footer={
+          <div className="drawer-footer-row">
+            <Button variant="secondary" size="lg" onClick={requestClose} disabled={saving}>
+              {added.length ? 'Done' : 'Cancel'}
+            </Button>
+            <Button size="lg" type="submit" form="candidate-form" loading={saving} disabled={!canSave}>
+              {candidate ? 'Save changes' : added.length ? 'Add another' : 'Add candidate'}
+            </Button>
+          </div>
+        }
+      >
+        <form id="candidate-form" className="stack" style={{ gap: 20 }} onSubmit={save}>
+          <fieldset className="form-fieldset" disabled={saving}>
+            <ErrorAlert error={error} />
 
-        <div className="avatar-preview">
-          {form.symbolImage ? (
-            <img className="symbol-preview" src={form.symbolImage} alt="Election symbol" />
-          ) : (
-            <Avatar name={form.name || '?'} size={64} tone="secondary" />
-          )}
-          <div className="stack" style={{ gap: 8 }}>
-            <p>
-              Add the election symbol as a picture. Voters see it on the ballot next to the candidate.
-              PNG, JPG, WebP or SVG; it is shrunk to 256 px.
-            </p>
-            <div className="row" style={{ gap: 8 }}>
-              <Button type="button" variant="secondary" onClick={() => fileInput.current?.click()}>
-                {form.symbolImage ? 'Change picture' : 'Upload symbol picture'}
-              </Button>
-              {form.symbolImage && (
-                <Button type="button" variant="secondary" onClick={() => setForm({ ...form, symbolImage: '' })}>
-                  Remove
-                </Button>
+            {justAdded && (
+              <div className="alert alert-success" role="status">
+                <Icon name="check_circle" />
+                <span>
+                  Candidate added: <strong>{justAdded}</strong>
+                  {added.length > 1 ? ` (${added.length} in this session)` : ''}. Add the next one, or press Done.
+                </span>
+              </div>
+            )}
+
+            {chooseElection && (
+              <Field
+                label="Election"
+                as="select"
+                value={electionId}
+                onChange={(e) => setElectionId(e.target.value)}
+                hint={
+                  editable.length === 0
+                    ? 'No elections accept new candidates right now.'
+                    : 'Only elections that have not started voting are listed.'
+                }
+                required
+              >
+                {editable.length === 0 && <option value="">No editable elections</option>}
+                {editable.map((item) => (
+                  <option key={item._id} value={item._id}>
+                    {item.title} ({item.phase})
+                  </option>
+                ))}
+              </Field>
+            )}
+
+            <Field
+              label="Full name"
+              placeholder="Candidate’s full name"
+              inputRef={nameInput}
+              value={form.name}
+              onChange={set('name')}
+              maxLength={LIMITS.name}
+              error={duplicate ? `“${name}” is already a candidate in this election.` : undefined}
+              hint={`${form.name.length} / ${LIMITS.name}`}
+              autoFocus
+              required
+            />
+
+            <div className="grid-2">
+              <Field
+                label="Political party"
+                placeholder="e.g. Ilm Party"
+                value={form.party}
+                onChange={set('party')}
+                maxLength={LIMITS.party}
+                hint="Leave blank for an independent candidate."
+              />
+              <Field
+                label="Election symbol"
+                placeholder="e.g. Book"
+                value={form.symbol}
+                onChange={set('symbol')}
+                maxLength={LIMITS.symbol}
+                hint="The name of the symbol, as voters know it."
+              />
+            </div>
+
+            <div className="field">
+              <span className="field-label">Symbol picture</span>
+              <div className="avatar-preview">
+                {form.symbolImage ? (
+                  <img className="symbol-preview" src={form.symbolImage} alt="Chosen election symbol" />
+                ) : (
+                  <Avatar name={form.name || '?'} size={72} tone="secondary" />
+                )}
+                <div className="stack" style={{ gap: 8, minWidth: 0 }}>
+                  {form.symbolImage ? (
+                    <p>
+                      <strong>{pictureInfo?.name || 'Current picture'}</strong>
+                      <br />
+                      {pictureInfo ? `${pictureInfo.size} · resized to fit 256 × 256` : 'Shown to voters on the ballot'}
+                    </p>
+                  ) : (
+                    <p>No picture yet. Voters will see the candidate’s initials instead.</p>
+                  )}
+                  <div className="row" style={{ gap: 8 }}>
+                    <Button type="button" variant="secondary" onClick={() => fileInput.current?.click()}>
+                      {form.symbolImage ? 'Replace picture' : 'Upload picture'}
+                    </Button>
+                    {form.symbolImage && (
+                      <Button type="button" variant="secondary" onClick={removeImage}>
+                        Remove
+                      </Button>
+                    )}
+                  </div>
+                  <input
+                    ref={fileInput}
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp,image/svg+xml"
+                    hidden
+                    onChange={pickImage}
+                  />
+                </div>
+              </div>
+              {imageError ? (
+                <span className="field-error">{imageError}</span>
+              ) : (
+                <span className="field-hint">
+                  PNG, JPG, WebP or SVG, up to 5 MB. A square picture works best; a transparent background is kept.
+                </span>
               )}
             </div>
-            {imageError && <p className="field-error">{imageError}</p>}
-            <input ref={fileInput} type="file" accept="image/*" hidden onChange={pickImage} />
-          </div>
-        </div>
 
-        <Field
-          label="Full Legal Name"
-          placeholder="Enter candidate’s full name"
-          value={form.name}
-          onChange={set('name')}
-          maxLength={120}
-          autoFocus
-          required
+            <Field
+              label="Manifesto (optional)"
+              as="textarea"
+              rows={5}
+              placeholder="A short summary voters will see"
+              value={form.manifesto}
+              onChange={set('manifesto')}
+              maxLength={LIMITS.manifesto}
+              hint={`${form.manifesto.length} / ${LIMITS.manifesto}`}
+            />
+          </fieldset>
+        </form>
+      </Drawer>
+
+      {discarding && (
+        <ConfirmModal
+          title="Discard your changes?"
+          message="What you entered for this candidate has not been saved."
+          confirmLabel="Discard"
+          variant="destructive"
+          onClose={() => setDiscarding(false)}
+          onConfirm={() => {
+            setDiscarding(false);
+            onClose();
+          }}
         />
-
-        {chooseElection && (
-          <Field
-            label="Election Assignment"
-            as="select"
-            value={electionId}
-            onChange={(e) => setElectionId(e.target.value)}
-            hint={editable.length === 0 ? 'No elections accept new candidates right now.' : undefined}
-            required
-          >
-            {editable.length === 0 && <option value="">No editable elections</option>}
-            {editable.map((item) => (
-              <option key={item._id} value={item._id}>
-                {item.title} ({item.phase})
-              </option>
-            ))}
-          </Field>
-        )}
-
-        <div className="grid-2">
-          <Field
-            label="Political Party"
-            placeholder="Independent"
-            value={form.party}
-            onChange={set('party')}
-            maxLength={120}
-          />
-          <Field label="Symbol" placeholder="e.g. Book" value={form.symbol} onChange={set('symbol')} maxLength={60} />
-        </div>
-
-        <Field
-          label="Manifesto"
-          as="textarea"
-          placeholder="Short summary voters will see"
-          value={form.manifesto}
-          onChange={set('manifesto')}
-          maxLength={2000}
-        />
-      </form>
-    </Drawer>
+      )}
+    </>
   );
 }

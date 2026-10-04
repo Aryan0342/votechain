@@ -143,6 +143,8 @@ class ElectionService {
       if (election.endDate.getTime() <= Date.now()) {
         throw new AppError('Cannot publish an election whose end date has passed', 409);
       }
+
+      await this.assertMatchesBlockchain(election);
     }
 
     if (status === ELECTION_STATUSES.DRAFT && hasStarted(election)) {
@@ -195,6 +197,8 @@ class ElectionService {
    */
   async addCandidate(electionId, input) {
     const election = await this.findWithEditableCandidates(electionId);
+    await this.assertCandidateSetCanChange(election);
+    assertUniqueName(election, input.name);
     election.candidates.push(pickCandidateFields(input));
 
     const saved = await electionRepository.save(election);
@@ -215,6 +219,7 @@ class ElectionService {
       throw new AppError('Candidate not found', 404);
     }
 
+    if (input.name !== undefined) assertUniqueName(election, input.name, candidateId);
     candidate.set(pickCandidateFields(input));
 
     const saved = await electionRepository.save(election);
@@ -228,6 +233,7 @@ class ElectionService {
    */
   async removeCandidate(electionId, candidateId) {
     const election = await this.findWithEditableCandidates(electionId);
+    await this.assertCandidateSetCanChange(election);
     const candidate = election.candidates.id(candidateId);
 
     if (!candidate) {
@@ -248,6 +254,54 @@ class ElectionService {
 
     const saved = await electionRepository.save(election);
     return saved.toJSON();
+  }
+
+  /**
+   * What the contract holds for an election; null when the blockchain is off
+   * or cannot be read right now (that never blocks the admin).
+   */
+  async chainState(election) {
+    try {
+      return await blockchainService.getElectionState(election._id);
+    } catch {
+      return null;
+    }
+  }
+
+  /**
+   * Once an election is recorded on the blockchain its candidates are fixed
+   * there, so a published election cannot gain or lose candidates.
+   */
+  async assertCandidateSetCanChange(election) {
+    if (election.status !== ELECTION_STATUSES.PUBLISHED) return;
+
+    const state = await this.chainState(election);
+    if (state?.exists) {
+      throw new AppError(
+        'This election is already recorded on the blockchain, so candidates cannot be added or removed. Create a new election instead.',
+        409,
+      );
+    }
+  }
+
+  /**
+   * Publishing again an election that is already on the blockchain is only
+   * safe with the very same candidates.
+   */
+  async assertMatchesBlockchain(election) {
+    const state = await this.chainState(election);
+    if (!state?.exists) return;
+
+    const wanted = new Set(election.candidates.map((candidate) => blockchainService.chainId(candidate._id)));
+    const same =
+      state.candidates.length === wanted.size && state.candidates.every((id) => wanted.has(id));
+
+    if (!same) {
+      throw new AppError(
+        'This election is already on the blockchain with different candidates, which cannot be changed. Restore the original candidates or create a new election.',
+        409,
+      );
+    }
   }
 
   /**
@@ -306,6 +360,26 @@ function assertDateRange(startDate, endDate) {
  * @param {object} input
  * @returns {object}
  */
+/**
+ * One person cannot be on the same ballot twice (names are compared without
+ * case or surrounding spaces).
+ * @param {import('mongoose').Document} election
+ * @param {string} name
+ * @param {string} [exceptId] the candidate being edited
+ */
+function assertUniqueName(election, name, exceptId) {
+  const wanted = String(name || '').trim().toLowerCase();
+  const clash = election.candidates.some(
+    (candidate) =>
+      String(candidate._id) !== String(exceptId) &&
+      String(candidate.name || '').trim().toLowerCase() === wanted,
+  );
+
+  if (clash) {
+    throw new AppError('A candidate with this name is already in this election', 409);
+  }
+}
+
 function pickCandidateFields(input) {
   const fields = {};
 

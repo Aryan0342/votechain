@@ -43,6 +43,19 @@ export function formatNumber(value) {
   return numberFormat.format(Number(value) || 0);
 }
 
+/** "1 vote" / "2 votes": the count with the right form of the noun. */
+export function plural(count, one, many = `${one}s`) {
+  return `${formatNumber(count)} ${Number(count) === 1 ? one : many}`;
+}
+
+/** CNIC for a list: the middle digits hidden, "71501-•••••••-5". */
+export function maskCnic(cnic) {
+  if (!cnic) return '—';
+  const parts = String(cnic).split('-');
+  if (parts.length !== 3) return cnic;
+  return `${parts[0]}-${'•'.repeat(parts[1].length)}-${parts[2]}`;
+}
+
 /** e.g. "Nov 12" */
 export function formatShortDate(value) {
   return value ? shortDateFormat.format(new Date(value)) : '—';

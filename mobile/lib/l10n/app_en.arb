@@ -560,5 +560,9 @@
   "errPhoneLong": "Phone number is too long. Check the digits after the country code.",
   "errPhonePakistan": "Phone number: a Pakistani mobile number has 10 digits and starts with 3, for example 300 1234567.",
   "phoneCountryTitle": "Choose your country",
-  "phoneCountryTooltip": "Country code"
+  "phoneCountryTooltip": "Country code",
+  "exitTitle": "Exit VoteChain?",
+  "exitMessage": "Do you want to close the app?",
+  "exitStay": "Stay",
+  "exitConfirm": "Exit"
 }

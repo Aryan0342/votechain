@@ -6,8 +6,8 @@ import 'package:flutter/material.dart';
 abstract final class AppColors {
   // ── Brand ──────────────────────────────────────────────────────────────
   static const Color brandPrimary = Color(0xFF22C55E);
-  static const Color brandSecondary = Color(0xFF3B82F6);
-  static const Color brandTertiary = Color(0xFF8B5CF6);
+  static const Color brandSecondary = Color(0xFF14B8A6);
+  static const Color brandTertiary = Color(0xFF2DD4BF);
   static const Color brandNeutral = Color(0xFF0B1020);
 
   // ── Surfaces (Material 3 tonal scale) ───────────────────────────────────
@@ -31,10 +31,10 @@ abstract final class AppColors {
   static const Color primaryDisplay = Color(0xFF4ADE80);
   static const Color primaryContainer = Color(0xFF22C55E);
   static const Color onPrimaryContainer = Color(0xFF07140B);
-  static const Color secondaryContainer = Color(0xFF172D50);
-  static const Color onSecondaryContainer = Color(0xFFBFD6FF);
-  static const Color tertiaryContainer = Color(0xFFA476FF);
-  static const Color onTertiaryContainer = Color(0xFF36007D);
+  static const Color secondaryContainer = Color(0xFF0F2F33);
+  static const Color onSecondaryContainer = Color(0xFFA7F3EB);
+  static const Color tertiaryContainer = Color(0xFF2DD4BF);
+  static const Color onTertiaryContainer = Color(0xFF042F2E);
 
   // ── Outline & borders ────────────────────────────────────────────────────
   static const Color outline = Color(0xFF3A465E);

@@ -1309,4 +1309,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get phoneCountryTooltip => 'Country code';
+
+  @override
+  String get exitTitle => 'Exit VoteChain?';
+
+  @override
+  String get exitMessage => 'Do you want to close the app?';
+
+  @override
+  String get exitStay => 'Stay';
+
+  @override
+  String get exitConfirm => 'Exit';
 }

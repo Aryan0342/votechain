@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { electionApi } from '../api/endpoints';
+import { candidateApi, electionApi } from '../api/endpoints';
 import { Avatar, Button, EmptyState, ErrorAlert, Loading, Modal, SearchField } from './ui';
 
 const keyOf = (candidate) =>
@@ -13,6 +13,7 @@ const keyOf = (candidate) =>
  */
 export default function ExistingCandidatesModal({ election, onClose, onSaved }) {
   const [elections, setElections] = useState(null);
+  const [profiles, setProfiles] = useState([]);
   const [selected, setSelected] = useState(() => new Set());
   const [search, setSearch] = useState('');
   const [error, setError] = useState(null);
@@ -22,6 +23,10 @@ export default function ExistingCandidatesModal({ election, onClose, onSaved }) 
     electionApi
       .list()
       .then(({ elections: data }) => setElections(data))
+      .catch(setError);
+    candidateApi
+      .list()
+      .then(({ candidates }) => setProfiles(candidates))
       .catch(setError);
   }, []);
 
@@ -43,8 +48,15 @@ export default function ExistingCandidatesModal({ election, onClose, onSaved }) 
         });
       });
 
+    // Candidates saved on their own, not necessarily on any election.
+    profiles.forEach((candidate) => {
+      const key = keyOf(candidate);
+      if (already.has(key) || byKey.has(key)) return;
+      byKey.set(key, { key, candidate, elections: [] });
+    });
+
     return [...byKey.values()].sort((a, b) => a.candidate.name.localeCompare(b.candidate.name));
-  }, [elections, election]);
+  }, [elections, profiles, election]);
 
   const term = search.trim().toLowerCase();
   const visible = candidates.filter(
@@ -108,14 +120,14 @@ export default function ExistingCandidatesModal({ election, onClose, onSaved }) 
       <div className="stack">
         <ErrorAlert error={error} />
         <p className="text-secondary">
-          Choose candidates from your other elections. They are copied into “{election.title}”.
+          Choose from your candidate list and your other elections. They are copied into “{election.title}”.
         </p>
 
         {!elections && !error && <Loading />}
 
         {elections && candidates.length === 0 && (
           <EmptyState icon="group" title="No other candidates to add">
-            Candidates from your other elections appear here.
+            Candidates you save, and those in your other elections, appear here.
           </EmptyState>
         )}
 
@@ -145,8 +157,9 @@ export default function ExistingCandidatesModal({ election, onClose, onSaved }) 
                         .join(' · ')}
                     </p>
                     <p className="cell-sub">
-                      In {usedIn.length} election{usedIn.length === 1 ? '' : 's'}: {usedIn.slice(0, 2).join(', ')}
-                      {usedIn.length > 2 ? '…' : ''}
+                      {usedIn.length === 0
+                        ? 'Saved in your candidate list'
+                        : `In ${usedIn.length} election${usedIn.length === 1 ? '' : 's'}: ${usedIn.slice(0, 2).join(', ')}${usedIn.length > 2 ? '…' : ''}`}
                     </p>
                   </div>
                 </label>

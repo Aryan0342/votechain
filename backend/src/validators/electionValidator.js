@@ -101,6 +101,7 @@ const castVoteValidator = [
 ];
 
 module.exports = {
+  candidateFields,
   electionIdValidator,
   createElectionValidator,
   updateElectionValidator,

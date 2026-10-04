@@ -5,6 +5,7 @@ const authRoutes = require('./authRoutes');
 const verificationRoutes = require('./verificationRoutes');
 const adminRoutes = require('./adminRoutes');
 const electionRoutes = require('./electionRoutes');
+const candidateRoutes = require('./candidateRoutes');
 const voteController = require('../controllers/voteController');
 const { authenticate, authorize } = require('../middlewares/auth');
 const { ROLES } = require('../models/User');
@@ -31,6 +32,7 @@ router.use('/auth', authRoutes);
 router.use('/verification', verificationRoutes);
 router.use('/admin', adminRoutes);
 router.use('/elections', electionRoutes);
+router.use('/candidates', candidateRoutes);
 router.get('/blockchain/config', authenticate, voteController.getBlockchainConfig);
 router.get(
   '/blockchain/status',

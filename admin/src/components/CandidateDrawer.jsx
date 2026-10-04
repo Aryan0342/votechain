@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { electionApi } from '../api/endpoints';
+import { candidateApi, electionApi } from '../api/endpoints';
 import { candidateLockReason } from '../utils/electionRules';
 import { fileToSymbolImage } from '../utils/symbolImage';
 import { Avatar, Button, ConfirmModal, Drawer, ErrorAlert, Field, Icon } from './ui';
@@ -18,27 +18,30 @@ function fileSize(bytes) {
 /**
  * Add / edit candidate side panel.
  * Pass `elections` to let the admin choose the election when adding; the
- * election comes first because it decides which names are already taken.
- * @param {{ election?: object, elections?: object[], candidate?: object, onClose: Function, onSaved: (election: object) => void }} props
+ * election is optional: with none chosen the candidate is saved to the
+ * candidate list and can be put on any election later ("Add existing").
+ * Pass `profile` to edit a candidate from that list.
+ * @param {{ election?: object, elections?: object[], candidate?: object, profile?: object, onClose: Function, onSaved: (election: object|null, options?: { keepOpen?: boolean, profile?: object }) => void }} props
  */
-export default function CandidateDrawer({ election, elections, candidate, onClose, onSaved }) {
+export default function CandidateDrawer({ election, elections, candidate, profile, onClose, onSaved }) {
   const editable = (elections || []).filter((item) => !candidateLockReason(item));
-  const [electionId, setElectionId] = useState(election?._id || editable[0]?._id || '');
+  const [electionId, setElectionId] = useState(election?._id || '');
+  const editing = candidate || profile;
 
   const initial = useMemo(
     () => ({
       ...EMPTY,
-      ...(candidate
+      ...(editing
         ? {
-            name: candidate.name || '',
-            party: candidate.party || '',
-            symbol: candidate.symbol || '',
-            symbolImage: candidate.symbolImage || '',
-            manifesto: candidate.manifesto || '',
+            name: editing.name || '',
+            party: editing.party || '',
+            symbol: editing.symbol || '',
+            symbolImage: editing.symbolImage || '',
+            manifesto: editing.manifesto || '',
           }
         : {}),
     }),
-    [candidate],
+    [editing],
   );
   const [form, setForm] = useState(initial);
   const [pictureInfo, setPictureInfo] = useState(null);
@@ -57,7 +60,7 @@ export default function CandidateDrawer({ election, elections, candidate, onClos
 
   const set = (key) => (event) => setForm({ ...form, [key]: event.target.value });
 
-  const chooseElection = Boolean(elections) && !candidate;
+  const chooseElection = Boolean(elections) && !editing;
   const targetElection = chooseElection ? (elections || []).find((item) => item._id === electionId) : election;
 
   const name = form.name.trim();
@@ -66,9 +69,9 @@ export default function CandidateDrawer({ election, elections, candidate, onClos
     (targetElection?.candidates || []).some(
       (existing) => existing._id !== candidate?._id && sameName(existing.name, name),
     );
-  const canSave = Boolean(name && electionId && !duplicate && !imageError);
+  const canSave = Boolean(name && !duplicate && !imageError);
   const dirty = JSON.stringify(form) !== JSON.stringify(initial);
-  const justAdded = !candidate && added.length > 0 ? added[added.length - 1] : null;
+  const justAdded = !editing && added.length > 0 ? added[added.length - 1] : null;
 
   const requestClose = () => {
     if (saving) return;
@@ -91,6 +94,12 @@ export default function CandidateDrawer({ election, elections, candidate, onClos
     };
 
     try {
+      if (profile) {
+        const { candidate: saved } = await candidateApi.update(profile._id, body);
+        onSaved(null, { profile: saved });
+        return;
+      }
+
       if (candidate) {
         const { election: saved } = await electionApi.updateCandidate(electionId, candidate._id, body);
         onSaved(saved);
@@ -98,8 +107,13 @@ export default function CandidateDrawer({ election, elections, candidate, onClos
       }
 
       // Adding: stay open with an empty form, admins usually enter several in a row.
-      const { election: saved } = await electionApi.addCandidate(electionId, body);
-      onSaved(saved, { keepOpen: true });
+      if (electionId) {
+        const { election: saved } = await electionApi.addCandidate(electionId, body);
+        onSaved(saved, { keepOpen: true });
+      } else {
+        const { candidate: saved } = await candidateApi.create(body);
+        onSaved(null, { keepOpen: true, profile: saved });
+      }
       setAdded((current) => [...current, body.name]);
       setForm(EMPTY);
       setPictureInfo(null);
@@ -134,11 +148,13 @@ export default function CandidateDrawer({ election, elections, candidate, onClos
   return (
     <>
       <Drawer
-        title={candidate ? 'Edit candidate' : 'Add candidate'}
+        title={editing ? 'Edit candidate' : 'Add candidate'}
         subtitle={
-          candidate || !chooseElection
-            ? targetElection?.title
-            : 'Add a candidate to an election that has not started voting.'
+          profile
+            ? 'Not on any election yet'
+            : candidate || !chooseElection
+              ? targetElection?.title
+              : 'Save a candidate, and optionally put them on an election right away.'
         }
         onClose={requestClose}
         footer={
@@ -147,7 +163,7 @@ export default function CandidateDrawer({ election, elections, candidate, onClos
               {added.length ? 'Done' : 'Cancel'}
             </Button>
             <Button size="lg" type="submit" form="candidate-form" loading={saving} disabled={!canSave}>
-              {candidate ? 'Save changes' : added.length ? 'Add another' : 'Add candidate'}
+              {editing ? 'Save changes' : added.length ? 'Add another' : 'Add candidate'}
             </Button>
           </div>
         }
@@ -168,18 +184,17 @@ export default function CandidateDrawer({ election, elections, candidate, onClos
 
             {chooseElection && (
               <Field
-                label="Election"
+                label="Election (optional)"
                 as="select"
                 value={electionId}
                 onChange={(e) => setElectionId(e.target.value)}
                 hint={
-                  editable.length === 0
-                    ? 'No elections accept new candidates right now.'
-                    : 'Only elections that have not started voting are listed.'
+                  electionId
+                    ? 'Only elections that have not started voting are listed.'
+                    : 'Saved to your candidate list. Add them to any election later with “Add existing candidates”.'
                 }
-                required
               >
-                {editable.length === 0 && <option value="">No editable elections</option>}
+                <option value="">No election yet (save to candidate list)</option>
                 {editable.map((item) => (
                   <option key={item._id} value={item._id}>
                     {item.title} ({item.phase})

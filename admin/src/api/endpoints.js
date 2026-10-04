@@ -57,6 +57,14 @@ export const electionApi = {
     }),
 };
 
+/** Candidates kept on their own, not (yet) on any election. */
+export const candidateApi = {
+  list: () => request('/api/v1/candidates'),
+  create: (body) => request('/api/v1/candidates', { method: 'POST', body }),
+  update: (id, body) => request(`/api/v1/candidates/${id}`, { method: 'PATCH', body }),
+  remove: (id) => request(`/api/v1/candidates/${id}`, { method: 'DELETE' }),
+};
+
 export const blockchainApi = {
   restoreVotes: (electionId) =>
     request(`/api/v1/elections/${electionId}/blockchain/restore`, { method: 'POST' }),

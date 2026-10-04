@@ -1,0 +1,8 @@
+{
+  "address": "0x1A1855f74F7ed35E5ED77F628156E3Fc9994B820",
+  "txHash": "0x46fbbf956ecc29e700c32fcbfe156954a0391d7c34e81d1e85650aedd21f208e",
+  "owner": "0xe97a5Effd4D1f2046A97675d1E950f938D41EE08",
+  "relayer": "0x1fF75De7D8B1f293BdcEE60C8ab86D85718a8510",
+  "network": "sepolia",
+  "note": "First contract: only the owner could create elections. Replaced by sepolia.json."
+}

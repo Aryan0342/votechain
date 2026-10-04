@@ -1,4 +1,6 @@
+const mongoose = require('mongoose');
 const { User, ROLES } = require('../models/User');
+const mirrorService = require('../services/mirrorService');
 
 /**
  * Data access layer for admin voter review.
@@ -74,6 +76,7 @@ class AdminRepository {
    * @returns {Promise<void>}
    */
   async deleteVoter(id) {
+    await mirrorService.forget('users', { _id: new mongoose.Types.ObjectId(String(id)) });
     await User.deleteOne({ _id: id, role: ROLES.VOTER });
   }
 

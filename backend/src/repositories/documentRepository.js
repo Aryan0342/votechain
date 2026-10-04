@@ -1,4 +1,6 @@
+const mongoose = require('mongoose');
 const { VerificationDocument } = require('../models/VerificationDocument');
+const mirrorService = require('../services/mirrorService');
 
 /**
  * Data access layer for stored verification images.
@@ -29,6 +31,7 @@ class DocumentRepository {
    * @returns {Promise<import('mongoose').Document[]>}
    */
   async deleteForUser(userId) {
+    await mirrorService.forget('verificationdocuments', { user: new mongoose.Types.ObjectId(String(userId)) });
     await VerificationDocument.deleteMany({ user: userId });
   }
 

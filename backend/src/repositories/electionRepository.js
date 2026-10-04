@@ -1,4 +1,6 @@
+const mongoose = require('mongoose');
 const { Election } = require('../models/Election');
+const mirrorService = require('../services/mirrorService');
 
 /**
  * Data access layer for elections and their candidates.
@@ -42,6 +44,7 @@ class ElectionRepository {
    * @returns {Promise<import('mongoose').Document|null>}
    */
   async deleteById(id) {
+    await mirrorService.forget('elections', { _id: new mongoose.Types.ObjectId(String(id)) });
     return Election.findByIdAndDelete(id);
   }
 

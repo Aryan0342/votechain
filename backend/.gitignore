@@ -4,3 +4,5 @@ uploads/*
 *.log
 coverage/
 dist/
+backups/
+*.vcbak

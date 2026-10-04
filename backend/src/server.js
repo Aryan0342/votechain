@@ -2,6 +2,7 @@ const app = require('./app');
 const { env, validateEnv } = require('./config/env');
 const { connectDatabase, disconnectDatabase } = require('./config/database');
 const voteService = require('./services/voteService');
+const mirrorService = require('./services/mirrorService');
 
 /**
  * Boots the VoteChain API server.
@@ -18,11 +19,13 @@ async function startServer() {
 
   const stopBlockchainRetry = voteService.startBlockchainRetry();
   const stopIntegrityMonitor = voteService.startIntegrityMonitor();
+  const stopMirror = mirrorService.start();
 
   const shutdown = async (signal) => {
     console.log(`[VoteChain] Received ${signal}. Shutting down...`);
     stopBlockchainRetry();
     stopIntegrityMonitor();
+    stopMirror();
     server.close(async () => {
       await disconnectDatabase();
       process.exit(0);

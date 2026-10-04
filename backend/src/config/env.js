@@ -17,6 +17,8 @@ const env = {
   port: Number(process.env.PORT) || 5000,
   isProduction: process.env.NODE_ENV === 'production',
   mongodbUri: process.env.MONGODB_URI || '',
+  // Optional second database kept equal to the main one (see mirrorService).
+  backupMongodbUri: process.env.BACKUP_MONGODB_URI || '',
   jwt: {
     secret: process.env.JWT_SECRET || '',
     expiresIn: process.env.JWT_EXPIRES_IN || '15m',

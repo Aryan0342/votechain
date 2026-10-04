@@ -117,9 +117,9 @@
   "homeCheckIdentity": "شناخت کی تصدیق",
   "homeCheckFace": "چہرہ رجسٹر ہو گیا",
   "homeCheckEligible": "ووٹ دینے کے اہل",
-  "homeStatActive": "جاری",
-  "homeStatUpcoming": "آنے والے",
-  "homeStatVoted": "ووٹ دیے",
+  "homeStatActive": "جاری انتخابات",
+  "homeStatUpcoming": "آنے والے انتخابات",
+  "homeStatVoted": "جن میں آپ نے ووٹ دیا",
   "electionsTitle": "انتخابات",
   "electionsAvailable": "دستیاب انتخابات",
   "electionsSearchHint": "انتخابات یا امیدوار تلاش کریں…",
@@ -395,5 +395,10 @@
   "exitTitle": "ووٹ چین سے باہر نکلیں؟",
   "exitMessage": "کیا آپ ایپ بند کرنا چاہتے ہیں؟",
   "exitStay": "رکیں",
-  "exitConfirm": "باہر نکلیں"
+  "exitConfirm": "باہر نکلیں",
+  "homeLiveTitle": "اس وقت لائیو انتخابات",
+  "homeLiveBadge": "لائیو",
+  "homeLiveVoteNow": "ابھی ووٹ دیں",
+  "homeLiveVoted": "آپ ووٹ دے چکے ہیں",
+  "filterVoted": "ووٹ دیے"
 }

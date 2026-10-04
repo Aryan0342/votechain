@@ -1349,4 +1349,13 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get filterVoted => 'ووٹ دیے';
+
+  @override
+  String get electionsHeadingActive => 'جاری انتخابات';
+
+  @override
+  String get electionsHeadingUpcoming => 'آنے والے انتخابات';
+
+  @override
+  String get electionsHeadingVoted => 'جن میں آپ نے ووٹ دیا';
 }

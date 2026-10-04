@@ -2503,6 +2503,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Voted'**
   String get filterVoted;
+
+  /// No description provided for @electionsHeadingActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active Elections'**
+  String get electionsHeadingActive;
+
+  /// No description provided for @electionsHeadingUpcoming.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming Elections'**
+  String get electionsHeadingUpcoming;
+
+  /// No description provided for @electionsHeadingVoted.
+  ///
+  /// In en, this message translates to:
+  /// **'Elections You Voted In'**
+  String get electionsHeadingVoted;
 }
 
 class _AppLocalizationsDelegate

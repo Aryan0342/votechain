@@ -400,5 +400,8 @@
   "homeLiveBadge": "لائیو",
   "homeLiveVoteNow": "ابھی ووٹ دیں",
   "homeLiveVoted": "آپ ووٹ دے چکے ہیں",
-  "filterVoted": "ووٹ دیے"
+  "filterVoted": "ووٹ دیے",
+  "electionsHeadingActive": "جاری انتخابات",
+  "electionsHeadingUpcoming": "آنے والے انتخابات",
+  "electionsHeadingVoted": "جن میں آپ نے ووٹ دیا"
 }

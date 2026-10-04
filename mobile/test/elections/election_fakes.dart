@@ -57,7 +57,11 @@ class FakeElectionRepository implements ElectionRepository {
   FakeElectionRepository({
     required this.elections,
     this.castVoteHandler,
+    this.results,
   });
+
+  /// Results returned by [getResults]; a small default when null.
+  ElectionResults? results;
 
   List<Election> elections;
 
@@ -98,22 +102,23 @@ class FakeElectionRepository implements ElectionRepository {
 
   @override
   Future<ElectionResults> getResults(String electionId) async {
-    return const ElectionResults(
-      totalVotes: 3,
-      candidates: [
-        CandidateResult(
-          candidateId: 'c1',
-          name: 'Arslan Khalid',
-          votes: 2,
-          percentage: 66.7,
-        ),
-        CandidateResult(
-          candidateId: 'c2',
-          name: 'Sarah Ahmed',
-          votes: 1,
-          percentage: 33.3,
-        ),
-      ],
-    );
+    return results ??
+        const ElectionResults(
+          totalVotes: 3,
+          candidates: [
+            CandidateResult(
+              candidateId: 'c1',
+              name: 'Arslan Khalid',
+              votes: 2,
+              percentage: 66.7,
+            ),
+            CandidateResult(
+              candidateId: 'c2',
+              name: 'Sarah Ahmed',
+              votes: 1,
+              percentage: 33.3,
+            ),
+          ],
+        );
   }
 }

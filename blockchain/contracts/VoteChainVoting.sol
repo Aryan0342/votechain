@@ -4,10 +4,11 @@ pragma solidity ^0.8.24;
 /// @title VoteChainVoting
 /// @notice Immutable on-chain ledger of VoteChain elections and votes.
 ///
-/// - The `owner` (admin wallet, signing through MetaMask) creates and closes
-///   elections.
+/// - The `owner` (admin wallet) deploys the contract and can rotate the relayer.
 /// - The `relayer` (backend wallet) records votes after off-chain eligibility
-///   checks. It can only add votes, never edit or remove them.
+///   checks and also creates / closes elections automatically when the admin
+///   publishes them, so nobody has to sign a transaction by hand. It can only
+///   add votes, never edit or remove them.
 /// - There is no function that changes or deletes a recorded vote, so once a
 ///   vote is on-chain nobody (admin, backend or anyone else) can alter it.
 /// - Only keccak256 hashes are stored: no CNIC, name or any personal data.
@@ -41,6 +42,7 @@ contract VoteChainVoting {
 
     error NotOwner();
     error NotRelayer();
+    error NotAuthorized();
     error ElectionExists();
     error ElectionNotFound();
     error ElectionIsClosed();
@@ -51,6 +53,11 @@ contract VoteChainVoting {
 
     modifier onlyOwner() {
         if (msg.sender != owner) revert NotOwner();
+        _;
+    }
+
+    modifier onlyOwnerOrRelayer() {
+        if (msg.sender != owner && msg.sender != relayer) revert NotAuthorized();
         _;
     }
 
@@ -72,7 +79,7 @@ contract VoteChainVoting {
     /// @param candidateIds keccak256 of each off-chain candidate id
     function createElection(bytes32 electionId, bytes32[] calldata candidateIds)
         external
-        onlyOwner
+        onlyOwnerOrRelayer
     {
         if (elections[electionId].exists) revert ElectionExists();
         if (candidateIds.length == 0) revert NoCandidates();
@@ -107,7 +114,7 @@ contract VoteChainVoting {
     }
 
     /// @notice Permanently closes an election; no more votes are accepted.
-    function closeElection(bytes32 electionId) external onlyOwner {
+    function closeElection(bytes32 electionId) external onlyOwnerOrRelayer {
         Election storage e = elections[electionId];
         if (!e.exists) revert ElectionNotFound();
         if (e.closed) revert ElectionIsClosed();

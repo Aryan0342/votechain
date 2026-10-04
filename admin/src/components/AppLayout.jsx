@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
+import RelayerAlert from './RelayerAlert';
 import { Avatar, BrandMark, Button, Icon, IconButton } from './ui';
 
 const NAV_ITEMS = [
@@ -87,6 +88,7 @@ export default function AppLayout() {
 
         <main className="main">
           <div className="main-inner">
+            <RelayerAlert />
             <Outlet />
           </div>
         </main>

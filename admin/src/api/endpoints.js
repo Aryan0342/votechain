@@ -52,4 +52,5 @@ export const electionApi = {
 
 export const blockchainApi = {
   config: () => request('/api/v1/blockchain/config'),
+  status: () => request('/api/v1/blockchain/status'),
 };

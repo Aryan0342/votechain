@@ -6,7 +6,8 @@ const verificationRoutes = require('./verificationRoutes');
 const adminRoutes = require('./adminRoutes');
 const electionRoutes = require('./electionRoutes');
 const voteController = require('../controllers/voteController');
-const { authenticate } = require('../middlewares/auth');
+const { authenticate, authorize } = require('../middlewares/auth');
+const { ROLES } = require('../models/User');
 
 const router = express.Router();
 
@@ -31,5 +32,11 @@ router.use('/verification', verificationRoutes);
 router.use('/admin', adminRoutes);
 router.use('/elections', electionRoutes);
 router.get('/blockchain/config', authenticate, voteController.getBlockchainConfig);
+router.get(
+  '/blockchain/status',
+  authenticate,
+  authorize(ROLES.ADMIN, ROLES.SUPER_ADMIN),
+  voteController.getBlockchainStatus,
+);
 
 module.exports = router;

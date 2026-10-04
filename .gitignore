@@ -18,7 +18,7 @@ dist/
 # IDE
 .idea/
 .vscode/
-.cursor/mcp.json
+.cursor/
 *.swp
 *.swo
 

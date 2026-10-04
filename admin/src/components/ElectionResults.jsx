@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { electionApi } from '../api/endpoints';
 import { formatNumber, plural } from '../utils/format';
 import { playVoteSound, readSoundPreference, saveSoundPreference, unlockSound } from '../utils/voteSound';
-import { Button, Card, EmptyState, ErrorAlert, IconButton, Loading, ProgressBar } from './ui';
+import { Button, Card, EmptyState, ErrorAlert, Icon, IconButton, Loading, ProgressBar } from './ui';
 
 const POLL_MS = 4000;
 
@@ -128,6 +128,20 @@ export default function ElectionResults({ electionId }) {
         actions={refresh}
       >
         <ErrorAlert error={error} />
+        {results?.blockchain?.recorded && (
+          <div
+            className={`alert ${results.blockchain.matches ? 'alert-success' : 'alert-error'}`}
+            role={results.blockchain.matches ? 'status' : 'alert'}
+            style={{ marginBottom: 16 }}
+          >
+            <Icon name={results.blockchain.matches ? 'verified' : 'warning'} />
+            <span>
+              {results.blockchain.matches
+                ? `Matches the blockchain (${plural(results.blockchain.onChainTotal, 'vote')}).`
+                : `The database is missing ${plural(results.blockchain.missing, 'vote')} that the blockchain has. Votes may have been deleted. The blockchain count is the true one: ${formatNumber(results.blockchain.onChainTotal)} vs ${formatNumber(results.blockchain.databaseTotal)} in the database.`}
+            </span>
+          </div>
+        )}
         {!results && !error && <Loading />}
         {results && results.candidates.length === 0 && <EmptyState icon="group" title="No candidates" />}
         {results && results.candidates.length > 0 && (

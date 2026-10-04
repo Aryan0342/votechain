@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { electionApi } from '../api/endpoints';
+import { candidateApi, electionApi } from '../api/endpoints';
 import CandidateDrawer from '../components/CandidateDrawer';
 import {
   Avatar,
@@ -24,10 +24,14 @@ import { formatNumber } from '../utils/format';
 
 const PAGE_SIZE = 10;
 
+const personKey = (candidate) =>
+  [candidate.name, candidate.party].map((part) => (part || '').trim().toLowerCase()).join('|');
+
 export default function CandidatesPage() {
   const [params, setParams] = useSearchParams();
   const electionFilter = params.get('election') || 'all';
   const [elections, setElections] = useState(null);
+  const [profiles, setProfiles] = useState([]);
   const [error, setError] = useState(null);
   const [search, setSearch] = useState('');
   const [lockFilter, setLockFilter] = useState('all');
@@ -40,6 +44,10 @@ export default function CandidatesPage() {
       .list()
       .then(({ elections: data }) => setElections(data))
       .catch(setError);
+    candidateApi
+      .list()
+      .then(({ candidates }) => setProfiles(candidates))
+      .catch(setError);
   }, []);
 
   useEffect(() => setPage(1), [electionFilter, search, lockFilter]);
@@ -50,11 +58,21 @@ export default function CandidatesPage() {
       current.map((item) => (item._id === saved._id ? { ...saved, votesCast: item.votesCast } : item)),
     );
 
-  const rows = (elections || []).flatMap((election) =>
-    election.candidates.map((candidate) => ({ candidate, election })),
+  const onBallot = new Set(
+    (elections || []).flatMap((election) => election.candidates.map((candidate) => personKey(candidate))),
   );
+  // Saved candidates that are not on any election yet.
+  const loose = profiles
+    .filter((profile) => !onBallot.has(personKey(profile)))
+    .map((profile) => ({ candidate: profile, election: null }));
+  const rows = [
+    ...(elections || []).flatMap((election) =>
+      election.candidates.map((candidate) => ({ candidate, election })),
+    ),
+    ...loose,
+  ];
   const editableElections = (elections || []).filter((election) => !candidateLockReason(election));
-  const lockedCount = rows.filter(({ election }) => candidateLockReason(election)).length;
+  const lockedCount = rows.filter(({ election }) => election && candidateLockReason(election)).length;
   const draftsShort = (elections || []).filter(
     (election) => election.phase === 'draft' && election.candidates.length < 2,
   ).length;
@@ -62,14 +80,14 @@ export default function CandidatesPage() {
   const term = search.trim().toLowerCase();
   const visible = rows.filter(
     ({ candidate, election }) =>
-      (electionFilter === 'all' || election._id === electionFilter) &&
+      (electionFilter === 'all' || election?._id === electionFilter) &&
       (lockFilter === 'all' ||
-        (lockFilter === 'locked') === Boolean(candidateLockReason(election))) &&
+        (lockFilter === 'locked') === Boolean(election && candidateLockReason(election))) &&
       (!term ||
         candidate.name.toLowerCase().includes(term) ||
         (candidate.party || '').toLowerCase().includes(term) ||
         (candidate.symbol || '').toLowerCase().includes(term) ||
-        election.title.toLowerCase().includes(term)),
+        (election?.title || '').toLowerCase().includes(term)),
   );
   const totalPages = Math.max(1, Math.ceil(visible.length / PAGE_SIZE));
   const pageRows = visible.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
@@ -97,8 +115,7 @@ export default function CandidatesPage() {
           <Button
             icon="person_add"
             size="lg"
-            disabled={!elections || editableElections.length === 0}
-            title={elections && editableElections.length === 0 ? 'No election accepts new candidates' : undefined}
+            disabled={!elections}
             onClick={() => setDrawer({ election: selectedElection && !candidateLockReason(selectedElection) ? selectedElection : undefined })}
           >
             Add Candidate
@@ -115,7 +132,7 @@ export default function CandidatesPage() {
             label="Editable"
             value={formatNumber(rows.length - lockedCount)}
             tone="highlight"
-            hint="In draft or upcoming elections"
+            hint="Not on a ballot, or in a draft or upcoming election"
           />
           <StatCard label="Locked" value={formatNumber(lockedCount)} hint="Voting started or election closed" />
           <StatCard
@@ -174,7 +191,7 @@ export default function CandidatesPage() {
             }
           >
             {rows.length === 0
-              ? 'Add candidates to a draft or upcoming election.'
+              ? 'Add a candidate here, with or without an election.'
               : selectedElection && !term && lockFilter === 'all'
                 ? 'Use Add Candidate to put the first one on the ballot.'
                 : 'Try another election, status or search.'}
@@ -195,8 +212,8 @@ export default function CandidatesPage() {
                 </thead>
                 <tbody>
                   {pageRows.map(({ candidate, election }) => {
-                    const lockReason = candidateLockReason(election);
-                    const removeReason = candidateRemoveReason(election);
+                    const lockReason = election ? candidateLockReason(election) : null;
+                    const removeReason = election ? candidateRemoveReason(election) : null;
                     return (
                       <tr key={candidate._id}>
                         <td style={{ minWidth: 200 }}>
@@ -211,9 +228,13 @@ export default function CandidatesPage() {
                           </div>
                         </td>
                         <td style={{ minWidth: 180 }}>
-                          <Link to={`/elections/${election._id}`} className="cell-title">
-                            {election.title}
-                          </Link>
+                          {election ? (
+                            <Link to={`/elections/${election._id}`} className="cell-title">
+                              {election.title}
+                            </Link>
+                          ) : (
+                            <span className="cell-sub">Not on any election yet</span>
+                          )}
                         </td>
                         <td className="nowrap">
                           <span className={`party${candidate.party ? '' : ' party-independent'}`}>
@@ -238,7 +259,7 @@ export default function CandidatesPage() {
                             label={`Edit ${candidate.name}`}
                             title={lockReason || `Edit ${candidate.name}`}
                             disabled={Boolean(lockReason)}
-                            onClick={() => setDrawer({ election, candidate })}
+                            onClick={() => setDrawer(election ? { election, candidate } : { profile: candidate })}
                           />
                           <IconButton
                             icon="delete"
@@ -270,11 +291,18 @@ export default function CandidatesPage() {
       {drawer && (
         <CandidateDrawer
           election={drawer.election}
-          elections={drawer.candidate ? undefined : elections}
+          elections={drawer.candidate || drawer.profile ? undefined : elections}
           candidate={drawer.candidate}
+          profile={drawer.profile}
           onClose={() => setDrawer(null)}
           onSaved={(saved, options) => {
-            replaceElection(saved);
+            if (saved) replaceElection(saved);
+            if (options?.profile) {
+              setProfiles((current) => [
+                options.profile,
+                ...current.filter((item) => item._id !== options.profile._id),
+              ]);
+            }
             if (!options?.keepOpen) setDrawer(null);
           }}
         />
@@ -283,13 +311,25 @@ export default function CandidatesPage() {
       {removing && (
         <ConfirmModal
           title="Remove candidate?"
-          message={`${removing.candidate.name} will be removed from “${removing.election.title}”.`}
+          message={
+            removing.election
+              ? `${removing.candidate.name} will be removed from “${removing.election.title}”.`
+              : `${removing.candidate.name} will be deleted from your candidate list.`
+          }
           confirmLabel="Remove"
           variant="destructive"
           onClose={() => setRemoving(null)}
           onConfirm={async () => {
-            const { election: saved } = await electionApi.removeCandidate(removing.election._id, removing.candidate._id);
-            replaceElection(saved);
+            if (removing.election) {
+              const { election: saved } = await electionApi.removeCandidate(
+                removing.election._id,
+                removing.candidate._id,
+              );
+              replaceElection(saved);
+            } else {
+              await candidateApi.remove(removing.candidate._id);
+              setProfiles((current) => current.filter((item) => item._id !== removing.candidate._id));
+            }
             setRemoving(null);
           }}
         />

@@ -15,7 +15,7 @@ import {
   SearchField,
   StatusBadge,
 } from '../components/ui';
-import { formatDate, formatNumber } from '../utils/format';
+import { formatDate, formatNumber, maskCnic } from '../utils/format';
 
 const FILTERS = [
   { value: 'all', label: 'All Voters', query: {}, stat: 'total' },
@@ -168,7 +168,7 @@ export default function VotersPage() {
                           </div>
                         </div>
                       </td>
-                      <td className="mono">{voter.cnic || '—'}</td>
+                      <td className="mono">{maskCnic(voter.cnic)}</td>
                       <td>
                         <StatusBadge
                           status={voter.verificationStatus}
@@ -180,7 +180,15 @@ export default function VotersPage() {
                       </td>
                       <td className="nowrap">{formatDate(voter.verificationSubmittedAt)}</td>
                       <td>
-                        <StatusBadge status={voter.approvalStatus} />
+                        <StatusBadge
+                          status={voter.approvalStatus}
+                          // No documents yet: there is nothing to approve, so not "Pending".
+                          label={
+                            voter.approvalStatus === 'pending' && voter.verificationStatus === 'not_started'
+                              ? 'Not ready'
+                              : undefined
+                          }
+                        />
                       </td>
                       <td className="actions">
                         <IconButton

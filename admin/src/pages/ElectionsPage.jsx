@@ -48,7 +48,7 @@ function FeaturedElection({ election }) {
       <h2 className="feature-title">{election.title}</h2>
       <div className="feature-metric">
         <strong>{formatNumber(election.votesCast)}</strong>
-        <span>votes cast</span>
+        <span>{Number(election.votesCast) === 1 ? 'vote' : 'votes'} cast</span>
       </div>
       <ProgressBar
         value={live ? elapsed(election) : 0}
@@ -103,7 +103,7 @@ export default function ElectionsPage() {
         subtitle="Configure, monitor, and finalize elections and their candidates."
         actions={
           <Button icon="add" size="lg" onClick={() => navigate('/elections/new')}>
-            Create Election
+            Create election
           </Button>
         }
       />
@@ -200,7 +200,10 @@ export default function ElectionsPage() {
                       ) : (
                         <>
                           <strong>{formatNumber(election.votesCast)}</strong>
-                          <span>{election.phase === 'closed' ? 'Final tally' : 'Recorded'}</span>
+                          <span>
+                            {Number(election.votesCast) === 1 ? 'vote' : 'votes'} ·{' '}
+                            {election.phase === 'closed' ? 'final' : 'recorded'}
+                          </span>
                         </>
                       )}
                     </td>

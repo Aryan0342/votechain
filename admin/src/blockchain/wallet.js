@@ -1,4 +1,4 @@
-import { BrowserProvider, Contract, ContractFactory, id as hashId, isAddress } from 'ethers';
+import { BrowserProvider, Contract, ContractFactory, JsonRpcProvider, id as hashId, isAddress } from 'ethers';
 import artifact from './VoteChainVoting.json';
 import { blockchainApi } from '../api/endpoints';
 
@@ -136,9 +136,9 @@ async function ensureSepolia() {
   }
 }
 
-/** Read-only contract access that needs no wallet popup. */
+/** Read-only contract access: a public Sepolia node, no wallet or popup needed. */
 function readContract(address) {
-  return new Contract(address, artifact.abi, new BrowserProvider(window.ethereum));
+  return new Contract(address, artifact.abi, new JsonRpcProvider(SEPOLIA.rpcUrls[0]));
 }
 
 /**

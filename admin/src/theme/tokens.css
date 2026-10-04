@@ -26,10 +26,10 @@
   --color-secondary-tint: rgba(37, 99, 235, 0.16);
 
   /* Accent: reserved for vote-ledger / hash UI */
-  --color-accent: #7c3aed;
-  --color-accent-light: #c4a8ff;
-  --color-accent-tint: rgba(124, 58, 237, 0.16);
-  --color-accent-border: rgba(164, 118, 255, 0.4);
+  --color-accent: #14b8a6;
+  --color-accent-light: #2dd4bf;
+  --color-accent-tint: rgba(20, 184, 166, 0.14);
+  --color-accent-border: rgba(45, 212, 191, 0.35);
 
   /* Semantic */
   --color-error: #dc2626;
@@ -94,5 +94,5 @@
   /* Layout */
   --sidebar-width: 256px;
   --topbar-height: 64px;
-  --drawer-width: 420px;
+  --drawer-width: 460px;
 }

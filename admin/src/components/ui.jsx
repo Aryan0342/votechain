@@ -140,7 +140,7 @@ export function StatCard({ label, value, icon, hint, progress, tone = 'default',
 /**
  * Labelled form control. `as` may be 'input' (default), 'textarea' or 'select'.
  */
-export function Field({ label, error, hint, as = 'input', icon, trailing, children, className = '', ...props }) {
+export function Field({ label, error, hint, as = 'input', icon, trailing, children, className = '', inputRef, ...props }) {
   const id = useId();
   const Control = as;
 
@@ -153,7 +153,7 @@ export function Field({ label, error, hint, as = 'input', icon, trailing, childr
       )}
       <div className={`field-control${icon ? ' has-icon' : ''}${trailing ? ' has-trailing' : ''}`}>
         {icon && <Icon name={icon} className="field-icon" />}
-        <Control id={id} className="field-input" aria-invalid={Boolean(error)} {...props}>
+        <Control id={id} ref={inputRef} className="field-input" aria-invalid={Boolean(error)} {...props}>
           {children}
         </Control>
         {trailing}

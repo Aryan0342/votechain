@@ -240,6 +240,17 @@ class RegisterController extends StateNotifier<RegisterState> {
   final RegisterUseCase _register;
   final AuthSessionController _sessionController;
 
+  /// The details the account was created with. Coming back to this form
+  /// (Back from the CNIC step) and pressing Continue with the same details goes
+  /// on without creating the account a second time.
+  RegisterRequest? _created;
+
+  /// Forgets the form (after signing out of a half-finished registration).
+  void reset() {
+    _created = null;
+    state = const RegisterState();
+  }
+
   void setFullName(String v) =>
       state = state.copyWith(fullName: v, clearError: true);
   void setEmail(String v) => state = state.copyWith(email: v, clearError: true);
@@ -250,18 +261,30 @@ class RegisterController extends StateNotifier<RegisterState> {
       state = state.copyWith(confirmPassword: v, clearError: true);
 
   Future<bool> submit() async {
+    final request = RegisterRequest(
+      fullName: state.fullName,
+      email: state.email,
+      phone: state.phone,
+      password: state.password,
+      confirmPassword: state.confirmPassword,
+    );
+
+    final created = _created;
+    if (state.user != null &&
+        created != null &&
+        created.fullName == request.fullName &&
+        created.email == request.email &&
+        created.phone == request.phone &&
+        created.password == request.password &&
+        created.confirmPassword == request.confirmPassword) {
+      return true;
+    }
+
     state = state.copyWith(isSubmitting: true, clearError: true);
 
     try {
-      final user = await _register(
-        RegisterRequest(
-          fullName: state.fullName,
-          email: state.email,
-          phone: state.phone,
-          password: state.password,
-          confirmPassword: state.confirmPassword,
-        ),
-      );
+      final user = await _register(request);
+      _created = request;
       _sessionController.setUser(user);
       state = state.copyWith(isSubmitting: false, user: user);
       return true;

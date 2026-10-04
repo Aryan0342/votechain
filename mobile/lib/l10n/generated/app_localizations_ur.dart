@@ -1322,4 +1322,16 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get phoneCountryTooltip => 'ملک کا کوڈ';
+
+  @override
+  String get exitTitle => 'ووٹ چین سے باہر نکلیں؟';
+
+  @override
+  String get exitMessage => 'کیا آپ ایپ بند کرنا چاہتے ہیں؟';
+
+  @override
+  String get exitStay => 'رکیں';
+
+  @override
+  String get exitConfirm => 'باہر نکلیں';
 }

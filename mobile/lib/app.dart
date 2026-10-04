@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 import 'core/localization/locale_controller.dart';
 import 'l10n/l10n.dart';
 import 'routes/app_router.dart';
+import 'shared/widgets/votechain_exit_guard.dart';
 import 'theme/app_theme.dart';
 
 /// Root VoteChain application widget.
@@ -36,6 +37,10 @@ class VoteChainApp extends ConsumerWidget {
         GlobalCupertinoLocalizations.delegate,
       ],
       routerConfig: router,
+      builder: (context, child) => VoteChainExitGuard(
+        router: router,
+        child: child ?? const SizedBox.shrink(),
+      ),
     );
   }
 }

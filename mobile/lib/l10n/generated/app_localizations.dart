@@ -2449,6 +2449,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Country code'**
   String get phoneCountryTooltip;
+
+  /// No description provided for @exitTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Exit VoteChain?'**
+  String get exitTitle;
+
+  /// No description provided for @exitMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Do you want to close the app?'**
+  String get exitMessage;
+
+  /// No description provided for @exitStay.
+  ///
+  /// In en, this message translates to:
+  /// **'Stay'**
+  String get exitStay;
+
+  /// No description provided for @exitConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Exit'**
+  String get exitConfirm;
 }
 
 class _AppLocalizationsDelegate

@@ -95,6 +95,21 @@ function DocumentImage({ voterId, document, label, available, portrait = false }
   );
 }
 
+/** The review state a voter is in right now, in the words of the status list. */
+function currentStatus(voter) {
+  if (voter.verificationStatus === 'verified') return 'approved';
+  if (voter.verificationStatus === 'rejected') return 'rejected';
+  if (voter.verificationStatus === 'pending') return 'pending';
+  return 'not_started';
+}
+
+const STATUS_CHOICES = [
+  { value: 'approved', label: 'Approved (verified)', help: 'The voter is verified and can vote in published elections.' },
+  { value: 'rejected', label: 'Rejected', help: 'The voter cannot vote; they may submit their documents again.' },
+  { value: 'pending', label: 'Pending review', help: 'Puts the voter back in the review queue.' },
+  { value: 'not_started', label: 'Not submitted (reset)', help: 'Clears the review so the voter can start verification again.' },
+];
+
 function History({ voter }) {
   const events = [{ icon: 'person_add', title: 'Account registered', at: voter.createdAt }];
 
@@ -139,6 +154,11 @@ export default function VoterDrawer() {
   const [rejecting, setRejecting] = useState(false);
   const [reason, setReason] = useState('');
   const [busy, setBusy] = useState(false);
+  const [editing, setEditing] = useState(false);
+  const [newStatus, setNewStatus] = useState('approved');
+  const [statusReason, setStatusReason] = useState('');
+  const [confirmStatus, setConfirmStatus] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
 
   useEffect(() => {
     setVoter(null);
@@ -146,6 +166,7 @@ export default function VoterDrawer() {
     setActionError(null);
     setRejecting(false);
     setReason('');
+    setEditing(false);
     adminApi
       .getVoter(id)
       .then(({ voter: data }) => setVoter(data))
@@ -170,6 +191,14 @@ export default function VoterDrawer() {
     } finally {
       setBusy(false);
     }
+  };
+
+  const openEdit = (current) => {
+    const first = STATUS_CHOICES.find((choice) => choice.value !== currentStatus(current));
+    setNewStatus(first.value);
+    setStatusReason('');
+    setActionError(null);
+    setEditing(true);
   };
 
   const awaitingReview = voter?.verificationStatus === 'pending';
@@ -213,14 +242,65 @@ export default function VoterDrawer() {
         </div>
       </div>
     );
+  } else if (voter && editing) {
+    footer = (
+      <div className="reject-box">
+        <ErrorAlert error={actionError} />
+        <Field
+          label="New verification status"
+          as="select"
+          value={newStatus}
+          onChange={(e) => setNewStatus(e.target.value)}
+        >
+          {STATUS_CHOICES.filter((choice) => choice.value !== currentStatus(voter)).map((choice) => (
+            <option key={choice.value} value={choice.value}>
+              {choice.label}
+            </option>
+          ))}
+        </Field>
+        <p className="text-secondary">{STATUS_CHOICES.find((c) => c.value === newStatus)?.help}</p>
+        {newStatus === 'rejected' && (
+          <Field
+            label="Reason for rejection (shown to the voter)"
+            as="textarea"
+            rows={3}
+            maxLength={500}
+            value={statusReason}
+            onChange={(e) => setStatusReason(e.target.value)}
+          />
+        )}
+        <div className="drawer-footer-row">
+          <Button variant="secondary" onClick={() => setEditing(false)}>
+            Cancel
+          </Button>
+          <Button
+            disabled={newStatus === 'rejected' && !statusReason.trim()}
+            onClick={() => setConfirmStatus(true)}
+          >
+            Review change
+          </Button>
+        </div>
+      </div>
+    );
   } else if (voter) {
     footer = (
-      <div className="notice-row">
-        <Icon name="info" />
-        {voter.verificationStatus === 'not_started'
-          ? 'This voter has not submitted identity verification yet.'
-          : 'Review actions are only available while verification is pending.'}
-      </div>
+      <>
+        <ErrorAlert error={actionError} />
+        <div className="notice-row">
+          <Icon name="info" />
+          {voter.verificationStatus === 'not_started'
+            ? 'This voter has not submitted identity verification yet.'
+            : 'Quick review actions are only available while verification is pending.'}
+        </div>
+        <div className="drawer-footer-row">
+          <Button variant="secondary" icon="edit" onClick={() => openEdit(voter)}>
+            Change status
+          </Button>
+          <Button variant="danger-outline" icon="delete" onClick={() => setConfirmDelete(true)}>
+            Delete voter
+          </Button>
+        </div>
+      </>
     );
   }
 
@@ -319,6 +399,42 @@ export default function VoterDrawer() {
         </>
       )}
     </Drawer>
+
+      {confirmStatus && voter && (
+        <ConfirmModal
+          title="Change verification status?"
+          message={`${voter.fullName} will be set to “${STATUS_CHOICES.find((c) => c.value === newStatus)?.label}”.`}
+          confirmLabel="Change status"
+          variant={newStatus === 'rejected' ? 'destructive' : 'primary'}
+          onClose={() => setConfirmStatus(false)}
+          onConfirm={async () => {
+            const { voter: updated } = await adminApi.setVoterStatus(
+              voter._id,
+              newStatus,
+              newStatus === 'rejected' ? statusReason.trim() : undefined,
+            );
+            setConfirmStatus(false);
+            setEditing(false);
+            applyUpdate(updated);
+          }}
+        />
+      )}
+
+      {confirmDelete && voter && (
+        <ConfirmModal
+          title="Delete this voter?"
+          message={`${voter.fullName} (${voter.email}) and their uploaded documents will be permanently deleted. A voter who has already voted cannot be deleted.`}
+          confirmLabel="Delete voter"
+          variant="destructive"
+          onClose={() => setConfirmDelete(false)}
+          onConfirm={async () => {
+            await adminApi.deleteVoter(voter._id);
+            setConfirmDelete(false);
+            refresh();
+            close();
+          }}
+        />
+      )}
 
       {confirmApprove && voter && (
         <ConfirmModal

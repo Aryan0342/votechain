@@ -27,6 +27,15 @@ class VerificationRemoteDataSource {
     return _parseStatus(response.data);
   }
 
+  /// Asks the server whether [cnicNumber] can be used (409 when another
+  /// account already has it).
+  Future<void> checkCnic(String cnicNumber) async {
+    await _dio.post<Map<String, dynamic>>(
+      ApiEndpoints.verificationCnicCheck,
+      data: {'cnicNumber': cnicNumber},
+    );
+  }
+
   /// Uploads prepared JPEG [files] as multipart/form-data.
   Future<VerificationDocumentsStatus> uploadDocuments(
     Map<VerificationDocumentType, Uint8List> files, {

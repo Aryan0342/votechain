@@ -1483,4 +1483,39 @@ class AppLocalizationsEn extends AppLocalizations {
   String resultsYourCandidate(int rank) {
     return 'Your candidate: #$rank';
   }
+
+  @override
+  String get cardRetake => 'Retake';
+
+  @override
+  String get cardChoosePhoto => 'Choose photo';
+
+  @override
+  String get cardReplaceHint => 'Tap Retake or Choose photo to replace it.';
+
+  @override
+  String get scanFailedTitle => 'We could not read this CNIC';
+
+  @override
+  String get scanFailedBody =>
+      'The photo may be blurry, too dark, cut off or not a CNIC.';
+
+  @override
+  String get scanTipLight => 'Use good light and avoid glare or shadows';
+
+  @override
+  String get scanTipFlat => 'Lay the card flat and keep the phone steady';
+
+  @override
+  String get scanTipFrame =>
+      'Fit all four corners of the card inside the frame';
+
+  @override
+  String get scanRetakeFront => 'Retake the front photo';
+
+  @override
+  String get scanTryAgain => 'Try again';
+
+  @override
+  String get scanLongWait => 'This is taking longer than usual. Hold on…';
 }

@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 
 import '../../../../theme/app_colors.dart';
@@ -9,9 +11,12 @@ import '../../../../theme/app_typography.dart';
 
 /// CNIC card mockup with animated laser scan — Stitch AI scanning visual.
 class CnicScanVisual extends StatefulWidget {
-  const CnicScanVisual({super.key, this.progress = 0.68});
+  const CnicScanVisual({super.key, this.progress = 0.68, this.imagePath});
 
   final double progress;
+
+  /// The photo being read; a drawn card stands in when there is none.
+  final String? imagePath;
 
   @override
   State<CnicScanVisual> createState() => _CnicScanVisualState();
@@ -58,9 +63,38 @@ class _CnicScanVisualState extends State<CnicScanVisual>
             child: AnimatedBuilder(
               animation: _controller,
               builder: (context, child) {
-                return CustomPaint(
-                  size: const Size(180, 110),
-                  painter: _CnicCardPainter(laserY: _controller.value),
+                final path = widget.imagePath;
+                if (path == null) {
+                  return CustomPaint(
+                    size: const Size(180, 110),
+                    painter: _CnicCardPainter(laserY: _controller.value),
+                  );
+                }
+
+                // The real photo with a laser line sweeping down it.
+                return SizedBox(
+                  width: 180,
+                  height: 113,
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(10),
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        ColoredBox(
+                          color: Colors.black,
+                          child: Image.file(
+                            File(path),
+                            fit: BoxFit.contain,
+                            cacheWidth: 600,
+                            errorBuilder: (_, __, ___) => const SizedBox(),
+                          ),
+                        ),
+                        CustomPaint(
+                          painter: _LaserPainter(laserY: _controller.value),
+                        ),
+                      ],
+                    ),
+                  ),
                 );
               },
             ),
@@ -126,6 +160,37 @@ class _GlowPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+class _LaserPainter extends CustomPainter {
+  _LaserPainter({required this.laserY});
+
+  final double laserY;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final top = laserY * (size.height - 2);
+    canvas.drawRect(
+      Rect.fromLTWH(0, top - 24, size.width, 24),
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            AppColors.brandPrimary.withValues(alpha: 0),
+            AppColors.brandPrimary.withValues(alpha: 0.4),
+          ],
+        ).createShader(Rect.fromLTWH(0, top - 24, size.width, 24)),
+    );
+    canvas.drawRect(
+      Rect.fromLTWH(0, top, size.width, 2),
+      Paint()..color = AppColors.primaryDisplay,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant _LaserPainter oldDelegate) =>
+      oldDelegate.laserY != laserY;
 }
 
 class _CnicCardPainter extends CustomPainter {

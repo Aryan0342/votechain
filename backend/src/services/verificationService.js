@@ -82,6 +82,31 @@ class VerificationService {
   }
 
   /**
+   * Tells the app early (before the face step) whether a CNIC can be used.
+   * @param {string} userId
+   * @param {string} cnicNumber
+   */
+  async assertCnicAvailable(userId, cnicNumber) {
+    const user = await verificationRepository.findById(userId);
+
+    if (!user) {
+      throw new AppError('User not found', 404);
+    }
+
+    const normalizedCnic = verificationRepository.normalizeCnic(cnicNumber);
+    const userOwnsCnic =
+      user.cnic &&
+      verificationRepository.normalizeCnic(user.cnic) === normalizedCnic;
+
+    if (
+      !userOwnsCnic &&
+      (await verificationRepository.cnicExistsForOtherUser(normalizedCnic, userId))
+    ) {
+      throw new AppError('CNIC is already registered to another account', 409);
+    }
+  }
+
+  /**
    * Submits CNIC and face registration data for admin review.
    * @param {string} userId
    * @param {object} input

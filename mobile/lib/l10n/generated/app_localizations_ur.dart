@@ -1489,4 +1489,40 @@ class AppLocalizationsUr extends AppLocalizations {
   String resultsYourCandidate(int rank) {
     return 'آپ کا امیدوار: #$rank';
   }
+
+  @override
+  String get cardRetake => 'دوبارہ لیں';
+
+  @override
+  String get cardChoosePhoto => 'تصویر چنیں';
+
+  @override
+  String get cardReplaceHint =>
+      'بدلنے کے لیے \"دوبارہ لیں\" یا \"تصویر چنیں\" دبائیں۔';
+
+  @override
+  String get scanFailedTitle => 'ہم یہ شناختی کارڈ پڑھ نہیں سکے';
+
+  @override
+  String get scanFailedBody =>
+      'تصویر دھندلی، بہت تاریک یا کٹی ہوئی ہو سکتی ہے، یا یہ شناختی کارڈ نہیں ہے۔';
+
+  @override
+  String get scanTipLight => 'اچھی روشنی استعمال کریں، چمک اور سائے سے بچیں';
+
+  @override
+  String get scanTipFlat => 'کارڈ سیدھا رکھیں اور فون کو ہلنے نہ دیں';
+
+  @override
+  String get scanTipFrame => 'کارڈ کے چاروں کونے فریم کے اندر رکھیں';
+
+  @override
+  String get scanRetakeFront => 'اگلے رخ کی تصویر دوبارہ لیں';
+
+  @override
+  String get scanTryAgain => 'دوبارہ کوشش کریں';
+
+  @override
+  String get scanLongWait =>
+      'معمول سے زیادہ وقت لگ رہا ہے۔ براہِ کرم انتظار کریں…';
 }

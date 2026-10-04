@@ -12,6 +12,7 @@ const DOCUMENT_PATHS = Object.freeze({
   selfie: DOCUMENT_KINDS.SELFIE,
 });
 const AppError = require('../utils/AppError');
+const voteRepository = require('../repositories/voteRepository');
 const {
   APPROVAL_STATUSES,
   VERIFICATION_STATUSES,
@@ -127,6 +128,90 @@ class AdminService {
     });
 
     return voter.toJSON();
+  }
+
+  /**
+   * Sets a voter's verification state by hand: approve, reject (with a
+   * reason), send back for review, or reset so the voter can start again.
+   * @param {string} voterId
+   * @param {string} adminId
+   * @param {{ status: string, reason?: string }} input
+   * @returns {Promise<object>}
+   */
+  async setVoterStatus(voterId, adminId, { status, reason }) {
+    const voter = await adminRepository.findVoterById(voterId);
+
+    if (!voter) {
+      throw new AppError('Voter not found', 404);
+    }
+
+    const updates = {
+      approved: {
+        approvalStatus: APPROVAL_STATUSES.APPROVED,
+        verificationStatus: VERIFICATION_STATUSES.VERIFIED,
+        $unset: { rejectionReason: 1 },
+      },
+      rejected: {
+        approvalStatus: APPROVAL_STATUSES.REJECTED,
+        verificationStatus: VERIFICATION_STATUSES.REJECTED,
+        rejectionReason: reason,
+      },
+      pending: {
+        approvalStatus: APPROVAL_STATUSES.PENDING,
+        verificationStatus: VERIFICATION_STATUSES.PENDING,
+        $unset: { rejectionReason: 1 },
+      },
+      not_started: {
+        approvalStatus: APPROVAL_STATUSES.PENDING,
+        verificationStatus: VERIFICATION_STATUSES.NOT_STARTED,
+        $unset: { rejectionReason: 1 },
+      },
+    }[status];
+
+    if (!updates) {
+      throw new AppError('Unknown status', 422);
+    }
+
+    if (status === 'pending' && !voter.cnic) {
+      throw new AppError(
+        'This voter has not submitted a CNIC yet, so there is nothing to review',
+        409,
+      );
+    }
+
+    const updated = await adminRepository.updateVoter(voterId, {
+      ...updates,
+      reviewedAt: new Date(),
+      reviewedBy: adminId,
+    });
+
+    return updated.toJSON();
+  }
+
+  /**
+   * Deletes a voter account and its uploaded documents. A voter who has cast
+   * votes is kept: the vote ledger must stay complete and verifiable.
+   * @param {string} voterId
+   * @returns {Promise<void>}
+   */
+  async deleteVoter(voterId) {
+    const voter = await adminRepository.findVoterById(voterId);
+
+    if (!voter) {
+      throw new AppError('Voter not found', 404);
+    }
+
+    const votes = await voteRepository.findByVoter(voterId);
+
+    if (votes.length > 0) {
+      throw new AppError(
+        'This voter has already voted, so the account must stay for the vote ledger. Reject the verification instead.',
+        409,
+      );
+    }
+
+    await documentRepository.deleteForUser(voterId);
+    await adminRepository.deleteVoter(voterId);
   }
 
   /**

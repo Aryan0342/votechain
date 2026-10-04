@@ -2751,6 +2751,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your candidate: #{rank}'**
   String resultsYourCandidate(int rank);
+
+  /// No description provided for @cardRetake.
+  ///
+  /// In en, this message translates to:
+  /// **'Retake'**
+  String get cardRetake;
+
+  /// No description provided for @cardChoosePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose photo'**
+  String get cardChoosePhoto;
+
+  /// No description provided for @cardReplaceHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap Retake or Choose photo to replace it.'**
+  String get cardReplaceHint;
+
+  /// No description provided for @scanFailedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'We could not read this CNIC'**
+  String get scanFailedTitle;
+
+  /// No description provided for @scanFailedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The photo may be blurry, too dark, cut off or not a CNIC.'**
+  String get scanFailedBody;
+
+  /// No description provided for @scanTipLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Use good light and avoid glare or shadows'**
+  String get scanTipLight;
+
+  /// No description provided for @scanTipFlat.
+  ///
+  /// In en, this message translates to:
+  /// **'Lay the card flat and keep the phone steady'**
+  String get scanTipFlat;
+
+  /// No description provided for @scanTipFrame.
+  ///
+  /// In en, this message translates to:
+  /// **'Fit all four corners of the card inside the frame'**
+  String get scanTipFrame;
+
+  /// No description provided for @scanRetakeFront.
+  ///
+  /// In en, this message translates to:
+  /// **'Retake the front photo'**
+  String get scanRetakeFront;
+
+  /// No description provided for @scanTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get scanTryAgain;
+
+  /// No description provided for @scanLongWait.
+  ///
+  /// In en, this message translates to:
+  /// **'This is taking longer than usual. Hold on…'**
+  String get scanLongWait;
 }
 
 class _AppLocalizationsDelegate

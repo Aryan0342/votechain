@@ -61,6 +61,14 @@ class AdminRepository {
   }
 
   /**
+   * @param {string} id
+   * @returns {Promise<void>}
+   */
+  async deleteVoter(id) {
+    await User.deleteOne({ _id: id, role: ROLES.VOTER });
+  }
+
+  /**
    * Counts voters grouped by verification and approval status.
    * @returns {Promise<object>}
    */

@@ -249,8 +249,8 @@ class CandidateCard extends StatelessWidget {
                 ),
                 PositionedDirectional(
                   // In the free corner, clear of the text and the symbol.
-                  end: hasSymbolImage ? AppSpacing.sm : AppSpacing.md,
-                  bottom: hasSymbolImage ? AppSpacing.sm : AppSpacing.lg,
+                  end: hasSymbolImage ? 14 : AppSpacing.md,
+                  bottom: hasSymbolImage ? 12 : AppSpacing.lg,
                   child: IgnorePointer(
                     child: Transform.scale(
                       scale: hasSymbolImage ? 0.72 : 1,

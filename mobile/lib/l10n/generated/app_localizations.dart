@@ -803,19 +803,19 @@ abstract class AppLocalizations {
   /// No description provided for @homeStatActive.
   ///
   /// In en, this message translates to:
-  /// **'Active Elections'**
+  /// **'Active\nElections'**
   String get homeStatActive;
 
   /// No description provided for @homeStatUpcoming.
   ///
   /// In en, this message translates to:
-  /// **'Upcoming Elections'**
+  /// **'Upcoming\nElections'**
   String get homeStatUpcoming;
 
   /// No description provided for @homeStatVoted.
   ///
   /// In en, this message translates to:
-  /// **'Elections You Voted In'**
+  /// **'Elections You\nVoted In'**
   String get homeStatVoted;
 
   /// No description provided for @electionsTitle.

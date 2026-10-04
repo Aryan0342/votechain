@@ -330,7 +330,7 @@ class _StatTile extends StatelessWidget {
                 Text(
                   label,
                   textAlign: TextAlign.center,
-                  maxLines: 4,
+                  maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: textTheme.labelMedium,
                 ),

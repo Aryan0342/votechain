@@ -1,16 +1,25 @@
+import 'dart:io';
+import 'dart:math' as math;
+import 'dart:ui' as ui;
+
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../l10n/l10n.dart';
 import '../../../../shared/widgets/votechain_content_text.dart';
 import '../../../../shared/widgets/votechain_initials_avatar.dart';
+import '../../../../shared/widgets/votechain_logo.dart';
 import '../../../../shared/widgets/votechain_page_header.dart';
 import '../../../../shared/widgets/votechain_secondary_button.dart';
 import '../../../../shared/widgets/votechain_state_views.dart';
 import '../../../../shared/widgets/votechain_status_badge.dart';
 import '../../../../shared/widgets/votechain_surface_card.dart';
+import '../../../../shared/widgets/votechain_text_button.dart';
 import '../../../../theme/app_colors.dart';
 import '../../../../theme/app_icons.dart';
 import '../../../../theme/app_radius.dart';
@@ -93,6 +102,13 @@ class _ResultsBodyState extends State<_ResultsBody>
   );
   bool _started = false;
 
+  /// More candidates than this: summary first, then a searchable list.
+  static const _many = 10;
+  final _searchController = TextEditingController();
+  String _search = '';
+  bool _showAll = false;
+  bool _sharing = false;
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -109,6 +125,7 @@ class _ResultsBodyState extends State<_ResultsBody>
   @override
   void dispose() {
     _controller.dispose();
+    _searchController.dispose();
     super.dispose();
   }
 
@@ -146,6 +163,64 @@ class _ResultsBodyState extends State<_ResultsBody>
     );
   }
 
+  /// Renders the result card off-screen to a PNG and opens the share sheet.
+  Future<void> _shareImage(
+    BuildContext context, {
+    required String title,
+    required List<CandidateResult> leaders,
+  }) async {
+    if (_sharing) return;
+    final messenger = ScaffoldMessenger.of(context);
+    final failed = context.l10n.resultsShareFailed;
+    final overlay = Overlay.of(context);
+    final summary = _summary(context, leaders, title);
+    final key = GlobalKey();
+    setState(() => _sharing = true);
+
+    final entry = OverlayEntry(
+      builder: (_) => Positioned(
+        left: -5000,
+        top: 0,
+        child: RepaintBoundary(
+          key: key,
+          child: _ShareCard(
+            title: title,
+            results: widget.results,
+            leaders: leaders,
+            info: _info,
+            finished: widget.finished,
+            endedOn: widget.election == null
+                ? null
+                : ElectionFormatters.shortDate(widget.election!.endDate),
+          ),
+        ),
+      ),
+    );
+
+    try {
+      overlay.insert(entry);
+      // Let the card lay out and its picture decode before taking the shot.
+      await Future<void>.delayed(const Duration(milliseconds: 450));
+      final boundary =
+          key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+      final image = await boundary.toImage(pixelRatio: 3);
+      final data = await image.toByteData(format: ui.ImageByteFormat.png);
+      final dir = await getTemporaryDirectory();
+      final file = File('${dir.path}/votechain_result.png');
+      await file.writeAsBytes(data!.buffer.asUint8List());
+      await SharePlus.instance.share(
+        ShareParams(files: [XFile(file.path)], text: summary),
+      );
+    } catch (_) {
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(failed)));
+    } finally {
+      entry.remove();
+      if (mounted) setState(() => _sharing = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -162,16 +237,20 @@ class _ResultsBodyState extends State<_ResultsBody>
       );
     }
 
+    final n = candidates.length;
+    final many = n > _many;
     final topVotes = candidates.first.votes;
     final leaders = topVotes > 0
         ? candidates.where((c) => c.votes == topVotes).toList()
         : <CandidateResult>[];
     final tie = leaders.length > 1;
-    final margin = !tie && topVotes > 0 && candidates.length > 1
-        ? topVotes - candidates[1].votes
-        : null;
+    final margin =
+        !tie && topVotes > 0 && n > 1 ? topVotes - candidates[1].votes : null;
     final myChoice = widget.receipt?.candidateId;
     final explorerUrl = widget.receipt?.explorerUrl;
+    // The hero already says it when the voter's choice won outright.
+    final heroSaysMine =
+        leaders.length == 1 && leaders.first.candidateId == myChoice;
 
     int rankOf(int index) {
       var rank = index;
@@ -182,91 +261,216 @@ class _ResultsBodyState extends State<_ResultsBody>
       return rank + 1;
     }
 
+    final myIndex = myChoice == null
+        ? -1
+        : candidates.indexWhere((c) => c.candidateId == myChoice);
+    final myRank = myIndex < 0 ? null : rankOf(myIndex);
+
+    // Which candidates the ranked list shows.
+    final query = _search.trim().toLowerCase();
+    var visible = [for (var i = 0; i < n; i++) i];
+    if (query.isNotEmpty) {
+      visible = visible.where((i) {
+        final c = candidates[i];
+        return c.name.toLowerCase().contains(query) ||
+            (c.party?.toLowerCase().contains(query) ?? false);
+      }).toList();
+    } else if (many && !_showAll) {
+      visible = visible.take(_many).toList();
+    }
+
+    const side = AppSpacing.screenHorizontal;
+
     return AnimatedBuilder(
       animation: _controller,
       builder: (context, _) {
         final enter = _step(0, 0.25);
 
-        return ListView(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.screenHorizontal,
-            vertical: AppSpacing.lg,
-          ),
-          children: [
-            ContentText(title, style: textTheme.headlineLarge),
-            const SizedBox(height: AppSpacing.md),
-            Opacity(
-              opacity: enter,
-              child: Transform.translate(
-                offset: Offset(0, (1 - enter) * 16),
-                child: _HeroCard(
-                  finished: widget.finished,
-                  total: results.totalVotes,
-                  leaders: leaders,
-                  candidateCount: candidates.length,
-                  info: _info,
-                  myChoice: myChoice,
+        return CustomScrollView(
+          slivers: [
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(side, AppSpacing.lg, side, 0),
+              sliver: SliverToBoxAdapter(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    ContentText(title, style: textTheme.headlineLarge),
+                    const SizedBox(height: AppSpacing.md),
+                    Opacity(
+                      opacity: enter,
+                      child: Transform.translate(
+                        offset: Offset(0, (1 - enter) * 16),
+                        child: _HeroCard(
+                          finished: widget.finished,
+                          total: results.totalVotes,
+                          leaders: leaders,
+                          candidateCount: n,
+                          info: _info,
+                          myChoice: myChoice,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+                    _StatsGrid(
+                      total: results.totalVotes,
+                      margin: margin,
+                      endedOn: widget.election == null
+                          ? null
+                          : ElectionFormatters.shortDate(
+                              widget.election!.endDate),
+                      candidates: n,
+                    ),
+                    // 2 candidates: head to head. 3 or more: vote share bars
+                    // (the top five when there are many).
+                    if (n == 2 && results.totalVotes > 0) ...[
+                      const SizedBox(height: AppSpacing.lg),
+                      _SectionTitle(l10n.resultsComparison),
+                      const SizedBox(height: AppSpacing.sm),
+                      _Comparison(
+                        first: candidates[0],
+                        second: candidates[1],
+                        progress: _step(0.1, 0.7),
+                        highlightLeader: widget.finished && !tie,
+                      ),
+                    ] else if (n >= 3 && results.totalVotes > 0) ...[
+                      const SizedBox(height: AppSpacing.lg),
+                      _SectionTitle(l10n.resultsVoteShare),
+                      const SizedBox(height: AppSpacing.sm),
+                      _VoteShare(
+                        candidates: candidates,
+                        info: _info,
+                        finished: widget.finished,
+                        progress: _step(0.1, 0.7),
+                      ),
+                    ],
+                    const SizedBox(height: AppSpacing.lg),
+                    _SectionTitle(l10n.resultsRanking),
+                    const SizedBox(height: AppSpacing.sm),
+                    if (many && myRank != null && myRank > _many) ...[
+                      _YourCandidateCard(
+                        rank: myRank,
+                        result: candidates[myIndex],
+                        info: _info(candidates[myIndex].candidateId),
+                      ),
+                      const SizedBox(height: AppSpacing.sm + AppSpacing.xs),
+                    ],
+                    if (many) ...[
+                      _ResultsFilterBar(
+                        controller: _searchController,
+                        showAll: _showAll,
+                        onSearch: (value) => setState(() => _search = value),
+                        onShowAll: (value) => setState(() => _showAll = value),
+                      ),
+                      const SizedBox(height: AppSpacing.sm + AppSpacing.xs),
+                    ],
+                  ],
                 ),
               ),
             ),
-            const SizedBox(height: AppSpacing.md),
-            _StatsGrid(
-              total: results.totalVotes,
-              margin: margin,
-              endedOn: widget.election == null
-                  ? null
-                  : ElectionFormatters.shortDate(widget.election!.endDate),
-              candidates: candidates.length,
-            ),
-            if (candidates.length == 2 && results.totalVotes > 0) ...[
-              const SizedBox(height: AppSpacing.lg),
-              _SectionTitle(l10n.resultsComparison),
-              const SizedBox(height: AppSpacing.sm),
-              _Comparison(
-                first: candidates[0],
-                second: candidates[1],
-                progress: _step(0.1, 0.7),
-                highlightLeader: widget.finished && !tie,
+            if (visible.isEmpty)
+              SliverPadding(
+                padding: const EdgeInsets.symmetric(horizontal: side),
+                sliver: SliverToBoxAdapter(
+                  child: Padding(
+                    padding:
+                        const EdgeInsets.symmetric(vertical: AppSpacing.lg),
+                    child: Text(
+                      l10n.resultsNoMatches,
+                      textAlign: TextAlign.center,
+                      style: textTheme.bodyMedium?.copyWith(
+                        color: AppColors.onSurfaceVariant,
+                      ),
+                    ),
+                  ),
+                ),
+              )
+            else
+              // Built lazily: a long list does not build every row at once.
+              SliverPadding(
+                padding: const EdgeInsets.symmetric(horizontal: side),
+                sliver: SliverList.separated(
+                  itemCount: visible.length,
+                  separatorBuilder: (_, __) =>
+                      const SizedBox(height: AppSpacing.sm + AppSpacing.xs),
+                  itemBuilder: (context, k) {
+                    final i = visible[k];
+                    final r = candidates[i];
+                    final rank = rankOf(i);
+                    final isLeader =
+                        widget.finished && topVotes > 0 && r.votes == topVotes;
+                    final isMine = r.candidateId == myChoice && !heroSaysMine;
+                    final stagger = math.min(k, 10) * 0.04;
+                    final progress = _step(0.1 + stagger, 0.65 + stagger);
+
+                    if (n <= 2) {
+                      return _RankedRow(
+                        result: r,
+                        info: _info(r.candidateId),
+                        rank: rank,
+                        isLeader: isLeader,
+                        isMine: isMine,
+                        progress: progress,
+                      );
+                    }
+                    return _CompactRow(
+                      result: r,
+                      info: _info(r.candidateId),
+                      rank: rank,
+                      isLeader: isLeader,
+                      isMine: isMine,
+                      // The top five already have bars in the vote-share chart;
+                      // ranks 6 to 10 get one here, the rest are text rows.
+                      showBar: i >= _VoteShare._shown && i < _many,
+                      progress: progress,
+                    );
+                  },
+                ),
               ),
-            ],
-            const SizedBox(height: AppSpacing.lg),
-            _SectionTitle(l10n.resultsRanking),
-            const SizedBox(height: AppSpacing.sm),
-            for (var i = 0; i < candidates.length; i++) ...[
-              _RankedRow(
-                result: candidates[i],
-                info: _info(candidates[i].candidateId),
-                rank: rankOf(i),
-                isLeader: widget.finished &&
-                    topVotes > 0 &&
-                    candidates[i].votes == topVotes,
-                isMine: candidates[i].candidateId == myChoice &&
-                    !(leaders.length == 1 &&
-                        leaders.first.candidateId == myChoice),
-                progress: _step(0.1 + i * 0.04, 0.65 + i * 0.04),
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(
+                side,
+                AppSpacing.md,
+                side,
+                AppSpacing.lg,
               ),
-              const SizedBox(height: AppSpacing.sm + AppSpacing.xs),
-            ],
-            if (explorerUrl != null) ...[
-              const SizedBox(height: AppSpacing.sm),
-              _VerifiedStrip(url: explorerUrl),
-            ],
-            const SizedBox(height: AppSpacing.md),
-            VoteChainSecondaryButton(
-              label: l10n.resultsCopy,
-              icon: AppIcons.contentCopy,
-              onPressed: () async {
-                final messenger = ScaffoldMessenger.of(context);
-                final done = l10n.resultsCopied;
-                await Clipboard.setData(
-                  ClipboardData(text: _summary(context, leaders, title)),
-                );
-                messenger
-                  ..hideCurrentSnackBar()
-                  ..showSnackBar(SnackBar(content: Text(done)));
-              },
+              sliver: SliverToBoxAdapter(
+                child: Column(
+                  children: [
+                    if (explorerUrl != null) ...[
+                      _VerifiedStrip(url: explorerUrl),
+                      const SizedBox(height: AppSpacing.md),
+                    ],
+                    VoteChainSecondaryButton(
+                      label: l10n.resultsShareImage,
+                      icon: Icons.ios_share_rounded,
+                      onPressed: _sharing
+                          ? null
+                          : () => _shareImage(
+                                context,
+                                title: title,
+                                leaders: leaders,
+                              ),
+                    ),
+                    const SizedBox(height: AppSpacing.xs),
+                    VoteChainTextButton(
+                      label: l10n.resultsCopy,
+                      icon: AppIcons.contentCopy,
+                      onPressed: () async {
+                        final messenger = ScaffoldMessenger.of(context);
+                        final done = l10n.resultsCopied;
+                        await Clipboard.setData(
+                          ClipboardData(
+                              text: _summary(context, leaders, title)),
+                        );
+                        messenger
+                          ..hideCurrentSnackBar()
+                          ..showSnackBar(SnackBar(content: Text(done)));
+                      },
+                    ),
+                  ],
+                ),
+              ),
             ),
-            const SizedBox(height: AppSpacing.lg),
           ],
         );
       },
@@ -1004,6 +1208,623 @@ class _VerifiedStrip extends StatelessWidget {
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+// ---------------------------------------------------------------- vote share
+
+/// Compact ranked bars for 3 or more candidates: the top five, then one line
+/// for everyone else. The leader is green, all others the same calm teal.
+class _VoteShare extends StatelessWidget {
+  const _VoteShare({
+    required this.candidates,
+    required this.info,
+    required this.finished,
+    required this.progress,
+  });
+
+  final List<CandidateResult> candidates;
+  final Candidate? Function(String id) info;
+  final bool finished;
+  final double progress;
+
+  static const _shown = 5;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final textTheme = Theme.of(context).textTheme;
+    final top = candidates.take(_shown).toList();
+    final rest = candidates.skip(_shown).toList();
+    final topVotes = candidates.first.votes;
+
+    return VoteChainSurfaceCard(
+      child: Column(
+        children: [
+          for (var i = 0; i < top.length; i++) ...[
+            if (i > 0) const SizedBox(height: AppSpacing.md),
+            _ShareBar(
+              result: top[i],
+              info: info(top[i].candidateId),
+              color: finished && topVotes > 0 && top[i].votes == topVotes
+                  ? AppColors.primaryDisplay
+                  : AppColors.brandSecondary,
+              progress: progress,
+            ),
+          ],
+          if (rest.isNotEmpty) ...[
+            const SizedBox(height: AppSpacing.md),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: Text(
+                l10n.resultsOthers(
+                  rest.length,
+                  // Isolated, so "%" stays on the right of the digits in Urdu.
+                  '\u2066${ElectionFormatters.percentage(rest.fold<double>(0, (sum, c) => sum + c.percentage))}\u2069',
+                ),
+                style: textTheme.bodyMedium?.copyWith(
+                  color: AppColors.onSurfaceVariant,
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _ShareBar extends StatelessWidget {
+  const _ShareBar({
+    required this.result,
+    required this.info,
+    required this.color,
+    required this.progress,
+  });
+
+  final CandidateResult result;
+  final Candidate? info;
+  final Color color;
+  final double progress;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final textTheme = Theme.of(context).textTheme;
+    final fraction =
+        (result.percentage / 100).clamp(0, 1).toDouble() * progress;
+
+    return Column(
+      children: [
+        Row(
+          children: [
+            _candidateMark(info: info, result: result, size: 36),
+            const SizedBox(width: AppSpacing.sm + AppSpacing.xs),
+            Expanded(
+              child: ContentText(
+                result.name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: textTheme.titleSmall,
+              ),
+            ),
+            const SizedBox(width: AppSpacing.sm),
+            Text(
+              ElectionFormatters.percentage(result.percentage),
+              style: textTheme.titleMedium?.copyWith(
+                color: color,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(width: AppSpacing.sm),
+            Text(
+              l10n.resultsVotes(result.votes),
+              style: textTheme.labelMedium,
+            ),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        ClipRRect(
+          borderRadius: AppRadius.pillBorder,
+          child: Stack(
+            children: [
+              Container(height: 10, color: AppColors.surfaceContainerHigh),
+              FractionallySizedBox(
+                alignment: AlignmentDirectional.centerStart,
+                widthFactor: fraction,
+                child: Container(height: 10, color: color),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+// ---------------------------------------------------------------- compact list
+
+/// One row of the ranked list for 3 or more candidates: rank, symbol, name,
+/// votes and percentage. A thin bar only for the top ten.
+class _CompactRow extends StatelessWidget {
+  const _CompactRow({
+    required this.result,
+    required this.info,
+    required this.rank,
+    required this.isLeader,
+    required this.isMine,
+    required this.showBar,
+    required this.progress,
+  });
+
+  final CandidateResult result;
+  final Candidate? info;
+  final int rank;
+  final bool isLeader;
+  final bool isMine;
+  final bool showBar;
+  final double progress;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final textTheme = Theme.of(context).textTheme;
+    final color =
+        isLeader ? AppColors.primaryDisplay : AppColors.brandSecondary;
+    final percent = ElectionFormatters.percentage(result.percentage);
+    final fraction =
+        (result.percentage / 100).clamp(0, 1).toDouble() * progress;
+
+    return Semantics(
+      container: true,
+      label: l10n.resultsRowSemantics(
+        result.name,
+        rank,
+        l10n.resultsVotes(result.votes),
+        percent,
+      ),
+      excludeSemantics: true,
+      child: Container(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.md - 2,
+          vertical: AppSpacing.sm + AppSpacing.xs,
+        ),
+        decoration: BoxDecoration(
+          color: isMine
+              ? AppColors.brandSecondary.withValues(alpha: 0.10)
+              : AppColors.surfaceContainer,
+          borderRadius: AppRadius.cardBorder,
+          border: Border.all(
+            color: isMine
+                ? AppColors.brandSecondary.withValues(alpha: 0.6)
+                : AppColors.borderSubtle,
+          ),
+        ),
+        child: Column(
+          children: [
+            Row(
+              children: [
+                _RankBadge(rank: rank, highlight: isLeader),
+                const SizedBox(width: AppSpacing.sm + AppSpacing.xs),
+                _candidateMark(info: info, result: result, size: 40),
+                const SizedBox(width: AppSpacing.sm + AppSpacing.xs),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      ContentText(
+                        result.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      if (isMine)
+                        Text(
+                          l10n.resultsYourVote,
+                          style: textTheme.labelMedium?.copyWith(
+                            color: AppColors.brandTertiary,
+                          ),
+                        )
+                      else if (result.party != null)
+                        ContentText(
+                          result.party!,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: textTheme.labelMedium?.copyWith(
+                            color: AppColors.onSurfaceVariant,
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Text(
+                      percent,
+                      style: textTheme.titleMedium?.copyWith(
+                        color: color,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    Text(
+                      l10n.resultsVotes(result.votes),
+                      style: textTheme.labelMedium,
+                    ),
+                  ],
+                ),
+              ],
+            ),
+            if (showBar) ...[
+              const SizedBox(height: AppSpacing.sm),
+              ClipRRect(
+                borderRadius: AppRadius.pillBorder,
+                child: Stack(
+                  children: [
+                    Container(height: 6, color: AppColors.surfaceContainerHigh),
+                    FractionallySizedBox(
+                      alignment: AlignmentDirectional.centerStart,
+                      widthFactor: fraction,
+                      child: Container(height: 6, color: color),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// "Your candidate: #43", for a candidate far down a long list.
+class _YourCandidateCard extends StatelessWidget {
+  const _YourCandidateCard({
+    required this.rank,
+    required this.result,
+    required this.info,
+  });
+
+  final int rank;
+  final CandidateResult result;
+  final Candidate? info;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final textTheme = Theme.of(context).textTheme;
+
+    return VoteChainSurfaceCard(
+      color: AppColors.brandSecondary.withValues(alpha: 0.08),
+      child: Row(
+        children: [
+          _candidateMark(info: info, result: result, size: 44),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  l10n.resultsYourCandidate(rank),
+                  style: textTheme.labelLarge?.copyWith(
+                    color: AppColors.brandTertiary,
+                  ),
+                ),
+                ContentText(
+                  result.name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: textTheme.titleMedium,
+                ),
+              ],
+            ),
+          ),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Text(
+                ElectionFormatters.percentage(result.percentage),
+                style: textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              Text(
+                l10n.resultsVotes(result.votes),
+                style: textTheme.labelMedium,
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Search box and Top 10 / All chips for a long list.
+class _ResultsFilterBar extends StatelessWidget {
+  const _ResultsFilterBar({
+    required this.controller,
+    required this.showAll,
+    required this.onSearch,
+    required this.onShowAll,
+  });
+
+  final TextEditingController controller;
+  final bool showAll;
+  final ValueChanged<String> onSearch;
+  final ValueChanged<bool> onShowAll;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final textTheme = Theme.of(context).textTheme;
+
+    Widget chip(String label, bool selected, VoidCallback onTap) => ChoiceChip(
+          label: Text(label),
+          selected: selected,
+          showCheckmark: false,
+          onSelected: (_) => onTap(),
+          shape:
+              const RoundedRectangleBorder(borderRadius: AppRadius.pillBorder),
+          side: BorderSide(
+            color:
+                selected ? AppColors.primaryDisplay : AppColors.outlineVariant,
+          ),
+          selectedColor: AppColors.primaryDisplay,
+          backgroundColor: AppColors.surfaceContainerLow,
+          labelStyle: textTheme.labelLarge?.copyWith(
+            color:
+                selected ? AppColors.onPrimaryContainer : AppColors.onSurface,
+          ),
+        );
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        TextField(
+          controller: controller,
+          onChanged: onSearch,
+          textInputAction: TextInputAction.search,
+          decoration: InputDecoration(
+            hintText: l10n.resultsSearchHint,
+            prefixIcon: const Icon(AppIcons.search),
+            suffixIcon: ValueListenableBuilder<TextEditingValue>(
+              valueListenable: controller,
+              builder: (context, value, _) => value.text.isEmpty
+                  ? const SizedBox.shrink()
+                  : IconButton(
+                      icon: const Icon(Icons.close_rounded),
+                      onPressed: () {
+                        controller.clear();
+                        onSearch('');
+                      },
+                    ),
+            ),
+          ),
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        Wrap(
+          spacing: AppSpacing.sm,
+          children: [
+            chip(l10n.resultsTop10, !showAll, () => onShowAll(false)),
+            chip(l10n.resultsAll, showAll, () => onShowAll(true)),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+// ---------------------------------------------------------------- share card
+
+/// The picture people share: title, winner, top three. Drawn off-screen and
+/// turned into a PNG, so it is not part of the page.
+class _ShareCard extends StatelessWidget {
+  const _ShareCard({
+    required this.title,
+    required this.results,
+    required this.leaders,
+    required this.info,
+    required this.finished,
+    required this.endedOn,
+  });
+
+  final String title;
+  final ElectionResults results;
+  final List<CandidateResult> leaders;
+  final Candidate? Function(String id) info;
+  final bool finished;
+  final String? endedOn;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final textTheme = Theme.of(context).textTheme;
+    final tie = leaders.length > 1;
+    final none = leaders.isEmpty || results.totalVotes == 0;
+    final winner = (!tie && !none) ? leaders.first : null;
+    final top = results.candidates.take(3).toList();
+
+    return Material(
+      color: Colors.transparent,
+      child: Container(
+        width: 360,
+        height: 480,
+        padding: const EdgeInsets.all(24),
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Color(0xFF0B1020), Color(0xFF111B31)],
+          ),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                const VoteChainLogo(size: 34),
+                const SizedBox(width: 10),
+                Text(
+                  'VoteChain',
+                  style: textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const Spacer(),
+                VoteChainStatusBadge(
+                  label: l10n.resultsOfficial,
+                  color: AppColors.primaryDisplay,
+                ),
+              ],
+            ),
+            const SizedBox(height: 18),
+            ContentText(
+              title,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: textTheme.headlineSmall
+                  ?.copyWith(fontWeight: FontWeight.w700),
+            ),
+            const SizedBox(height: 16),
+            if (winner != null)
+              Row(
+                children: [
+                  Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      _candidateMark(
+                        info: info(winner.candidateId),
+                        result: winner,
+                        size: 88,
+                      ),
+                      PositionedDirectional(
+                        top: -8,
+                        end: -8,
+                        child: Container(
+                          width: 30,
+                          height: 30,
+                          decoration: BoxDecoration(
+                            color: AppColors.surfaceContainer,
+                            shape: BoxShape.circle,
+                            border: Border.all(color: _gold, width: 1.5),
+                          ),
+                          child: const Icon(
+                            Icons.emoji_events_rounded,
+                            size: 18,
+                            color: _gold,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          (finished ? l10n.resultsWinner : l10n.resultsLeading)
+                              .toUpperCase(),
+                          style: textTheme.labelLarge?.copyWith(color: _gold),
+                        ),
+                        ContentText(
+                          winner.name,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: textTheme.titleLarge?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          ElectionFormatters.percentage(winner.percentage),
+                          style: textTheme.headlineMedium?.copyWith(
+                            color: AppColors.primaryDisplay,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        Text(
+                          l10n.resultsVotes(winner.votes),
+                          style: textTheme.labelLarge?.copyWith(
+                            color: AppColors.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              )
+            else
+              Text(
+                none ? l10n.resultsNoVotesTitle : l10n.resultsTied,
+                style: textTheme.headlineSmall,
+              ),
+            const Spacer(),
+            if (!none && top.length > 1) ...[
+              for (var i = 0; i < top.length; i++)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Row(
+                    children: [
+                      SizedBox(
+                        width: 26,
+                        child: Text(
+                          '${i + 1}',
+                          style: textTheme.labelLarge?.copyWith(
+                            color: i == 0 ? _gold : AppColors.textSecondary,
+                          ),
+                        ),
+                      ),
+                      Expanded(
+                        child: ContentText(
+                          top[i].name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: textTheme.bodyLarge,
+                        ),
+                      ),
+                      Text(
+                        ElectionFormatters.percentage(top[i].percentage),
+                        style: textTheme.titleSmall?.copyWith(
+                          color: i == 0
+                              ? AppColors.primaryDisplay
+                              : AppColors.brandSecondary,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+            ],
+            const Divider(height: 20, color: Color(0x1FFFFFFF)),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    l10n.resultsShareCardFooter,
+                    style: textTheme.labelMedium?.copyWith(
+                      color: AppColors.onSurfaceVariant,
+                    ),
+                  ),
+                ),
+                if (endedOn != null)
+                  Text(
+                    endedOn!,
+                    style: textTheme.labelMedium?.copyWith(
+                      color: AppColors.onSurfaceVariant,
+                    ),
+                  ),
+              ],
+            ),
+          ],
         ),
       ),
     );

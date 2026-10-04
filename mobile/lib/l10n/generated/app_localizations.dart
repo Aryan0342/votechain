@@ -2691,6 +2691,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'VoteChain result: {title}\nNo votes were cast.'**
   String resultsSummaryNone(String title);
+
+  /// No description provided for @resultsVoteShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Vote share'**
+  String get resultsVoteShare;
+
+  /// No description provided for @resultsTop10.
+  ///
+  /// In en, this message translates to:
+  /// **'Top 10'**
+  String get resultsTop10;
+
+  /// No description provided for @resultsAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get resultsAll;
+
+  /// No description provided for @resultsSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search candidates or parties…'**
+  String get resultsSearchHint;
+
+  /// No description provided for @resultsNoMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'No candidate matches your search.'**
+  String get resultsNoMatches;
+
+  /// No description provided for @resultsShareImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Share result card'**
+  String get resultsShareImage;
+
+  /// No description provided for @resultsShareFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not share the result card.'**
+  String get resultsShareFailed;
+
+  /// No description provided for @resultsShareCardFooter.
+  ///
+  /// In en, this message translates to:
+  /// **'Official result · VoteChain'**
+  String get resultsShareCardFooter;
+
+  /// No description provided for @resultsOthers.
+  ///
+  /// In en, this message translates to:
+  /// **'Others: {count} candidates ({percent})'**
+  String resultsOthers(int count, String percent);
+
+  /// No description provided for @resultsYourCandidate.
+  ///
+  /// In en, this message translates to:
+  /// **'Your candidate: #{rank}'**
+  String resultsYourCandidate(int rank);
 }
 
 class _AppLocalizationsDelegate

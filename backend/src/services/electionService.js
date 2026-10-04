@@ -195,6 +195,7 @@ class ElectionService {
    */
   async addCandidate(electionId, input) {
     const election = await this.findWithEditableCandidates(electionId);
+    assertUniqueName(election, input.name);
     election.candidates.push(pickCandidateFields(input));
 
     const saved = await electionRepository.save(election);
@@ -215,6 +216,7 @@ class ElectionService {
       throw new AppError('Candidate not found', 404);
     }
 
+    if (input.name !== undefined) assertUniqueName(election, input.name, candidateId);
     candidate.set(pickCandidateFields(input));
 
     const saved = await electionRepository.save(election);
@@ -306,6 +308,26 @@ function assertDateRange(startDate, endDate) {
  * @param {object} input
  * @returns {object}
  */
+/**
+ * One person cannot be on the same ballot twice (names are compared without
+ * case or surrounding spaces).
+ * @param {import('mongoose').Document} election
+ * @param {string} name
+ * @param {string} [exceptId] the candidate being edited
+ */
+function assertUniqueName(election, name, exceptId) {
+  const wanted = String(name || '').trim().toLowerCase();
+  const clash = election.candidates.some(
+    (candidate) =>
+      String(candidate._id) !== String(exceptId) &&
+      String(candidate.name || '').trim().toLowerCase() === wanted,
+  );
+
+  if (clash) {
+    throw new AppError('A candidate with this name is already in this election', 409);
+  }
+}
+
 function pickCandidateFields(input) {
   const fields = {};
 

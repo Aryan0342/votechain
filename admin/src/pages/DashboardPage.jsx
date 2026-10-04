@@ -13,7 +13,7 @@ import {
   StatCard,
   StatusBadge,
 } from '../components/ui';
-import { formatNumber, formatRelative } from '../utils/format';
+import { formatNumber, formatRelative, plural } from '../utils/format';
 
 const BAR_TONES = ['primary', 'secondary', 'muted'];
 const PHASES = ['active', 'upcoming', 'draft', 'ended', 'closed'];
@@ -103,11 +103,11 @@ export default function DashboardPage() {
             ) : (
               <span className="status-pill">
                 <Icon name="task_alt" />
-                Review queue clear
+                No voters awaiting review
               </span>
             )}
             <Button icon="add" onClick={() => navigate('/elections/new')}>
-              Create Election
+              Create election
             </Button>
           </>
         }
@@ -148,7 +148,7 @@ export default function DashboardPage() {
       </div>
 
       <div className="dash-grid">
-        <Card title="Election Weighting" subtitle="Published elections by total votes cast">
+        <Card title="Election Activity" subtitle="Published elections by votes cast">
           {ranked.length === 0 ? (
             <EmptyState icon="ballot" title="No published elections">
               Publish an election to start collecting votes.
@@ -162,7 +162,7 @@ export default function DashboardPage() {
                     <StatusBadge status={election.phase} />
                     <span className="bar-value">
                       {formatNumber(election.votesCast)}
-                      <small>votes</small>
+                      <small>{Number(election.votesCast) === 1 ? 'vote' : 'votes'}</small>
                     </span>
                   </div>
                   <ProgressBar
@@ -229,16 +229,13 @@ export default function DashboardPage() {
             <Icon name="link" />
             Vote Ledger
           </h2>
-          <p>
-            Every ballot is appended to a per-election, hash-chained ledger. Each entry stores the hash of the
-            one before it, so any edit or deletion breaks the chain.
-          </p>
+          <p>Every recorded vote is hash-chained and integrity-checked, so an edit or deletion shows up.</p>
           <ul>
-            <li>{formatNumber(votesCast)} votes recorded across all elections</li>
-            <li>Integrity is re-verified each time you open an election’s results</li>
+            <li>{plural(votesCast, 'vote')} recorded across all elections</li>
+            <li>Integrity is re-checked each time you open an election’s results</li>
           </ul>
           <Link to="/elections">
-            Verify an election <Icon name="arrow_forward" />
+            View election records <Icon name="arrow_forward" />
           </Link>
         </section>
       </div>

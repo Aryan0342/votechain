@@ -145,6 +145,54 @@ class BlockchainService {
     };
   }
 
+  /**
+   * Every vote the blockchain holds for an election, oldest first, read from
+   * the contract's VoteRecorded events. [sinceDate] limits the block range:
+   * the election cannot have been recorded before it was created.
+   * @param {string} electionId
+   * @param {Date} sinceDate
+   * @returns {Promise<Array<{ candidateHash: string, voterHash: string, castAt: Date, txHash: string, blockNumber: number }>>}
+   */
+  async getVoteEvents(electionId, sinceDate) {
+    if (!this.enabled) return [];
+
+    const provider = this.contract.runner.provider;
+    const head = await provider.getBlockNumber();
+    const blockSeconds = 12;
+    const margin = 600;
+    const behind = Math.ceil((Date.now() - new Date(sinceDate).getTime()) / 1000 / blockSeconds);
+    const from = Math.max(0, head - behind - margin);
+    const filter = this.contract.filters.VoteRecorded(toId(electionId));
+    const step = 5000;
+    const events = [];
+
+    for (let start = from; start <= head; start += step) {
+      const end = Math.min(start + step - 1, head);
+      events.push(...(await this.contract.queryFilter(filter, start, end)));
+    }
+
+    return events
+      .sort((a, b) => a.blockNumber - b.blockNumber || a.index - b.index)
+      .map((event) => ({
+        candidateHash: event.args[1],
+        voterHash: event.args[2],
+        castAt: new Date(Number(event.args[3]) * 1000),
+        txHash: event.transactionHash,
+        blockNumber: event.blockNumber,
+      }));
+  }
+
+  /**
+   * Total votes the blockchain holds for an election (0 when it is not
+   * recorded there). One cheap call, used by the background integrity check.
+   * @param {string} electionId
+   * @returns {Promise<number>}
+   */
+  async getChainTotal(electionId) {
+    const chain = await this.contract.getElection(toId(electionId));
+    return chain.exists ? Number(chain.totalVotes) : 0;
+  }
+
   /** The on-chain id (bytes32) of an off-chain candidate or election id. */
   chainId(id) {
     return toId(id);

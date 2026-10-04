@@ -2,6 +2,8 @@ const crypto = require('crypto');
 const voteRepository = require('../repositories/voteRepository');
 const electionRepository = require('../repositories/electionRepository');
 const authRepository = require('../repositories/authRepository');
+const adminRepository = require('../repositories/adminRepository');
+const mongoose = require('mongoose');
 const blockchainService = require('./blockchainService');
 const AppError = require('../utils/AppError');
 const { GENESIS_HASH } = require('../models/Vote');
@@ -208,7 +210,90 @@ class VoteService {
   async blockchainHealth() {
     const health = await blockchainService.getHealth();
     if (!health.enabled) return health;
-    return { ...health, pendingVotes: await voteRepository.countPending() };
+    return {
+      ...health,
+      pendingVotes: await voteRepository.countPending(),
+      integrity: this.integrity,
+    };
+  }
+
+  /** Result of the latest database-versus-blockchain check (see checkIntegrity). */
+  integrity = { checkedAt: null, issues: [] };
+
+  /**
+   * Compares, for every published election, the votes in the database with the
+   * votes the blockchain holds. A vote that was deleted from the database still
+   * counts on the blockchain, so "blockchain has more" means votes went missing.
+   * Runs by itself on a timer; the admin panel shows the result on every page.
+   * @returns {Promise<object>}
+   */
+  async checkIntegrity() {
+    if (!blockchainService.enabled) return this.integrity;
+
+    const elections = await electionRepository.findPublished();
+    const databaseCounts = await this.countsByElection();
+    const issues = [];
+
+    for (const election of elections) {
+      try {
+        const onChain = await blockchainService.getChainTotal(String(election._id));
+        const inDatabase = databaseCounts.get(String(election._id)) || 0;
+
+        if (onChain > inDatabase) {
+          issues.push({
+            electionId: String(election._id),
+            title: election.title,
+            onChain,
+            inDatabase,
+            missing: onChain - inDatabase,
+          });
+        }
+      } catch (error) {
+        // One unreadable election must not hide the others; it is checked again next time.
+      }
+    }
+
+    this.integrity = { checkedAt: new Date(), issues };
+
+    if (issues.length) {
+      console.error(
+        `[Integrity] Votes are missing from the database: ${issues
+          .map((issue) => `${issue.title} (blockchain ${issue.onChain}, database ${issue.inDatabase})`)
+          .join('; ')}`,
+      );
+    }
+
+    return this.integrity;
+  }
+
+  /**
+   * Starts the periodic integrity check (first run shortly after boot).
+   * @returns {() => void} stop function
+   */
+  startIntegrityMonitor(everyMs = 5 * 60 * 1000) {
+    if (!blockchainService.enabled) return () => {};
+
+    let running = false;
+    const run = async () => {
+      if (running) return;
+      running = true;
+      try {
+        await this.checkIntegrity();
+      } catch (error) {
+        console.error('[Integrity] Check failed:', error.shortMessage || error.message);
+      } finally {
+        running = false;
+      }
+    };
+
+    const first = setTimeout(run, 20 * 1000);
+    const timer = setInterval(run, everyMs);
+    first.unref();
+    timer.unref();
+    return () => {
+      clearTimeout(first);
+      clearInterval(timer);
+    };
   }
 
   /**
@@ -399,6 +484,106 @@ class VoteService {
     } catch (error) {
       return { enabled: true, unavailable: true };
     }
+  }
+
+  /**
+   * Rebuilds an election's votes from the blockchain, for when votes were lost
+   * from the database. The blockchain holds, for every vote, a hash of the voter
+   * and of the candidate: matching those hashes to the voters and candidates
+   * that still exist gives the votes back.
+   *
+   * Votes that are in the database but not yet on the blockchain are kept.
+   * Receipt hashes are new (the blockchain's timestamp replaces the original
+   * cast time), the transaction hashes are the real ones.
+   * @param {string} electionId
+   * @returns {Promise<object>} summary
+   */
+  async restoreFromBlockchain(electionId) {
+    if (!blockchainService.enabled) {
+      throw new AppError('Blockchain is not configured on the server', 409);
+    }
+
+    const election = await electionRepository.findById(electionId);
+    if (!election || election.status === 'draft') {
+      throw new AppError('Election not found', 404);
+    }
+
+    const events = await blockchainService.getVoteEvents(electionId, election.createdAt);
+    const existing = await voteRepository.findChain(electionId);
+
+    const candidateByHash = new Map(
+      election.candidates.map((candidate) => [blockchainService.chainId(candidate._id), candidate._id]),
+    );
+    const voterIds = await adminRepository.findAllVoterIds();
+    const voterByHash = new Map(
+      voterIds.map((id) => [blockchainService.voterHash(id, electionId), id]),
+    );
+
+    const summary = { onChain: events.length, inDatabase: existing.length, restored: 0, unknownVoter: 0, unknownCandidate: 0, keptPending: 0 };
+
+    if (events.length <= existing.filter((vote) => vote.txHash).length && existing.length >= events.length) {
+      return { ...summary, message: 'Nothing to restore: the database already has every vote on the blockchain.' };
+    }
+
+    const fromChain = [];
+    const seenVoters = new Set();
+    for (const event of events) {
+      const voter = voterByHash.get(event.voterHash);
+      const candidate = candidateByHash.get(event.candidateHash);
+      if (!voter) { summary.unknownVoter += 1; continue; }
+      if (!candidate) { summary.unknownCandidate += 1; continue; }
+      if (seenVoters.has(String(voter))) continue;
+      seenVoters.add(String(voter));
+      fromChain.push({ voter: String(voter), candidateId: String(candidate), castAt: event.castAt, txHash: event.txHash, blockNumber: event.blockNumber });
+    }
+
+    // Votes cast but not yet written to the blockchain stay, after the others.
+    const pending = existing
+      .filter((vote) => !seenVoters.has(String(vote.voter)))
+      .map((vote) => ({
+        voter: String(vote.voter),
+        candidateId: String(vote.candidateId),
+        castAt: vote.castAt,
+        chainStatus: vote.chainStatus,
+        txHash: vote.txHash,
+        blockNumber: vote.blockNumber,
+      }));
+    summary.keptPending = pending.length;
+
+    const docs = [];
+    let previousHash = GENESIS_HASH;
+    [...fromChain.map((vote) => ({ ...vote, chainStatus: 'confirmed' })), ...pending].forEach((vote, index) => {
+      const sequence = index + 1;
+      const receiptHash = computeHash({
+        previousHash,
+        electionId,
+        voterId: vote.voter,
+        candidateId: vote.candidateId,
+        sequence,
+        castAt: vote.castAt,
+      });
+      const doc = {
+        _id: new mongoose.Types.ObjectId(),
+        election: new mongoose.Types.ObjectId(String(electionId)),
+        voter: new mongoose.Types.ObjectId(vote.voter),
+        candidateId: new mongoose.Types.ObjectId(vote.candidateId),
+        sequence,
+        previousHash,
+        receiptHash,
+        castAt: new Date(vote.castAt),
+        chainStatus: vote.chainStatus,
+      };
+      if (vote.txHash) doc.txHash = vote.txHash;
+      if (vote.blockNumber) doc.blockNumber = vote.blockNumber;
+      docs.push(doc);
+      previousHash = receiptHash;
+    });
+
+    await voteRepository.replaceAllForElection(electionId, docs);
+    summary.restored = fromChain.length;
+    await this.checkIntegrity().catch(() => {});
+
+    return { ...summary, message: `Restored ${fromChain.length} votes from the blockchain.` };
   }
 
   /**

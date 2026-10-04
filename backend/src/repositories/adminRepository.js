@@ -61,6 +61,15 @@ class AdminRepository {
   }
 
   /**
+   * Ids of every voter account.
+   * @returns {Promise<string[]>}
+   */
+  async findAllVoterIds() {
+    const voters = await User.find({ role: ROLES.VOTER }).select('_id').lean();
+    return voters.map((voter) => String(voter._id));
+  }
+
+  /**
    * @param {string} id
    * @returns {Promise<void>}
    */

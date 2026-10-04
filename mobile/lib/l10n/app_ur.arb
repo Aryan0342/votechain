@@ -441,5 +441,16 @@
   "resultsShareFailed": "نتیجے کا کارڈ شیئر نہیں ہو سکا۔",
   "resultsShareCardFooter": "سرکاری نتیجہ · ووٹ چین",
   "resultsOthers": "دیگر: {count} امیدوار ({percent})",
-  "resultsYourCandidate": "آپ کا امیدوار: #{rank}"
+  "resultsYourCandidate": "آپ کا امیدوار: #{rank}",
+  "cardRetake": "دوبارہ لیں",
+  "cardChoosePhoto": "تصویر چنیں",
+  "cardReplaceHint": "بدلنے کے لیے \"دوبارہ لیں\" یا \"تصویر چنیں\" دبائیں۔",
+  "scanFailedTitle": "ہم یہ شناختی کارڈ پڑھ نہیں سکے",
+  "scanFailedBody": "تصویر دھندلی، بہت تاریک یا کٹی ہوئی ہو سکتی ہے، یا یہ شناختی کارڈ نہیں ہے۔",
+  "scanTipLight": "اچھی روشنی استعمال کریں، چمک اور سائے سے بچیں",
+  "scanTipFlat": "کارڈ سیدھا رکھیں اور فون کو ہلنے نہ دیں",
+  "scanTipFrame": "کارڈ کے چاروں کونے فریم کے اندر رکھیں",
+  "scanRetakeFront": "اگلے رخ کی تصویر دوبارہ لیں",
+  "scanTryAgain": "دوبارہ کوشش کریں",
+  "scanLongWait": "معمول سے زیادہ وقت لگ رہا ہے۔ براہِ کرم انتظار کریں…"
 }

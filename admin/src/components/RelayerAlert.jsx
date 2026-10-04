@@ -2,10 +2,20 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { blockchainApi } from '../api/endpoints';
 import { formatNumber } from '../utils/format';
-import { Icon } from './ui';
+import { Icon, IconButton } from './ui';
 
 const REFRESH_MS = 60 * 1000;
 const DAY_MS = 24 * 3600e3;
+
+const DISMISSED_KEY = 'votechain.dismissedRestore';
+
+function readDismissed() {
+  try {
+    return localStorage.getItem(DISMISSED_KEY);
+  } catch {
+    return null;
+  }
+}
 
 const NAMES = { users: 'voter accounts', elections: 'elections', votes: 'votes', verificationdocuments: 'identity photos' };
 
@@ -17,6 +27,7 @@ const NAMES = { users: 'voter accounts', elections: 'elections', votes: 'votes',
  */
 export default function RelayerAlert() {
   const [status, setStatus] = useState(null);
+  const [dismissed, setDismissed] = useState(readDismissed);
 
   useEffect(() => {
     let alive = true;
@@ -43,7 +54,19 @@ export default function RelayerAlert() {
   const backup = status.backup;
   const healed = backup?.healed || [];
   const healedRecently =
-    healed.length > 0 && backup.healedAt && Date.now() - new Date(backup.healedAt).getTime() < DAY_MS;
+    healed.length > 0 &&
+    backup.healedAt &&
+    Date.now() - new Date(backup.healedAt).getTime() < DAY_MS &&
+    dismissed !== backup.healedAt;
+
+  const dismiss = () => {
+    try {
+      localStorage.setItem(DISMISSED_KEY, backup.healedAt);
+    } catch {
+      // Dismissing just hides it until the page is reloaded.
+    }
+    setDismissed(backup.healedAt);
+  };
   const lost = status.integrity?.issues || [];
 
   const problems = [];
@@ -78,6 +101,7 @@ export default function RelayerAlert() {
             {healed.map((entry) => `${formatNumber(entry.count)} ${NAMES[entry.collection] || entry.collection}`).join(', ')}
             . Someone may have deleted it outside the app.
           </div>
+          <IconButton icon="close" label="Dismiss" onClick={dismiss} />
         </div>
       )}
 

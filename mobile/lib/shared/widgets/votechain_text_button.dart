@@ -26,7 +26,7 @@ class VoteChainTextButton extends StatelessWidget {
   final bool compact;
 
   /// Light blue on the dark blue tint: readable without shouting.
-  static const _foreground = Color(0xFF93C5FD);
+  static const _foreground = Color(0xFF2DD4BF);
 
   @override
   Widget build(BuildContext context) {

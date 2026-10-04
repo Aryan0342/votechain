@@ -61,6 +61,16 @@ const voteController = {
   }),
 
   /**
+   * GET /api/v1/blockchain/status (admin)
+   */
+  getBlockchainStatus: asyncHandler(async (_req, res) => {
+    return sendSuccess(res, {
+      message: 'Blockchain status retrieved successfully',
+      data: { status: await voteService.blockchainHealth() },
+    });
+  }),
+
+  /**
    * GET /api/v1/blockchain/config
    */
   getBlockchainConfig: asyncHandler(async (_req, res) => {

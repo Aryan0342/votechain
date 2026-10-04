@@ -83,11 +83,8 @@ class VoteService {
     if (!blockchainService.enabled) return null;
 
     try {
-      const { txHash, wait } = await blockchainService.recordVote(
-        vote.election,
-        vote.candidateId,
-        vote.voter,
-      );
+      const { txHash, wait } = await this.sendVote(vote);
+      blockchainService.noteSuccess();
 
       vote.chainStatus = 'submitted';
       vote.txHash = txHash;
@@ -120,11 +117,34 @@ class VoteService {
         return null;
       }
 
-      const reason = revertName || error.shortMessage || error.message;
+      const reason = blockchainService.describeFailure(error);
+      blockchainService.noteFailure(reason);
       if (!quiet) console.error('[Blockchain] Could not record vote:', reason);
       vote.chainStatus = 'pending';
       await vote.save();
       return reason;
+    }
+  }
+
+  /**
+   * Broadcasts the vote. When the election is not on the contract yet (it was
+   * just published, or the contract is new) the relayer creates it first, so
+   * nobody has to record elections by hand.
+   */
+  async sendVote(vote) {
+    const send = () =>
+      blockchainService.recordVote(vote.election, vote.candidateId, vote.voter);
+
+    try {
+      return await send();
+    } catch (error) {
+      if (blockchainService.revertName(error) !== 'ElectionNotFound') throw error;
+
+      const election = await electionRepository.findById(vote.election);
+      if (!election) throw error;
+
+      await blockchainService.ensureElection(election);
+      return send();
     }
   }
 
@@ -178,6 +198,17 @@ class VoteService {
     }
 
     return summary;
+  }
+
+  /**
+   * Chain health for the admin panel: relayer balance, last error and how many
+   * votes are still waiting to be written.
+   * @returns {Promise<object>}
+   */
+  async blockchainHealth() {
+    const health = await blockchainService.getHealth();
+    if (!health.enabled) return health;
+    return { ...health, pendingVotes: await voteRepository.countPending() };
   }
 
   /**

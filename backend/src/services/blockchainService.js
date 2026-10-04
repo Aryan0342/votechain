@@ -2,6 +2,9 @@ const { ethers } = require('ethers');
 const { env } = require('../config/env');
 const abi = require('../blockchain/votingAbi.json');
 
+// Below this relayer balance the admin panel shows a "top up" warning.
+const LOW_BALANCE_ETH = Number(process.env.RELAYER_LOW_BALANCE_ETH) || 0.01;
+
 /**
  * Records votes on the VoteChainVoting contract through the relayer wallet.
  * Disabled (all methods are no-ops) unless RPC URL, relayer key and contract
@@ -13,9 +16,13 @@ class BlockchainService {
 
     this.enabled = Boolean(rpcUrl && relayerPrivateKey && contractAddress);
     this.contract = null;
+    this.creating = new Map();
+    this.lastError = null;
+    this.lastErrorAt = null;
+    this.lastSuccessAt = null;
 
     if (this.enabled) {
-      const provider = new ethers.JsonRpcProvider(rpcUrl);
+      const provider = new ethers.JsonRpcProvider(rpcUrl, undefined, { cacheTimeout: -1 });
       const wallet = new ethers.Wallet(relayerPrivateKey, provider);
       this.contract = new ethers.Contract(contractAddress, abi, wallet);
     }
@@ -58,6 +65,97 @@ class BlockchainService {
         const receipt = await tx.wait();
         return receipt && receipt.status === 1 ? receipt.blockNumber : null;
       },
+    };
+  }
+
+  /**
+   * Makes sure the election exists on the contract, creating it through the
+   * relayer when it does not. Safe to call repeatedly and concurrently.
+   * @param {{ _id: object, candidates: Array<{ _id: object }> }} election
+   * @returns {Promise<boolean>} true when it was created now
+   */
+  async ensureElection(election) {
+    if (!this.enabled) return false;
+
+    const key = String(election._id);
+    if (this.creating.has(key)) return this.creating.get(key);
+
+    const job = (async () => {
+      const id = toId(election._id);
+      const onChain = await this.contract.getElection(id);
+      if (onChain.exists) return false;
+
+      try {
+        const tx = await this.contract.createElection(
+          id,
+          election.candidates.map((candidate) => toId(candidate._id)),
+        );
+        await tx.wait();
+        return true;
+      } catch (error) {
+        // Created a moment ago by another request: nothing left to do.
+        if (this.revertName(error) === 'ElectionExists') return false;
+        throw error;
+      }
+    })();
+
+    this.creating.set(key, job);
+    try {
+      return await job;
+    } finally {
+      this.creating.delete(key);
+    }
+  }
+
+  /** Remembers the outcome of the latest chain write for the admin status card. */
+  noteSuccess() {
+    this.lastSuccessAt = new Date();
+    this.lastError = null;
+  }
+
+  /** @param {string} reason */
+  noteFailure(reason) {
+    this.lastError = reason;
+    this.lastErrorAt = new Date();
+  }
+
+  /**
+   * Short, admin-readable cause of a failed chain write.
+   * @returns {string}
+   */
+  describeFailure(error) {
+    const text = [error?.message, error?.shortMessage, error?.error?.message, error?.info?.error?.message]
+      .filter(Boolean)
+      .join(' ');
+    if (error?.code === 'INSUFFICIENT_FUNDS' || /insufficient funds|enough funds|exceeds balance/i.test(text)) {
+      return 'The relayer wallet is out of ETH. Top it up so votes can be recorded.';
+    }
+    const name = this.revertName(error);
+    if (name === 'NotAuthorized' || name === 'NotRelayer') {
+      return 'The relayer is not allowed on this contract. Deploy the latest contract and update VOTING_CONTRACT_ADDRESS.';
+    }
+    return name || error?.shortMessage || error?.message || 'Unknown blockchain error';
+  }
+
+  /**
+   * What the admin panel needs to warn about: relayer balance and last error.
+   * @returns {Promise<object>}
+   */
+  async getHealth() {
+    if (!this.enabled) return { enabled: false };
+
+    const wallet = this.contract.runner;
+    const balance = Number(ethers.formatEther(await wallet.provider.getBalance(wallet.address)));
+
+    return {
+      enabled: true,
+      relayerAddress: wallet.address,
+      balanceEth: balance,
+      lowBalance: balance < LOW_BALANCE_ETH,
+      minBalanceEth: LOW_BALANCE_ETH,
+      lastError: this.lastError,
+      lastErrorAt: this.lastErrorAt,
+      lastSuccessAt: this.lastSuccessAt,
     };
   }
 

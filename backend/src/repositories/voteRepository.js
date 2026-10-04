@@ -62,6 +62,14 @@ class VoteRepository {
    * @param {number} limit
    * @returns {Promise<import('mongoose').Document[]>}
    */
+  async countPending() {
+    return Vote.countDocuments({ chainStatus: 'pending' });
+  }
+
+  /**
+   * @param {number} limit
+   * @returns {Promise<import('mongoose').Document[]>}
+   */
   async findAllPending(limit) {
     return Vote.find({ chainStatus: 'pending' }).sort({ castAt: 1 }).limit(limit);
   }

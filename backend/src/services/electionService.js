@@ -1,5 +1,6 @@
 const electionRepository = require('../repositories/electionRepository');
 const voteService = require('./voteService');
+const blockchainService = require('./blockchainService');
 const AppError = require('../utils/AppError');
 const {
   ELECTION_STATUSES,
@@ -157,6 +158,15 @@ class ElectionService {
 
     election.status = status;
     const saved = await electionRepository.save(election);
+
+    if (status === ELECTION_STATUSES.PUBLISHED) {
+      // Record the election on the blockchain in the background. A failure
+      // never blocks publishing: the first vote (or the retry loop) tries again.
+      blockchainService.ensureElection(saved).catch((error) => {
+        console.error('[Blockchain] Could not record election:', blockchainService.describeFailure(error));
+      });
+    }
+
     return saved.toJSON();
   }
 

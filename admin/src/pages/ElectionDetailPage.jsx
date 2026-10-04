@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { electionApi } from '../api/endpoints';
 import BlockchainCard from '../components/BlockchainCard';
-import { recordElectionForPublish } from '../blockchain/wallet';
 import CandidateDrawer from '../components/CandidateDrawer';
 import DateTimeField, { addDays, inMinutes, toInputValue, tomorrowAt } from '../components/DateTimeField';
 import ExistingCandidatesModal from '../components/ExistingCandidatesModal';
@@ -163,12 +162,9 @@ const CONFIRMATIONS = {
   publish: {
     title: 'Publish election?',
     message:
-      'MetaMask will ask you to confirm recording this election on the blockchain, then voters will be able to see it. Candidates are locked once voting starts.',
-    confirmLabel: 'Publish & confirm in MetaMask',
-    run: async (id, election) => {
-      await recordElectionForPublish(election);
-      return electionApi.changeStatus(id, 'published');
-    },
+      'Voters will be able to see it, and the election is recorded on the blockchain automatically. Candidates are locked once voting starts.',
+    confirmLabel: 'Publish',
+    run: (id) => electionApi.changeStatus(id, 'published'),
   },
   unpublish: {
     title: 'Move back to draft?',

@@ -32,10 +32,10 @@ describe('VoteChainVoting', () => {
   });
 
   describe('createElection', () => {
-    it('lets only the owner create an election', async () => {
+    it('lets only the owner or relayer create an election', async () => {
       const { voting, stranger } = await deploy();
       await expect(voting.connect(stranger).createElection(electionId, [alice]))
-        .to.be.revertedWithCustomError(voting, 'NotOwner');
+        .to.be.revertedWithCustomError(voting, 'NotAuthorized');
     });
 
     it('creates an election with candidates', async () => {
@@ -101,11 +101,26 @@ describe('VoteChainVoting', () => {
     });
   });
 
+  describe('relayer creates and closes elections (automatic mode)', () => {
+    it('lets the relayer create and close an election', async () => {
+      const { voting, relayer } = await deploy();
+      await voting.connect(relayer).createElection(electionId, [alice, bob]);
+      await voting.connect(relayer).recordVote(electionId, alice, voter1);
+      await expect(voting.connect(relayer).closeElection(electionId)).to.emit(voting, 'ElectionClosed');
+    });
+
+    it('still lets a stranger do nothing', async () => {
+      const { voting, stranger } = await withElection();
+      await expect(voting.connect(stranger).recordVote(electionId, alice, voter1))
+        .to.be.revertedWithCustomError(voting, 'NotRelayer');
+    });
+  });
+
   describe('closeElection', () => {
     it('lets only the owner close, and blocks further votes', async () => {
       const { voting, relayer, stranger } = await withElection();
       await expect(voting.connect(stranger).closeElection(electionId))
-        .to.be.revertedWithCustomError(voting, 'NotOwner');
+        .to.be.revertedWithCustomError(voting, 'NotAuthorized');
 
       await expect(voting.closeElection(electionId)).to.emit(voting, 'ElectionClosed');
       await expect(voting.connect(relayer).recordVote(electionId, alice, voter1))

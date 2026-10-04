@@ -393,13 +393,13 @@ class AppLocalizationsUr extends AppLocalizations {
   String get homeCheckEligible => 'ووٹ دینے کے اہل';
 
   @override
-  String get homeStatActive => 'جاری انتخابات';
+  String get homeStatActive => 'جاری\nانتخابات';
 
   @override
-  String get homeStatUpcoming => 'آنے والے انتخابات';
+  String get homeStatUpcoming => 'آنے والے\nانتخابات';
 
   @override
-  String get homeStatVoted => 'جن میں آپ نے ووٹ دیا';
+  String get homeStatVoted => 'جن میں آپ نے\nووٹ دیا';
 
   @override
   String get electionsTitle => 'انتخابات';

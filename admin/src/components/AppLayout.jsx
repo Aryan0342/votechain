@@ -75,10 +75,10 @@ export default function AppLayout() {
           <div className="spacer" />
           <div className="topbar-user">
             <div className="topbar-user-text">
-              <strong className="truncate">{user.fullName}</strong>
+              <strong className="truncate">Admin</strong>
               <span>{roleLabel(user.role)}</span>
             </div>
-            <Avatar name={user.fullName} size={36} tone="primary" />
+            <Avatar name="Admin" size={36} tone="primary" />
           </div>
           <span className="topbar-divider" aria-hidden="true" />
           <Button variant="ghost" size="sm" icon="logout" onClick={() => logout()} className="signout-btn">

@@ -92,7 +92,7 @@ void main() {
 
     final identity =
         tester.getTopLeft(find.text('Your Identity is Verified')).dy;
-    final stats = tester.getTopLeft(find.text('Active Elections')).dy;
+    final stats = tester.getTopLeft(find.text('Active\nElections')).dy;
     final live = tester.getTopLeft(find.text('Live Elections Right Now')).dy;
     final actions = tester.getTopLeft(find.text('Quick Actions')).dy;
 
@@ -105,15 +105,15 @@ void main() {
     expect(find.text('Live Poll Two'), findsOneWidget);
     expect(find.text('You have voted'), findsOneWidget);
     expect(find.text('LIVE'), findsNWidgets(2));
-    expect(find.text('Upcoming Elections'), findsOneWidget);
-    expect(find.text('Elections You Voted In'), findsOneWidget);
+    expect(find.text('Upcoming\nElections'), findsOneWidget);
+    expect(find.text('Elections You\nVoted In'), findsOneWidget);
   });
 
   testWidgets('tapping a count opens the list with that filter',
       (tester) async {
     final router = await pumpHome(tester);
 
-    await tester.tap(find.text('Elections You Voted In'));
+    await tester.tap(find.text('Elections You\nVoted In'));
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
 

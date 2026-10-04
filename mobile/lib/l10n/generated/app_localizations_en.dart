@@ -382,13 +382,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeCheckEligible => 'Eligible to vote';
 
   @override
-  String get homeStatActive => 'Active Elections';
+  String get homeStatActive => 'Active\nElections';
 
   @override
-  String get homeStatUpcoming => 'Upcoming Elections';
+  String get homeStatUpcoming => 'Upcoming\nElections';
 
   @override
-  String get homeStatVoted => 'Elections You Voted In';
+  String get homeStatVoted => 'Elections You\nVoted In';
 
   @override
   String get electionsTitle => 'Elections';

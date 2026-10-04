@@ -8,6 +8,7 @@ const {
   voterIdValidator,
   voterDocumentValidator,
   rejectVoterValidator,
+  setVoterStatusValidator,
 } = require('../validators/adminValidator');
 
 const router = express.Router();
@@ -36,6 +37,18 @@ router.patch(
   '/voters/:id/reject',
   validate(rejectVoterValidator),
   adminController.rejectVoter,
+);
+
+router.patch(
+  '/voters/:id/status',
+  validate(setVoterStatusValidator),
+  adminController.setVoterStatus,
+);
+
+router.delete(
+  '/voters/:id',
+  validate(voterIdValidator),
+  adminController.deleteVoter,
 );
 
 module.exports = router;

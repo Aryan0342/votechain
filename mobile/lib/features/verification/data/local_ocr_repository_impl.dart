@@ -28,7 +28,9 @@ class LocalOcrRepositoryImpl implements OcrRepository {
   @override
   Future<CnicExtraction> extractFromImage(XFile image) async {
     try {
-      final document = await _ocrService.recognize(image);
+      final document = await _ocrService
+          .recognize(image)
+          .timeout(const Duration(seconds: 40));
       if (document.normalizedLines.isEmpty && document.rawLines.isEmpty) {
         throw const VerificationFailure(ocrReadFailureMessage);
       }
@@ -44,7 +46,18 @@ class LocalOcrRepositoryImpl implements OcrRepository {
           extraction.issueDate.isNotEmpty ||
           extraction.expiryDate.isNotEmpty;
 
-      if (!hasAnyField) {
+      // A blurry photo or something that is not a CNIC yields scraps: with no
+      // CNIC number, at least two fields must have been read.
+      final fieldCount = [
+        extraction.fullName,
+        extraction.fatherName,
+        extraction.dateOfBirth,
+        extraction.gender,
+        extraction.issueDate,
+        extraction.expiryDate,
+      ].where((value) => value.isNotEmpty).length;
+
+      if (!hasAnyField || (extraction.cnicNumber.isEmpty && fieldCount < 2)) {
         throw const VerificationFailure(ocrReadFailureMessage);
       }
 

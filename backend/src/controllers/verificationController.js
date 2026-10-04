@@ -84,4 +84,10 @@ const verificationController = {
   }),
 };
 
+verificationController.checkCnic = asyncHandler(async (req, res) => {
+  await verificationService.assertCnicAvailable(req.auth.sub, req.body.cnicNumber);
+
+  return sendSuccess(res, { message: 'CNIC is available', data: { available: true } });
+});
+
 module.exports = verificationController;

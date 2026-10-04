@@ -71,6 +71,31 @@ const adminController = {
   }),
 
   /**
+   * PATCH /api/v1/admin/voters/:id/status
+   */
+  setVoterStatus: asyncHandler(async (req, res) => {
+    const voter = await adminService.setVoterStatus(
+      req.params.id,
+      req.auth.sub,
+      req.body,
+    );
+
+    return sendSuccess(res, {
+      message: 'Voter status updated',
+      data: { voter },
+    });
+  }),
+
+  /**
+   * DELETE /api/v1/admin/voters/:id
+   */
+  deleteVoter: asyncHandler(async (req, res) => {
+    await adminService.deleteVoter(req.params.id);
+
+    return sendSuccess(res, { message: 'Voter deleted' });
+  }),
+
+  /**
    * PATCH /api/v1/admin/voters/:id/reject
    */
   rejectVoter: asyncHandler(async (req, res) => {

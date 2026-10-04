@@ -20,7 +20,13 @@ class VerificationRepositoryImpl implements VerificationRepository {
   final VerificationImagePreparer _imagePreparer;
 
   @override
-  Future<void> submitForAdminReview(CnicExtraction extraction) async {}
+  Future<void> submitForAdminReview(CnicExtraction extraction) async {
+    try {
+      await _remoteDataSource.checkCnic(extraction.cnicNumber);
+    } catch (error) {
+      throw VerificationRemoteDataSource.mapException(error);
+    }
+  }
 
   @override
   Future<VerificationDocumentsStatus> uploadDocuments(

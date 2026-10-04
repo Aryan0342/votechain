@@ -4,7 +4,8 @@ import '../entities/verification_status_result.dart';
 
 /// Contract for verification submit/status API access.
 abstract interface class VerificationRepository {
-  /// Local transition from review to face registration (no API call).
+  /// Checks that the CNIC is not already registered to another account
+  /// before the voter goes on to the face step.
   Future<void> submitForAdminReview(CnicExtraction extraction);
 
   /// Submits the completed verification package after face registration.

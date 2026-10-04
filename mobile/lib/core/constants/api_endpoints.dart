@@ -9,6 +9,7 @@ abstract final class ApiEndpoints {
   static const String authMe = '/api/v1/auth/me';
   static const String verificationSubmit = '/api/v1/verification/submit';
   static const String verificationStatus = '/api/v1/verification/status';
+  static const String verificationCnicCheck = '/api/v1/verification/cnic/check';
   static const String verificationDocuments =
       '/api/v1/verification/documents';
   static const String elections = '/api/v1/elections';

@@ -28,6 +28,10 @@ class DocumentRepository {
    * @param {string} userId
    * @returns {Promise<import('mongoose').Document[]>}
    */
+  async deleteForUser(userId) {
+    await VerificationDocument.deleteMany({ user: userId });
+  }
+
   async listForUser(userId) {
     return VerificationDocument.find({ user: userId }).select('kind size uploadedAt');
   }

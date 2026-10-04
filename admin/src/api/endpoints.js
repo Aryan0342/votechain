@@ -15,6 +15,13 @@ export const adminApi = {
     requestBlob(`/api/v1/admin/voters/${id}/documents/${document}`),
   approveVoter: (id) =>
     request(`/api/v1/admin/voters/${id}/approve`, { method: 'PATCH' }),
+  /** @param {'approved'|'rejected'|'pending'|'not_started'} status */
+  setVoterStatus: (id, status, reason) =>
+    request(`/api/v1/admin/voters/${id}/status`, {
+      method: 'PATCH',
+      body: { status, reason },
+    }),
+  deleteVoter: (id) => request(`/api/v1/admin/voters/${id}`, { method: 'DELETE' }),
   rejectVoter: (id, reason) =>
     request(`/api/v1/admin/voters/${id}/reject`, {
       method: 'PATCH',

@@ -34,6 +34,13 @@ router.post(
   verificationController.submitVerification,
 );
 
+router.post(
+  '/cnic/check',
+  authenticate,
+  validate(submitVerificationValidator),
+  verificationController.checkCnic,
+);
+
 router.get('/status', authenticate, verificationController.getStatus);
 
 module.exports = router;

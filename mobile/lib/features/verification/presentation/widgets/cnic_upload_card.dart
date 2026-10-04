@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 
 import '../../../../theme/app_colors.dart';
@@ -11,12 +13,16 @@ class CnicUploadCard extends StatelessWidget {
     super.key,
     required this.title,
     required this.isUploaded,
+    this.imagePath,
     required this.onCameraTap,
     required this.onGalleryTap,
   });
 
   final String title;
   final bool isUploaded;
+
+  /// The photo that was taken or chosen; shown in full inside the card.
+  final String? imagePath;
   final VoidCallback onCameraTap;
   final VoidCallback onGalleryTap;
 
@@ -65,40 +71,125 @@ class CnicUploadCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: AppSpacing.lg),
-          Center(
-            child: Column(
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    _UploadActionButton(
-                      icon: Icons.photo_camera_outlined,
-                      onTap: onCameraTap,
-                    ),
-                    const SizedBox(width: AppSpacing.lg),
-                    _UploadActionButton(
-                      icon: Icons.upload_file_outlined,
-                      onTap: onGalleryTap,
-                    ),
-                  ],
-                ),
-                const SizedBox(height: AppSpacing.md),
-                Text(
-                  isUploaded ? context.l10n.cardCaptured : context.l10n.cardTap,
-                  style: textTheme.labelLarge,
-                ),
-                const SizedBox(height: AppSpacing.xs),
-                Text(
-                  context.l10n.cardSupported,
-                  style: textTheme.labelMedium?.copyWith(
-                    color: AppColors.onSurfaceVariant,
+          if (isUploaded && imagePath != null)
+            _Preview(
+              path: imagePath!,
+              onCameraTap: onCameraTap,
+              onGalleryTap: onGalleryTap,
+            )
+          else
+            Center(
+              child: Column(
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      _UploadActionButton(
+                        icon: Icons.photo_camera_outlined,
+                        onTap: onCameraTap,
+                      ),
+                      const SizedBox(width: AppSpacing.lg),
+                      _UploadActionButton(
+                        icon: Icons.upload_file_outlined,
+                        onTap: onGalleryTap,
+                      ),
+                    ],
                   ),
-                ),
-              ],
+                  const SizedBox(height: AppSpacing.md),
+                  Text(
+                    isUploaded
+                        ? context.l10n.cardCaptured
+                        : context.l10n.cardTap,
+                    style: textTheme.labelLarge,
+                  ),
+                  const SizedBox(height: AppSpacing.xs),
+                  Text(
+                    context.l10n.cardSupported,
+                    style: textTheme.labelMedium?.copyWith(
+                      color: AppColors.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),
         ],
       ),
+    );
+  }
+}
+
+/// The captured card, fully visible in a card-shaped frame, with a quick way
+/// to replace it.
+class _Preview extends StatelessWidget {
+  const _Preview({
+    required this.path,
+    required this.onCameraTap,
+    required this.onGalleryTap,
+  });
+
+  final String path;
+  final VoidCallback onCameraTap;
+  final VoidCallback onGalleryTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ClipRRect(
+          borderRadius: AppRadius.cardBorder,
+          child: AspectRatio(
+            // A CNIC is credit-card shaped (85.6 x 54 mm).
+            aspectRatio: 1.586,
+            child: ColoredBox(
+              color: Colors.black,
+              child: Image.file(
+                File(path),
+                // The whole card, never cropped.
+                fit: BoxFit.contain,
+                cacheWidth: 1200,
+                errorBuilder: (_, __, ___) => const Center(
+                  child: Icon(
+                    Icons.broken_image_outlined,
+                    color: AppColors.textSecondary,
+                    size: 40,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: AppSpacing.md),
+        Row(
+          children: [
+            Expanded(
+              child: OutlinedButton.icon(
+                onPressed: onCameraTap,
+                icon: const Icon(Icons.photo_camera_outlined, size: 20),
+                label: Text(context.l10n.cardRetake),
+              ),
+            ),
+            const SizedBox(width: AppSpacing.md),
+            Expanded(
+              child: OutlinedButton.icon(
+                onPressed: onGalleryTap,
+                icon: const Icon(Icons.photo_library_outlined, size: 20),
+                label: Text(context.l10n.cardChoosePhoto),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        Text(
+          context.l10n.cardReplaceHint,
+          textAlign: TextAlign.center,
+          style: textTheme.labelMedium?.copyWith(
+            color: AppColors.onSurfaceVariant,
+          ),
+        ),
+      ],
     );
   }
 }

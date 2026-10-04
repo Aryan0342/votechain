@@ -1336,4 +1336,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get filterVoted => 'Voted';
+
+  @override
+  String get electionsHeadingActive => 'Active Elections';
+
+  @override
+  String get electionsHeadingUpcoming => 'Upcoming Elections';
+
+  @override
+  String get electionsHeadingVoted => 'Elections You Voted In';
 }

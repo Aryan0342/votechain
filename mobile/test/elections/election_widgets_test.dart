@@ -148,6 +148,9 @@ void main() {
 
       expect(find.text('Board Election'), findsOneWidget);
       expect(find.text('City Council'), findsNothing);
+      // The heading says what the list shows, not "Available Elections".
+      expect(find.text('Election Results'), findsOneWidget);
+      expect(find.text('Available Elections'), findsNothing);
     });
 
     testWidgets('one Back from results returns to the Ended list',
@@ -169,7 +172,7 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
 
       // Straight back on the list, still filtered to Ended (not Details, not "All").
-      expect(find.text('Available Elections'), findsOneWidget);
+      expect(find.text('Election Results'), findsOneWidget);
       expect(find.text('Board Election'), findsOneWidget);
       expect(find.text('City Council'), findsNothing);
     });

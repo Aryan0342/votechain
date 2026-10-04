@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { useOutletContext, useParams } from 'react-router-dom';
 import { adminApi } from '../api/endpoints';
 import {
-  Avatar,
   Button,
   ConfirmModal,
   Drawer,
@@ -14,7 +13,7 @@ import {
   StatusBadge,
 } from '../components/ui';
 import { formatDateTime } from '../utils/format';
-import { FaceRegistered } from './VotersPage';
+import { FaceRegistered, VoterAvatar } from './VotersPage';
 
 /**
  * Identity image loaded with the admin's token (the API never exposes public
@@ -310,7 +309,7 @@ export default function VoterDrawer() {
       label="Voter details"
       title={voter ? voter.fullName : 'Voter'}
       subtitle={voter && <span className="mono text-success">ID: {voter._id.slice(-8).toUpperCase()}</span>}
-      leading={voter && <Avatar name={voter.fullName} size={48} tone="primary" />}
+      leading={voter && <VoterAvatar voter={voter} size={48} tone="primary" />}
       onClose={close}
       footer={footer}
     >

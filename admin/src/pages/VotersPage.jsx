@@ -27,6 +27,38 @@ const FILTERS = [
 
 const PAGE_SIZE = 10;
 
+// Selfies already fetched this session, so scrolling or paging does not reload them.
+const photoCache = new Map();
+
+/** The voter's liveness selfie as a round photo; initials until it loads or when there is none. */
+export function VoterAvatar({ voter, size = 38, tone = 'secondary' }) {
+  const [src, setSrc] = useState(() => photoCache.get(voter._id) || null);
+
+  useEffect(() => {
+    setSrc(photoCache.get(voter._id) || null);
+    if (!voter.faceRegistered || photoCache.has(voter._id)) return undefined;
+
+    let cancelled = false;
+    adminApi
+      .voterDocument(voter._id, 'selfie')
+      .then((blob) => {
+        const url = URL.createObjectURL(blob);
+        photoCache.set(voter._id, url);
+        if (!cancelled) setSrc(url);
+      })
+      .catch(() => {
+        // No photo is fine: the initials stay.
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [voter._id, voter.faceRegistered]);
+
+  if (!src) return <Avatar name={voter.fullName} size={size} tone={tone} />;
+  return <img className="avatar-photo" src={src} alt="" style={{ width: size, height: size }} />;
+}
+
 export function FaceRegistered({ value }) {
   return value ? (
     <span className="yes-no yes-no-yes">
@@ -161,7 +193,7 @@ export default function VotersPage() {
                     >
                       <td>
                         <div className="cell-main">
-                          <Avatar name={voter.fullName} size={38} tone={voter.approvalStatus === 'approved' ? 'primary' : 'secondary'} />
+                          <VoterAvatar voter={voter} size={38} tone={voter.approvalStatus === 'approved' ? 'primary' : 'secondary'} />
                           <div style={{ minWidth: 0 }}>
                             <div className="cell-title">{voter.fullName}</div>
                             <div className="cell-sub">{voter.email}</div>

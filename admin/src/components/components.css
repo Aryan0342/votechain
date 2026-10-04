@@ -2529,3 +2529,11 @@ input[type='time'].field-input::-webkit-calendar-picker-indicator:hover {
 .form-fieldset:disabled {
   opacity: 0.7;
 }
+
+/* A voter's own face photo in lists and headers */
+.avatar-photo {
+  flex: none;
+  object-fit: cover;
+  border-radius: 50%;
+  background: var(--color-surface-2, #1f2937);
+}

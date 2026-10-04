@@ -1449,4 +1449,38 @@ class AppLocalizationsEn extends AppLocalizations {
   String resultsSummaryNone(String title) {
     return 'VoteChain result: $title\nNo votes were cast.';
   }
+
+  @override
+  String get resultsVoteShare => 'Vote share';
+
+  @override
+  String get resultsTop10 => 'Top 10';
+
+  @override
+  String get resultsAll => 'All';
+
+  @override
+  String get resultsSearchHint => 'Search candidates or parties…';
+
+  @override
+  String get resultsNoMatches => 'No candidate matches your search.';
+
+  @override
+  String get resultsShareImage => 'Share result card';
+
+  @override
+  String get resultsShareFailed => 'Could not share the result card.';
+
+  @override
+  String get resultsShareCardFooter => 'Official result · VoteChain';
+
+  @override
+  String resultsOthers(int count, String percent) {
+    return 'Others: $count candidates ($percent)';
+  }
+
+  @override
+  String resultsYourCandidate(int rank) {
+    return 'Your candidate: #$rank';
+  }
 }

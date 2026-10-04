@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:votechain_mobile/features/elections/domain/entities/election.dart';
 import 'package:votechain_mobile/features/elections/domain/entities/election_results.dart';
@@ -60,13 +61,14 @@ void main() {
       expect(find.text('Student Council'), findsOneWidget);
       expect(find.text('Official Results'), findsOneWidget);
       expect(find.text('WINNER'), findsOneWidget);
-      // The winner appears in the hero and in the ranked list.
-      expect(find.text('Arslan Khalid'), findsNWidgets(2));
-      expect(find.text('60%'), findsNWidgets(2));
+      // The winner appears in the hero, the vote-share bars and the list.
+      expect(find.text('Arslan Khalid'), findsNWidgets(3));
+      expect(find.text('60%'), findsNWidgets(3));
       expect(find.text('Total votes'), findsOneWidget);
       expect(find.text('+3 votes'), findsOneWidget);
       expect(find.text('Ranked results'), findsOneWidget);
-      // Three candidates: no two-way comparison bar.
+      // Three candidates: vote-share bars, not the two-way comparison.
+      expect(find.text('Vote share'), findsOneWidget);
       expect(find.text('Head to head'), findsNothing);
     });
 
@@ -157,6 +159,82 @@ void main() {
       expect(find.text('Your vote'), findsOneWidget);
       // Neutral: the other candidate is not labelled as having lost.
       expect(find.textContaining('Lost'), findsNothing);
+    });
+  });
+
+  group('Many candidates', () {
+    // Ten leaders, then the voter's own candidate (rank 11), then one more.
+    ElectionResults many() {
+      final list = <CandidateResult>[
+        for (var i = 1; i <= 10; i++)
+          _result('x$i', 'Leader $i', 30 - i, (30 - i) / 3),
+        _result('c1', 'Arslan Khalid', 2, 1),
+        _result('z', 'Zed Twelve', 1, 0.5),
+      ];
+      return ElectionResults(totalVotes: 250, candidates: list);
+    }
+
+    Future<void> scrollTo(WidgetTester tester, Finder finder) =>
+        tester.scrollUntilVisible(
+          finder,
+          400,
+          scrollable: find.byType(Scrollable).first,
+        );
+
+    testWidgets('summarises the top five and lists the rest as one line',
+        (tester) async {
+      await _open(tester, results: many());
+
+      expect(find.text('Vote share'), findsOneWidget);
+      expect(find.text('Head to head'), findsNothing);
+      expect(find.textContaining('Others: 7 candidates'), findsOneWidget);
+    });
+
+    testWidgets('shows the top ten first and builds the list lazily',
+        (tester) async {
+      await _open(tester, hasVoted: true, results: many());
+
+      await scrollTo(tester, find.text('Top 10'));
+      expect(find.text('Top 10'), findsOneWidget);
+      expect(find.text('All'), findsOneWidget);
+      // Rank 11 and 12 are not in the Top 10 list.
+      expect(find.text('Zed Twelve'), findsNothing);
+    });
+
+    testWidgets('your candidate far down gets a shortcut', (tester) async {
+      await _open(tester, hasVoted: true, results: many());
+
+      await scrollTo(tester, find.text('Your candidate: #11'));
+      expect(find.text('Your candidate: #11'), findsOneWidget);
+    });
+
+    testWidgets('All shows everyone and search narrows the list',
+        (tester) async {
+      await _open(tester, results: many());
+
+      await scrollTo(tester, find.text('All'));
+      await tester.ensureVisible(find.text('All'));
+      await tester.pump();
+      await tester.tap(find.text('All'));
+      await tester.pump();
+      await scrollTo(tester, find.text('Zed Twelve'));
+      expect(find.text('Zed Twelve'), findsOneWidget);
+
+      // Back up to the search box (it scrolled away with the header).
+      await tester.scrollUntilVisible(
+        find.byType(TextField),
+        -400,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.ensureVisible(find.byType(TextField));
+      await tester.enterText(find.byType(TextField), 'leader 3');
+      await tester.pump();
+      expect(find.text('Leader 3'), findsWidgets);
+      expect(find.text('Zed Twelve'), findsNothing);
+
+      await tester.enterText(find.byType(TextField), 'nobody');
+      await tester.pump();
+      expect(find.text('No candidate matches your search.'), findsOneWidget);
     });
   });
 }

@@ -659,5 +659,32 @@
         "type": "String"
       }
     }
+  },
+  "resultsVoteShare": "Vote share",
+  "resultsTop10": "Top 10",
+  "resultsAll": "All",
+  "resultsSearchHint": "Search candidates or parties…",
+  "resultsNoMatches": "No candidate matches your search.",
+  "resultsShareImage": "Share result card",
+  "resultsShareFailed": "Could not share the result card.",
+  "resultsShareCardFooter": "Official result · VoteChain",
+  "resultsOthers": "Others: {count} candidates ({percent})",
+  "@resultsOthers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "resultsYourCandidate": "Your candidate: #{rank}",
+  "@resultsYourCandidate": {
+    "placeholders": {
+      "rank": {
+        "type": "int"
+      }
+    }
   }
 }

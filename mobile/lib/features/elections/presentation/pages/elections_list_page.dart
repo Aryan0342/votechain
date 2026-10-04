@@ -73,7 +73,7 @@ class _ElectionsListPageState extends ConsumerState<ElectionsListPage> {
               ),
               sliver: SliverList.list(
                 children: [
-                  Text(context.l10n.electionsAvailable,
+                  Text(query.filter.heading(context.l10n),
                       style: textTheme.displayMedium),
                   const SizedBox(height: AppSpacing.lg),
                   TextField(

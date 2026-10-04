@@ -354,9 +354,51 @@ class VoteService {
 
     if (isAdmin) {
       results.ledger = await this.verifyLedger(electionId);
+      results.blockchain = await this.compareWithBlockchain(election, counts);
     }
 
     return results;
+  }
+
+  /**
+   * Checks the database against the blockchain. A vote that was deleted from
+   * the database still counts on the blockchain, so the chain having MORE votes
+   * than the database means records are missing.
+   * @param {import('mongoose').Document} election
+   * @param {Map<string, number>} counts database votes per candidate id
+   * @returns {Promise<object>}
+   */
+  async compareWithBlockchain(election, counts) {
+    if (!blockchainService.enabled) return { enabled: false };
+
+    try {
+      const ids = election.candidates.map((candidate) => String(candidate._id));
+      const chain = await blockchainService.getTallies(String(election._id), ids);
+
+      if (!chain.exists) return { enabled: true, recorded: false };
+
+      const dbTotal = [...counts.values()].reduce((sum, n) => sum + n, 0);
+      const missing = Math.max(0, chain.totalVotes - dbTotal);
+      const candidates = election.candidates.map((candidate) => {
+        const id = String(candidate._id);
+        const onChain = chain.byCandidate[id] ?? 0;
+        const inDatabase = counts.get(id) || 0;
+        return { candidateId: id, onChain, inDatabase, missing: Math.max(0, onChain - inDatabase) };
+      });
+
+      return {
+        enabled: true,
+        recorded: true,
+        onChainTotal: chain.totalVotes,
+        databaseTotal: dbTotal,
+        missing,
+        // Fewer votes in the database than on the blockchain: tampering or loss.
+        matches: missing === 0 && candidates.every((entry) => entry.missing === 0),
+        candidates,
+      };
+    } catch (error) {
+      return { enabled: true, unavailable: true };
+    }
   }
 
   /**

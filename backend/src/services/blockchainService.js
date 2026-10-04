@@ -118,6 +118,33 @@ class BlockchainService {
     return { exists: chain.exists, candidates: [...chain.candidates] };
   }
 
+  /**
+   * The votes the blockchain holds for an election: the total and one count per
+   * candidate. This is the record nobody can delete.
+   * @param {string} electionId
+   * @param {string[]} candidateIds off-chain candidate ids
+   * @returns {Promise<{ exists: boolean, totalVotes: number, byCandidate: Record<string, number> }|null>}
+   */
+  async getTallies(electionId, candidateIds) {
+    if (!this.enabled) return null;
+
+    const id = toId(electionId);
+    const chain = await this.contract.getElection(id);
+    if (!chain.exists) return { exists: false, totalVotes: 0, byCandidate: {} };
+
+    const counts = await Promise.all(
+      candidateIds.map((candidateId) => this.contract.getTally(id, toId(candidateId))),
+    );
+
+    return {
+      exists: true,
+      totalVotes: Number(chain.totalVotes),
+      byCandidate: Object.fromEntries(
+        candidateIds.map((candidateId, index) => [String(candidateId), Number(counts[index])]),
+      ),
+    };
+  }
+
   /** The on-chain id (bytes32) of an off-chain candidate or election id. */
   chainId(id) {
     return toId(id);

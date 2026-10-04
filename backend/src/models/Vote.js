@@ -68,6 +68,32 @@ voteSchema.index({ election: 1, voter: 1 }, { unique: true });
 voteSchema.index({ election: 1, sequence: 1 }, { unique: true });
 voteSchema.index({ voter: 1 });
 
+// Votes are append-only. The app never deletes or rewrites one: these hooks
+// stop a bug (or a careless script that goes through the model) from doing it.
+// Only the blockchain bookkeeping fields of a saved vote may change, through
+// document.save(). Someone with direct access to the database can still remove
+// rows, which is why the admin panel compares the database with the blockchain.
+const BLOCKED_QUERIES = [
+  'deleteOne',
+  'deleteMany',
+  'findOneAndDelete',
+  'findOneAndReplace',
+  'findOneAndUpdate',
+  'replaceOne',
+  'updateOne',
+  'updateMany',
+];
+
+BLOCKED_QUERIES.forEach((operation) => {
+  voteSchema.pre(operation, { document: false, query: true }, function block() {
+    throw new Error(`Votes are append-only: ${operation} is not allowed`);
+  });
+});
+
+voteSchema.pre('deleteOne', { document: true, query: false }, function blockDocument() {
+  throw new Error('Votes are append-only: a vote cannot be deleted');
+});
+
 const Vote = mongoose.model('Vote', voteSchema);
 
 module.exports = { Vote, GENESIS_HASH };

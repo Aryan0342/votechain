@@ -1843,7 +1843,7 @@ a.feature-card:hover {
   overflow-wrap: anywhere;
 }
 
-/* Vote ledger (purple accent, hash UI) */
+/* Vote ledger (teal accent, hash UI) */
 .ledger-status {
   display: flex;
   align-items: center;
@@ -2486,4 +2486,25 @@ input[type='time'].field-input::-webkit-calendar-picker-indicator:hover {
   padding: 3px;
   border-radius: 12px;
   background: #f3f6fc;
+}
+
+/* A little more room for rows that carry a picture */
+.table-roomy td {
+  padding-top: var(--space-3);
+  padding-bottom: var(--space-3);
+}
+
+/* A <fieldset> used only to disable a whole form while it saves */
+.form-fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.form-fieldset:disabled {
+  opacity: 0.7;
 }

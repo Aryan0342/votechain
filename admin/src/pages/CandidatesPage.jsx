@@ -10,6 +10,7 @@ import {
   EmptyState,
   ErrorAlert,
   Field,
+  FilterChips,
   Icon,
   IconButton,
   Loading,
@@ -17,7 +18,6 @@ import {
   Pagination,
   SearchField,
   StatCard,
-  StatusBadge,
 } from '../components/ui';
 import { candidateLockReason, candidateRemoveReason } from '../utils/electionRules';
 import { formatNumber } from '../utils/format';
@@ -30,6 +30,7 @@ export default function CandidatesPage() {
   const [elections, setElections] = useState(null);
   const [error, setError] = useState(null);
   const [search, setSearch] = useState('');
+  const [lockFilter, setLockFilter] = useState('all');
   const [page, setPage] = useState(1);
   const [drawer, setDrawer] = useState(null);
   const [removing, setRemoving] = useState(null);
@@ -41,7 +42,7 @@ export default function CandidatesPage() {
       .catch(setError);
   }, []);
 
-  useEffect(() => setPage(1), [electionFilter, search]);
+  useEffect(() => setPage(1), [electionFilter, search, lockFilter]);
 
   /** Swaps in an election returned by a candidate mutation. */
   const replaceElection = (saved) =>
@@ -62,10 +63,13 @@ export default function CandidatesPage() {
   const visible = rows.filter(
     ({ candidate, election }) =>
       (electionFilter === 'all' || election._id === electionFilter) &&
+      (lockFilter === 'all' ||
+        (lockFilter === 'locked') === Boolean(candidateLockReason(election))) &&
       (!term ||
         candidate.name.toLowerCase().includes(term) ||
         (candidate.party || '').toLowerCase().includes(term) ||
-        (candidate.symbol || '').toLowerCase().includes(term)),
+        (candidate.symbol || '').toLowerCase().includes(term) ||
+        election.title.toLowerCase().includes(term)),
   );
   const totalPages = Math.max(1, Math.ceil(visible.length / PAGE_SIZE));
   const pageRows = visible.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
@@ -138,9 +142,19 @@ export default function CandidatesPage() {
               </option>
             ))}
           </Field>
+          <FilterChips
+            label="Filter by status"
+            value={lockFilter}
+            onChange={setLockFilter}
+            options={[
+              { value: 'all', label: 'All' },
+              { value: 'editable', label: 'Editable' },
+              { value: 'locked', label: 'Locked' },
+            ]}
+          />
           <div className="spacer" />
           <SearchField
-            placeholder="Search candidates or party…"
+            placeholder="Search name, party, symbol or election…"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             aria-label="Search candidates"
@@ -149,14 +163,27 @@ export default function CandidatesPage() {
 
         {!elections && !error && <Loading />}
         {elections && visible.length === 0 && (
-          <EmptyState icon="person_search" title={rows.length ? 'No candidates match' : 'No candidates yet'}>
-            {rows.length ? 'Try another election or search.' : 'Add candidates to a draft or upcoming election.'}
+          <EmptyState
+            icon="person_search"
+            title={
+              rows.length === 0
+                ? 'No candidates yet'
+                : selectedElection && !term && lockFilter === 'all'
+                  ? 'No candidates in this election yet'
+                  : 'No candidates match'
+            }
+          >
+            {rows.length === 0
+              ? 'Add candidates to a draft or upcoming election.'
+              : selectedElection && !term && lockFilter === 'all'
+                ? 'Use Add Candidate to put the first one on the ballot.'
+                : 'Try another election, status or search.'}
           </EmptyState>
         )}
         {pageRows.length > 0 && (
           <>
             <div className="table-wrap">
-              <table className="table">
+              <table className="table table-roomy">
                 <thead>
                   <tr>
                     <th>Candidate</th>
@@ -174,7 +201,7 @@ export default function CandidatesPage() {
                       <tr key={candidate._id}>
                         <td style={{ minWidth: 200 }}>
                           <div className="cell-main">
-                            <Avatar name={candidate.name} size={38} image={candidate.symbolImage} />
+                            <Avatar name={candidate.name} size={44} image={candidate.symbolImage} />
                             <div style={{ minWidth: 0 }}>
                               <div className="cell-title">{candidate.name}</div>
                               <div className="cell-sub">
@@ -194,10 +221,13 @@ export default function CandidatesPage() {
                           </span>
                         </td>
                         <td>
-                          <StatusBadge status={election.phase} />
-                          {lockReason && (
-                            <div className="cell-sub">{lockReason}</div>
-                          )}
+                          <span
+                            className={`badge badge-${lockReason ? 'muted' : 'success'}`}
+                            title={lockReason || 'Can still be edited'}
+                          >
+                            {lockReason ? 'Locked' : 'Editable'}
+                          </span>
+                          <div className="cell-sub">{election.phase}</div>
                         </td>
                         <td className="actions">
                           <IconButton

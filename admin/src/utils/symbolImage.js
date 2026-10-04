@@ -1,5 +1,6 @@
 const MAX_SIDE = 256;
 const MAX_CHARS = 120000;
+const MAX_FILE_BYTES = 5 * 1024 * 1024;
 
 function loadImage(file) {
   return new Promise((resolve, reject) => {
@@ -27,6 +28,9 @@ function loadImage(file) {
 export async function fileToSymbolImage(file) {
   if (!file || !file.type.startsWith('image/')) {
     throw new Error('Choose a picture (PNG, JPG, WebP or SVG).');
+  }
+  if (file.size > MAX_FILE_BYTES) {
+    throw new Error('That picture is larger than 5 MB. Choose a smaller one.');
   }
 
   const image = await loadImage(file);

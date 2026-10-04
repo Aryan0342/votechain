@@ -21,7 +21,7 @@ import {
   StatusBadge,
 } from '../components/ui';
 import { candidateLockReason, candidateRemoveReason, STARTED_PHASES } from '../utils/electionRules';
-import { formatDateTime, formatNumber, fromLocalInput, toLocalInput } from '../utils/format';
+import { formatDateTime, formatNumber, fromLocalInput, toLocalInput, plural } from '../utils/format';
 
 function ElectionForm({ election, onSaved, submitLabel }) {
   const [form, setForm] = useState(() => {
@@ -247,7 +247,7 @@ export default function ElectionDetailPage() {
     return (
       <>
         <PageHeader
-          title="Create Election"
+          title="Create election"
           subtitle="Elections start as drafts. Add candidates, then publish."
           back={{ to: '/elections', label: 'Election Management' }}
         />
@@ -290,7 +290,7 @@ export default function ElectionDetailPage() {
             {election.phase !== 'draft' && (
               <>
                 <Icon name="how_to_vote" />
-                <strong>{formatNumber(election.votesCast)} votes</strong>
+                <strong>{plural(election.votesCast, 'vote')}</strong>
               </>
             )}
           </>
@@ -328,8 +328,13 @@ export default function ElectionDetailPage() {
             actions={
               !lockReason && (
                 <div className="row" style={{ gap: 8, flexWrap: 'nowrap' }}>
-                  <Button variant="secondary" icon="group_add" onClick={() => setExistingOpen(true)}>
-                    Add existing
+                  <Button
+                    variant="secondary"
+                    icon="group_add"
+                    title="Reuse candidates from another election"
+                    onClick={() => setExistingOpen(true)}
+                  >
+                    Use existing
                   </Button>
                   <Button variant="tonal" icon="person_add" onClick={() => setCandidateDrawer({})}>
                     Add candidate

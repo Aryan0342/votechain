@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { electionApi } from '../api/endpoints';
-import { formatNumber } from '../utils/format';
+import { formatNumber, plural } from '../utils/format';
 import { playVoteSound, readSoundPreference, saveSoundPreference, unlockSound } from '../utils/voteSound';
 import { Button, Card, EmptyState, ErrorAlert, IconButton, Loading, ProgressBar } from './ui';
 
@@ -105,8 +105,15 @@ export default function ElectionResults({ electionId }) {
         label={soundOn ? 'Mute new-vote sound' : 'Play a sound for new votes'}
         onClick={toggleSound}
       />
-      <Button variant="secondary" size="sm" icon="refresh" loading={loading} onClick={() => load()}>
-        Re-verify
+      <Button
+        variant="secondary"
+        size="sm"
+        icon="refresh"
+        loading={loading}
+        title="Re-check the tally and the vote ledger integrity"
+        onClick={() => load()}
+      >
+        Verify integrity
       </Button>
     </div>
   );
@@ -117,7 +124,7 @@ export default function ElectionResults({ electionId }) {
     <>
       <Card
         title="Results"
-        subtitle={results ? `${formatNumber(results.totalVotes)} votes cast · updates automatically` : 'Live tally'}
+        subtitle={results ? `${plural(results.totalVotes, 'vote')} cast · updates automatically` : 'Live tally'}
         actions={refresh}
       >
         <ErrorAlert error={error} />
@@ -141,7 +148,9 @@ export default function ElectionResults({ electionId }) {
                   </span>
                   <span className="bar-value" key={`${candidate.candidateId}-${candidate.votes}`}>
                     {formatNumber(candidate.votes)}
-                    <small>{candidate.percentage}%</small>
+                    <small>
+                      {candidate.votes === 1 ? ' vote' : ' votes'} · {candidate.percentage}%
+                    </small>
                   </span>
                 </div>
                 <ProgressBar

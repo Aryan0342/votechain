@@ -18,7 +18,7 @@ import '../widgets/election_card.dart';
 import '../../../../l10n/l10n.dart';
 
 /// Available Elections — searchable, filterable list for verified voters.
-class ElectionsListPage extends ConsumerWidget {
+class ElectionsListPage extends ConsumerStatefulWidget {
   const ElectionsListPage({
     super.key,
     this.initialFilter = ElectionListFilter.all,
@@ -27,12 +27,23 @@ class ElectionsListPage extends ConsumerWidget {
   final ElectionListFilter initialFilter;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<ElectionsListPage> createState() => _ElectionsListPageState();
+}
+
+class _ElectionsListPageState extends ConsumerState<ElectionsListPage> {
+  /// The filter the page was opened with (`?filter=ended`). Fixed for the life
+  /// of the page: opening an election changes the URL (the query is gone) and
+  /// rebuilds this page with the default filter, which used to reset the
+  /// chosen filter when the voter came back.
+  late final ElectionListFilter _filterKey = widget.initialFilter;
+
+  @override
+  Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    final query = ref.watch(electionListQueryProvider(initialFilter));
+    final query = ref.watch(electionListQueryProvider(_filterKey));
     final queryController =
-        ref.read(electionListQueryProvider(initialFilter).notifier);
-    final elections = ref.watch(filteredElectionsProvider(initialFilter));
+        ref.read(electionListQueryProvider(_filterKey).notifier);
+    final elections = ref.watch(filteredElectionsProvider(_filterKey));
     final now = ref.watch(clockProvider)();
 
     Future<void> refresh() async {
@@ -141,22 +152,58 @@ class ElectionsListPage extends ConsumerWidget {
       key: ValueKey(election.id),
       election: election,
       now: now,
-      onOpenDetails: () => context.go(ElectionsRoutes.details(election.id)),
-      onViewReceipt: () => context.go(ElectionsRoutes.receipt(election.id)),
-      onViewResults: () => context.go(ElectionsRoutes.results(election.id)),
+      onOpenDetails: () => context.push(ElectionsRoutes.details(election.id)),
+      onViewReceipt: () => context.push(ElectionsRoutes.receipt(election.id)),
+      onViewResults: () => context.push(ElectionsRoutes.results(election.id)),
     );
   }
 }
 
-class _FilterChips extends StatelessWidget {
+class _FilterChips extends StatefulWidget {
   const _FilterChips({required this.selected, required this.onSelected});
 
   final ElectionListFilter selected;
   final ValueChanged<ElectionListFilter> onSelected;
 
   @override
+  State<_FilterChips> createState() => _FilterChipsState();
+}
+
+class _FilterChipsState extends State<_FilterChips> {
+  final _keys = {
+    for (final filter in ElectionListFilter.values) filter: GlobalKey(),
+  };
+
+  @override
+  void initState() {
+    super.initState();
+    _showSelected();
+  }
+
+  @override
+  void didUpdateWidget(_FilterChips oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.selected != widget.selected) _showSelected();
+  }
+
+  /// The row scrolls sideways; bring the chosen chip (for example "Ended",
+  /// the last one) into view instead of leaving it off-screen.
+  void _showSelected() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final context = _keys[widget.selected]?.currentContext;
+      if (context == null || !mounted) return;
+      Scrollable.ensureVisible(
+        context,
+        duration: const Duration(milliseconds: 250),
+        alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+      );
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+    final selected = widget.selected;
 
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
@@ -164,10 +211,11 @@ class _FilterChips extends StatelessWidget {
         children: [
           for (final filter in ElectionListFilter.values) ...[
             ChoiceChip(
+              key: _keys[filter],
               label: Text(filter.label(context.l10n)),
               selected: filter == selected,
               showCheckmark: false,
-              onSelected: (_) => onSelected(filter),
+              onSelected: (_) => widget.onSelected(filter),
               shape: const RoundedRectangleBorder(
                 borderRadius: AppRadius.pillBorder,
               ),

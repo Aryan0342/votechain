@@ -173,7 +173,6 @@ class _ResultRow extends StatelessWidget {
             color: color,
             backgroundColor: AppColors.surfaceContainerHigh,
             semanticsLabel: context.l10n.resultsShare(result.name),
-            semanticsValue: ElectionFormatters.percentage(result.percentage),
           ),
         ),
       ],

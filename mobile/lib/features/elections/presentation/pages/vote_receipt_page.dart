@@ -1,5 +1,7 @@
 // Stitch: vote-receipt.png
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -27,7 +29,7 @@ import '../../../../theme/app_typography.dart';
 
 /// Digital Vote Receipt — proof that the ballot was recorded on the
 /// VoteChain ledger, with a link to verify the Ethereum transaction.
-class VoteReceiptPage extends ConsumerWidget {
+class VoteReceiptPage extends ConsumerStatefulWidget {
   const VoteReceiptPage({
     super.key,
     required this.electionId,
@@ -40,10 +42,56 @@ class VoteReceiptPage extends ConsumerWidget {
   final VoteReceipt? initialReceipt;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final receipt = initialReceipt != null
-        ? AsyncValue.data(initialReceipt!)
-        : ref.watch(voteReceiptProvider(electionId));
+  ConsumerState<VoteReceiptPage> createState() => _VoteReceiptPageState();
+}
+
+class _VoteReceiptPageState extends ConsumerState<VoteReceiptPage> {
+  /// While the vote is still being written to the blockchain the receipt is
+  /// re-fetched every few seconds, so the transaction link appears by itself.
+  static const _refreshEvery = Duration(seconds: 8);
+  static const _maxRefreshes = 45;
+
+  late VoteReceipt? _receipt = widget.initialReceipt;
+  Timer? _timer;
+  int _refreshes = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _timer = Timer.periodic(_refreshEvery, (_) => _refresh());
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _refresh() async {
+    final current = _receipt ??
+        ref.read(voteReceiptProvider(widget.electionId)).valueOrNull;
+    if (current == null) return;
+
+    if (current.txHash != null || ++_refreshes > _maxRefreshes) {
+      _timer?.cancel();
+      return;
+    }
+
+    try {
+      final latest = await ref
+          .read(electionRepositoryProvider)
+          .getMyReceipt(widget.electionId);
+      if (mounted) setState(() => _receipt = latest);
+    } catch (_) {
+      // A missed refresh is fine; the next one tries again.
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final receipt = _receipt != null
+        ? AsyncValue.data(_receipt!)
+        : ref.watch(voteReceiptProvider(widget.electionId));
 
     return Scaffold(
       appBar: VoteChainAppBar(
@@ -52,7 +100,8 @@ class VoteReceiptPage extends ConsumerWidget {
         loading: () => const VoteChainLoadingView(),
         error: (error, _) => VoteChainMessageView.error(
           message: error.toString(),
-          onAction: () => ref.invalidate(voteReceiptProvider(electionId)),
+          onAction: () =>
+              ref.invalidate(voteReceiptProvider(widget.electionId)),
         ),
         data: (data) => _ReceiptBody(receipt: data),
       ),

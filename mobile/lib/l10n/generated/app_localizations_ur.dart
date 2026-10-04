@@ -393,13 +393,13 @@ class AppLocalizationsUr extends AppLocalizations {
   String get homeCheckEligible => 'ووٹ دینے کے اہل';
 
   @override
-  String get homeStatActive => 'جاری';
+  String get homeStatActive => 'جاری انتخابات';
 
   @override
-  String get homeStatUpcoming => 'آنے والے';
+  String get homeStatUpcoming => 'آنے والے انتخابات';
 
   @override
-  String get homeStatVoted => 'ووٹ دیے';
+  String get homeStatVoted => 'جن میں آپ نے ووٹ دیا';
 
   @override
   String get electionsTitle => 'انتخابات';
@@ -1334,4 +1334,19 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get exitConfirm => 'باہر نکلیں';
+
+  @override
+  String get homeLiveTitle => 'اس وقت لائیو انتخابات';
+
+  @override
+  String get homeLiveBadge => 'لائیو';
+
+  @override
+  String get homeLiveVoteNow => 'ابھی ووٹ دیں';
+
+  @override
+  String get homeLiveVoted => 'آپ ووٹ دے چکے ہیں';
+
+  @override
+  String get filterVoted => 'ووٹ دیے';
 }

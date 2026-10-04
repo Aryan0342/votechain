@@ -58,7 +58,7 @@ void main() {
       );
       expect(
         localizeMessage(ur, 'You have already voted in this election'),
-        'آپ اس انتخاب میں پہلے ہی ووٹ دے چکے ہیں۔',
+        'آپ اس انتخاب میں پہلے ہی ووٹ ڈال چکے ہیں۔',
       );
       expect(
         localizeMessage(ur, 'Passwords do not match.'),

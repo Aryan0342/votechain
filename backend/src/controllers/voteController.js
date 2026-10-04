@@ -61,6 +61,18 @@ const voteController = {
   }),
 
   /**
+   * POST /api/v1/elections/:id/blockchain/restore (admin)
+   */
+  restoreFromBlockchain: asyncHandler(async (req, res) => {
+    const summary = await voteService.restoreFromBlockchain(req.params.id);
+
+    return sendSuccess(res, {
+      message: summary.message,
+      data: { summary },
+    });
+  }),
+
+  /**
    * GET /api/v1/blockchain/status (admin)
    */
   getBlockchainStatus: asyncHandler(async (_req, res) => {

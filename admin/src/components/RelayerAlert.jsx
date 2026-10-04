@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { blockchainApi } from '../api/endpoints';
+import { formatNumber } from '../utils/format';
 import { Icon } from './ui';
 
 const REFRESH_MS = 60 * 1000;
@@ -51,9 +53,28 @@ export default function RelayerAlert() {
     );
   }
 
-  if (problems.length === 0) return null;
+  const lost = status.integrity?.issues || [];
+
+  if (problems.length === 0 && lost.length === 0) return null;
 
   return (
+    <>
+      {lost.length > 0 && (
+        <div className="alert alert-error" role="alert">
+          <Icon name="gpp_maybe" />
+          <div>
+            <strong>Votes are missing from the database.</strong> The blockchain still has them:
+            {lost.map((issue) => (
+              <div key={issue.electionId}>
+                <Link to={`/elections/${issue.electionId}#results`}>{issue.title}</Link>: blockchain{' '}
+                {formatNumber(issue.onChain)}, database {formatNumber(issue.inDatabase)} (
+                {issue.missing} missing). Open the election and use “Restore votes from blockchain”.
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+      {problems.length > 0 && (
     <div className="alert alert-warning" role="alert">
       <Icon name="warning" />
       <div>
@@ -65,5 +86,7 @@ export default function RelayerAlert() {
         )}
       </div>
     </div>
+      )}
+    </>
   );
 }

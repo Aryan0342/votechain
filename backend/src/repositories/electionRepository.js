@@ -48,6 +48,10 @@ class ElectionRepository {
   /**
    * @returns {Promise<import('mongoose').Document[]>}
    */
+  async findPublished() {
+    return Election.find({ status: { $in: ['published', 'closed'] } }).select('title status');
+  }
+
   async findAllForStats() {
     return Election.find().select('status startDate endDate');
   }

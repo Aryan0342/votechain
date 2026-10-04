@@ -1358,4 +1358,101 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get electionsHeadingVoted => 'جن میں آپ نے ووٹ دیا';
+
+  @override
+  String get resultsOfficial => 'سرکاری نتائج';
+
+  @override
+  String get resultsEnded => 'ختم';
+
+  @override
+  String get resultsInProgress => 'جاری';
+
+  @override
+  String get resultsWinner => 'فاتح';
+
+  @override
+  String get resultsLeading => 'آگے';
+
+  @override
+  String get resultsUncontested => 'بلا مقابلہ';
+
+  @override
+  String get resultsTied => 'انتخاب برابر رہا';
+
+  @override
+  String get resultsTiedBody => 'ان امیدواروں کو برابر ووٹ ملے۔';
+
+  @override
+  String get resultsNoVotesTitle => 'کوئی ووٹ نہیں ڈالا گیا';
+
+  @override
+  String get resultsNoVotesBody => 'یہ انتخاب بغیر کسی ووٹ کے ختم ہوا۔';
+
+  @override
+  String get resultsYourVote => 'آپ کا ووٹ';
+
+  @override
+  String get resultsYouVotedFor => 'آپ نے اس امیدوار کو ووٹ دیا';
+
+  @override
+  String get resultsStatTotal => 'کل ووٹ';
+
+  @override
+  String get resultsStatMargin => 'جیت کا فرق';
+
+  @override
+  String get resultsStatEnded => 'اختتام';
+
+  @override
+  String get resultsStatCandidates => 'امیدوار';
+
+  @override
+  String get resultsRanking => 'درجہ بندی';
+
+  @override
+  String get resultsComparison => 'آمنے سامنے';
+
+  @override
+  String get resultsVerifiedTitle => 'بلاک چین پر تصدیق شدہ';
+
+  @override
+  String get resultsVerifiedBody =>
+      'آپ کا ووٹ آزادانہ طور پر چیک کیا جا سکتا ہے۔';
+
+  @override
+  String get resultsVerifiedAction => 'اپنے ووٹ کا ریکارڈ دیکھیں';
+
+  @override
+  String get resultsCopy => 'نتیجے کا خلاصہ کاپی کریں';
+
+  @override
+  String get resultsCopied => 'نتیجے کا خلاصہ کاپی ہو گیا';
+
+  @override
+  String resultsRowSemantics(
+      String name, int rank, String votes, String percent) {
+    return '$name، درجہ $rank، $votes، $percent';
+  }
+
+  @override
+  String resultsMarginVotes(int count) {
+    return '+$count ووٹ';
+  }
+
+  @override
+  String resultsSummary(
+      String title, String winner, String percent, String votes, int total) {
+    return 'ووٹ چین کا نتیجہ: $title\nفاتح: $winner ($percent، $votes)\nکل ووٹ: $total';
+  }
+
+  @override
+  String resultsSummaryTie(String title, int total) {
+    return 'ووٹ چین کا نتیجہ: $title\nانتخاب برابر رہا۔\nکل ووٹ: $total';
+  }
+
+  @override
+  String resultsSummaryNone(String title) {
+    return 'ووٹ چین کا نتیجہ: $title\nکوئی ووٹ نہیں ڈالا گیا۔';
+  }
 }

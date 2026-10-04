@@ -382,13 +382,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeCheckEligible => 'Eligible to vote';
 
   @override
-  String get homeStatActive => 'Active';
+  String get homeStatActive => 'Active Elections';
 
   @override
-  String get homeStatUpcoming => 'Upcoming';
+  String get homeStatUpcoming => 'Upcoming Elections';
 
   @override
-  String get homeStatVoted => 'Voted';
+  String get homeStatVoted => 'Elections You Voted In';
 
   @override
   String get electionsTitle => 'Elections';
@@ -1321,4 +1321,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get exitConfirm => 'Exit';
+
+  @override
+  String get homeLiveTitle => 'Live Elections Right Now';
+
+  @override
+  String get homeLiveBadge => 'LIVE';
+
+  @override
+  String get homeLiveVoteNow => 'Vote now';
+
+  @override
+  String get homeLiveVoted => 'You have voted';
+
+  @override
+  String get filterVoted => 'Voted';
 }

@@ -161,9 +161,9 @@
   "homeCheckIdentity": "Identity verified",
   "homeCheckFace": "Face registered",
   "homeCheckEligible": "Eligible to vote",
-  "homeStatActive": "Active",
-  "homeStatUpcoming": "Upcoming",
-  "homeStatVoted": "Voted",
+  "homeStatActive": "Active Elections",
+  "homeStatUpcoming": "Upcoming Elections",
+  "homeStatVoted": "Elections You Voted In",
   "electionsTitle": "Elections",
   "electionsAvailable": "Available Elections",
   "electionsSearchHint": "Search elections or candidates…",
@@ -564,5 +564,10 @@
   "exitTitle": "Exit VoteChain?",
   "exitMessage": "Do you want to close the app?",
   "exitStay": "Stay",
-  "exitConfirm": "Exit"
+  "exitConfirm": "Exit",
+  "homeLiveTitle": "Live Elections Right Now",
+  "homeLiveBadge": "LIVE",
+  "homeLiveVoteNow": "Vote now",
+  "homeLiveVoted": "You have voted",
+  "filterVoted": "Voted"
 }

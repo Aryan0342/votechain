@@ -6,6 +6,7 @@ enum ElectionListFilter {
   all,
   active,
   upcoming,
+  voted,
   ended;
 
   /// The chip text in the voter's language.
@@ -17,6 +18,8 @@ enum ElectionListFilter {
         return l10n.filterActive;
       case ElectionListFilter.upcoming:
         return l10n.filterUpcoming;
+      case ElectionListFilter.voted:
+        return l10n.filterVoted;
       case ElectionListFilter.ended:
         return l10n.filterEnded;
     }
@@ -37,6 +40,8 @@ enum ElectionListFilter {
         return election.phase == ElectionPhase.active;
       case ElectionListFilter.upcoming:
         return election.phase == ElectionPhase.upcoming;
+      case ElectionListFilter.voted:
+        return election.hasVoted;
       case ElectionListFilter.ended:
         return election.phase.isFinished;
     }

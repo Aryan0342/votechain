@@ -45,7 +45,7 @@ class VotedBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return VoteChainStatusBadge(
-      label: context.l10n.homeStatVoted,
+      label: context.l10n.filterVoted,
       color: AppColors.brandSecondary,
       icon: AppIcons.checkCircleFilled,
     );

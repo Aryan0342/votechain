@@ -803,19 +803,19 @@ abstract class AppLocalizations {
   /// No description provided for @homeStatActive.
   ///
   /// In en, this message translates to:
-  /// **'Active'**
+  /// **'Active Elections'**
   String get homeStatActive;
 
   /// No description provided for @homeStatUpcoming.
   ///
   /// In en, this message translates to:
-  /// **'Upcoming'**
+  /// **'Upcoming Elections'**
   String get homeStatUpcoming;
 
   /// No description provided for @homeStatVoted.
   ///
   /// In en, this message translates to:
-  /// **'Voted'**
+  /// **'Elections You Voted In'**
   String get homeStatVoted;
 
   /// No description provided for @electionsTitle.
@@ -2473,6 +2473,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Exit'**
   String get exitConfirm;
+
+  /// No description provided for @homeLiveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Live Elections Right Now'**
+  String get homeLiveTitle;
+
+  /// No description provided for @homeLiveBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'LIVE'**
+  String get homeLiveBadge;
+
+  /// No description provided for @homeLiveVoteNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Vote now'**
+  String get homeLiveVoteNow;
+
+  /// No description provided for @homeLiveVoted.
+  ///
+  /// In en, this message translates to:
+  /// **'You have voted'**
+  String get homeLiveVoted;
+
+  /// No description provided for @filterVoted.
+  ///
+  /// In en, this message translates to:
+  /// **'Voted'**
+  String get filterVoted;
 }
 
 class _AppLocalizationsDelegate

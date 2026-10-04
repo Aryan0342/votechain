@@ -195,7 +195,8 @@ class _FilterChipsState extends State<_FilterChips> {
       Scrollable.ensureVisible(
         context,
         duration: const Duration(milliseconds: 250),
-        alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+        // Centred, so it works the same left-to-right and right-to-left.
+        alignment: 0.5,
       );
     });
   }

@@ -1345,4 +1345,108 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get electionsHeadingVoted => 'Elections You Voted In';
+
+  @override
+  String get resultsOfficial => 'Official Results';
+
+  @override
+  String get resultsEnded => 'Ended';
+
+  @override
+  String get resultsInProgress => 'In progress';
+
+  @override
+  String get resultsWinner => 'Winner';
+
+  @override
+  String get resultsLeading => 'Leading';
+
+  @override
+  String get resultsUncontested => 'Uncontested';
+
+  @override
+  String get resultsTied => 'Election tied';
+
+  @override
+  String get resultsTiedBody =>
+      'These candidates received the same number of votes.';
+
+  @override
+  String get resultsNoVotesTitle => 'No votes were cast';
+
+  @override
+  String get resultsNoVotesBody =>
+      'This election ended without any recorded votes.';
+
+  @override
+  String get resultsYourVote => 'Your vote';
+
+  @override
+  String get resultsYouVotedFor => 'You voted for this candidate';
+
+  @override
+  String get resultsStatTotal => 'Total votes';
+
+  @override
+  String get resultsStatMargin => 'Winner margin';
+
+  @override
+  String get resultsStatEnded => 'Ended on';
+
+  @override
+  String get resultsStatCandidates => 'Candidates';
+
+  @override
+  String get resultsRanking => 'Ranked results';
+
+  @override
+  String get resultsComparison => 'Head to head';
+
+  @override
+  String get resultsVerifiedTitle => 'Verified on blockchain';
+
+  @override
+  String get resultsVerifiedBody => 'Your vote can be checked independently.';
+
+  @override
+  String get resultsVerifiedAction => 'View your vote record';
+
+  @override
+  String get resultsCopy => 'Copy result summary';
+
+  @override
+  String get resultsCopied => 'Result summary copied';
+
+  @override
+  String resultsRowSemantics(
+      String name, int rank, String votes, String percent) {
+    return '$name, rank $rank, $votes, $percent';
+  }
+
+  @override
+  String resultsMarginVotes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count votes',
+      one: '1 vote',
+    );
+    return '+$_temp0';
+  }
+
+  @override
+  String resultsSummary(
+      String title, String winner, String percent, String votes, int total) {
+    return 'VoteChain result: $title\nWinner: $winner ($percent, $votes)\nTotal votes: $total';
+  }
+
+  @override
+  String resultsSummaryTie(String title, int total) {
+    return 'VoteChain result: $title\nThe election ended in a tie.\nTotal votes: $total';
+  }
+
+  @override
+  String resultsSummaryNone(String title) {
+    return 'VoteChain result: $title\nNo votes were cast.';
+  }
 }

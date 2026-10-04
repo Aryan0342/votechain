@@ -572,5 +572,92 @@
   "filterVoted": "Voted",
   "electionsHeadingActive": "Active Elections",
   "electionsHeadingUpcoming": "Upcoming Elections",
-  "electionsHeadingVoted": "Elections You Voted In"
+  "electionsHeadingVoted": "Elections You Voted In",
+  "resultsOfficial": "Official Results",
+  "resultsEnded": "Ended",
+  "resultsInProgress": "In progress",
+  "resultsWinner": "Winner",
+  "resultsLeading": "Leading",
+  "resultsUncontested": "Uncontested",
+  "resultsTied": "Election tied",
+  "resultsTiedBody": "These candidates received the same number of votes.",
+  "resultsNoVotesTitle": "No votes were cast",
+  "resultsNoVotesBody": "This election ended without any recorded votes.",
+  "resultsYourVote": "Your vote",
+  "resultsYouVotedFor": "You voted for this candidate",
+  "resultsStatTotal": "Total votes",
+  "resultsStatMargin": "Winner margin",
+  "resultsStatEnded": "Ended on",
+  "resultsStatCandidates": "Candidates",
+  "resultsRanking": "Ranked results",
+  "resultsComparison": "Head to head",
+  "resultsVerifiedTitle": "Verified on blockchain",
+  "resultsVerifiedBody": "Your vote can be checked independently.",
+  "resultsVerifiedAction": "View your vote record",
+  "resultsCopy": "Copy result summary",
+  "resultsCopied": "Result summary copied",
+  "resultsRowSemantics": "{name}, rank {rank}, {votes}, {percent}",
+  "@resultsRowSemantics": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "rank": {
+        "type": "int"
+      },
+      "votes": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "resultsMarginVotes": "+{count, plural, =1{1 vote} other{{count} votes}}",
+  "@resultsMarginVotes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "resultsSummary": "VoteChain result: {title}\nWinner: {winner} ({percent}, {votes})\nTotal votes: {total}",
+  "@resultsSummary": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "winner": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "String"
+      },
+      "votes": {
+        "type": "String"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "resultsSummaryTie": "VoteChain result: {title}\nThe election ended in a tie.\nTotal votes: {total}",
+  "@resultsSummaryTie": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "resultsSummaryNone": "VoteChain result: {title}\nNo votes were cast.",
+  "@resultsSummaryNone": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  }
 }

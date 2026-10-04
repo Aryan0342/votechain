@@ -2521,6 +2521,176 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Elections You Voted In'**
   String get electionsHeadingVoted;
+
+  /// No description provided for @resultsOfficial.
+  ///
+  /// In en, this message translates to:
+  /// **'Official Results'**
+  String get resultsOfficial;
+
+  /// No description provided for @resultsEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'Ended'**
+  String get resultsEnded;
+
+  /// No description provided for @resultsInProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'In progress'**
+  String get resultsInProgress;
+
+  /// No description provided for @resultsWinner.
+  ///
+  /// In en, this message translates to:
+  /// **'Winner'**
+  String get resultsWinner;
+
+  /// No description provided for @resultsLeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Leading'**
+  String get resultsLeading;
+
+  /// No description provided for @resultsUncontested.
+  ///
+  /// In en, this message translates to:
+  /// **'Uncontested'**
+  String get resultsUncontested;
+
+  /// No description provided for @resultsTied.
+  ///
+  /// In en, this message translates to:
+  /// **'Election tied'**
+  String get resultsTied;
+
+  /// No description provided for @resultsTiedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'These candidates received the same number of votes.'**
+  String get resultsTiedBody;
+
+  /// No description provided for @resultsNoVotesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No votes were cast'**
+  String get resultsNoVotesTitle;
+
+  /// No description provided for @resultsNoVotesBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This election ended without any recorded votes.'**
+  String get resultsNoVotesBody;
+
+  /// No description provided for @resultsYourVote.
+  ///
+  /// In en, this message translates to:
+  /// **'Your vote'**
+  String get resultsYourVote;
+
+  /// No description provided for @resultsYouVotedFor.
+  ///
+  /// In en, this message translates to:
+  /// **'You voted for this candidate'**
+  String get resultsYouVotedFor;
+
+  /// No description provided for @resultsStatTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Total votes'**
+  String get resultsStatTotal;
+
+  /// No description provided for @resultsStatMargin.
+  ///
+  /// In en, this message translates to:
+  /// **'Winner margin'**
+  String get resultsStatMargin;
+
+  /// No description provided for @resultsStatEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'Ended on'**
+  String get resultsStatEnded;
+
+  /// No description provided for @resultsStatCandidates.
+  ///
+  /// In en, this message translates to:
+  /// **'Candidates'**
+  String get resultsStatCandidates;
+
+  /// No description provided for @resultsRanking.
+  ///
+  /// In en, this message translates to:
+  /// **'Ranked results'**
+  String get resultsRanking;
+
+  /// No description provided for @resultsComparison.
+  ///
+  /// In en, this message translates to:
+  /// **'Head to head'**
+  String get resultsComparison;
+
+  /// No description provided for @resultsVerifiedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Verified on blockchain'**
+  String get resultsVerifiedTitle;
+
+  /// No description provided for @resultsVerifiedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your vote can be checked independently.'**
+  String get resultsVerifiedBody;
+
+  /// No description provided for @resultsVerifiedAction.
+  ///
+  /// In en, this message translates to:
+  /// **'View your vote record'**
+  String get resultsVerifiedAction;
+
+  /// No description provided for @resultsCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy result summary'**
+  String get resultsCopy;
+
+  /// No description provided for @resultsCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Result summary copied'**
+  String get resultsCopied;
+
+  /// No description provided for @resultsRowSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, rank {rank}, {votes}, {percent}'**
+  String resultsRowSemantics(
+      String name, int rank, String votes, String percent);
+
+  /// No description provided for @resultsMarginVotes.
+  ///
+  /// In en, this message translates to:
+  /// **'+{count, plural, =1{1 vote} other{{count} votes}}'**
+  String resultsMarginVotes(int count);
+
+  /// No description provided for @resultsSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'VoteChain result: {title}\nWinner: {winner} ({percent}, {votes})\nTotal votes: {total}'**
+  String resultsSummary(
+      String title, String winner, String percent, String votes, int total);
+
+  /// No description provided for @resultsSummaryTie.
+  ///
+  /// In en, this message translates to:
+  /// **'VoteChain result: {title}\nThe election ended in a tie.\nTotal votes: {total}'**
+  String resultsSummaryTie(String title, int total);
+
+  /// No description provided for @resultsSummaryNone.
+  ///
+  /// In en, this message translates to:
+  /// **'VoteChain result: {title}\nNo votes were cast.'**
+  String resultsSummaryNone(String title);
 }
 
 class _AppLocalizationsDelegate

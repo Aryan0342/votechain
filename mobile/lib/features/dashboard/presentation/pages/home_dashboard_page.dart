@@ -108,11 +108,11 @@ class HomeDashboardPage extends ConsumerWidget {
                 ),
               ),
               const SizedBox(height: AppSpacing.lg),
-              _ActiveElectionCard(elections: elections, now: now),
-              const SizedBox(height: AppSpacing.md),
               _IdentityCard(user: user),
               const SizedBox(height: AppSpacing.md),
               _StatsRow(elections: elections),
+              const SizedBox(height: AppSpacing.xl),
+              _LiveElections(elections: elections, now: now),
               const SizedBox(height: AppSpacing.xl),
               Text(
                 context.l10n.homeQuickActions,
@@ -242,41 +242,50 @@ class _StatsRow extends StatelessWidget {
 
   final AsyncValue<List<Election>> elections;
 
+  static void _open(BuildContext context, ElectionListFilter filter) =>
+      context.go(ElectionsRoutes.listLocation(filter: filter));
+
   @override
   Widget build(BuildContext context) {
     final list = elections.valueOrNull;
     String count(bool Function(Election) test) =>
         list == null ? '–' : list.where(test).length.toString();
 
-    return Row(
-      children: [
-        Expanded(
-          child: _StatTile(
-            icon: AppIcons.howToVote,
-            color: AppColors.primaryDisplay,
-            value: count((e) => e.phase == ElectionPhase.active),
-            label: context.l10n.homeStatActive,
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(
+            child: _StatTile(
+              icon: AppIcons.howToVote,
+              color: AppColors.primaryDisplay,
+              value: count((e) => e.phase == ElectionPhase.active),
+              label: context.l10n.homeStatActive,
+              onTap: () => _open(context, ElectionListFilter.active),
+            ),
           ),
-        ),
-        const SizedBox(width: AppSpacing.sm + AppSpacing.xs),
-        Expanded(
-          child: _StatTile(
-            icon: AppIcons.event,
-            color: AppColors.onSecondaryContainer,
-            value: count((e) => e.phase == ElectionPhase.upcoming),
-            label: context.l10n.homeStatUpcoming,
+          const SizedBox(width: AppSpacing.sm + AppSpacing.xs),
+          Expanded(
+            child: _StatTile(
+              icon: AppIcons.event,
+              color: AppColors.onSecondaryContainer,
+              value: count((e) => e.phase == ElectionPhase.upcoming),
+              label: context.l10n.homeStatUpcoming,
+              onTap: () => _open(context, ElectionListFilter.upcoming),
+            ),
           ),
-        ),
-        const SizedBox(width: AppSpacing.sm + AppSpacing.xs),
-        Expanded(
-          child: _StatTile(
-            icon: AppIcons.receiptLong,
-            color: AppColors.tertiaryContainer,
-            value: count((e) => e.hasVoted),
-            label: context.l10n.homeStatVoted,
+          const SizedBox(width: AppSpacing.sm + AppSpacing.xs),
+          Expanded(
+            child: _StatTile(
+              icon: AppIcons.receiptLong,
+              color: AppColors.tertiaryContainer,
+              value: count((e) => e.hasVoted),
+              label: context.l10n.homeStatVoted,
+              onTap: () => _open(context, ElectionListFilter.voted),
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
@@ -287,29 +296,48 @@ class _StatTile extends StatelessWidget {
     required this.color,
     required this.value,
     required this.label,
+    required this.onTap,
   });
 
   final IconData icon;
   final Color color;
   final String value;
   final String label;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
 
     return VoteChainSurfaceCard(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.sm,
-        vertical: AppSpacing.md,
-      ),
-      child: Column(
-        children: [
-          Icon(icon, color: color),
-          const SizedBox(height: AppSpacing.sm),
-          Text(value, style: textTheme.headlineMedium),
-          Text(label, style: textTheme.labelMedium),
-        ],
+      padding: EdgeInsets.zero,
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          borderRadius: AppRadius.cardBorder,
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.sm,
+              vertical: AppSpacing.md,
+            ),
+            child: Column(
+              children: [
+                Icon(icon, color: color),
+                const SizedBox(height: AppSpacing.sm),
+                Text(value, style: textTheme.headlineMedium),
+                const SizedBox(height: AppSpacing.xs),
+                Text(
+                  label,
+                  textAlign: TextAlign.center,
+                  maxLines: 4,
+                  overflow: TextOverflow.ellipsis,
+                  style: textTheme.labelMedium,
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -406,9 +434,10 @@ class _Greeting extends StatelessWidget {
   }
 }
 
-/// The first thing a voter wants: is there an election I can vote in now?
-class _ActiveElectionCard extends StatelessWidget {
-  const _ActiveElectionCard({required this.elections, required this.now});
+/// "Live Elections Right Now": every election open for voting, each as a card
+/// with a blinking LIVE mark. Elections the voter can still vote in come first.
+class _LiveElections extends StatelessWidget {
+  const _LiveElections({required this.elections, required this.now});
 
   final AsyncValue<List<Election>> elections;
   final DateTime now;
@@ -418,32 +447,64 @@ class _ActiveElectionCard extends StatelessWidget {
     final list = elections.valueOrNull;
     if (list == null) return const SizedBox.shrink();
 
-    final active = list.where((e) => e.phase == ElectionPhase.active).toList();
+    final live = list.where((e) => e.phase == ElectionPhase.active).toList()
+      ..sort((a, b) => (a.hasVoted ? 1 : 0).compareTo(b.hasVoted ? 1 : 0));
     final textTheme = Theme.of(context).textTheme;
 
-    if (active.isEmpty) {
-      return VoteChainSurfaceCard(
-        padding: const EdgeInsets.all(AppSpacing.md),
-        child: Row(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
           children: [
-            const Icon(AppIcons.event, color: AppColors.textSecondary),
-            const SizedBox(width: AppSpacing.md),
+            const _LiveDot(),
+            const SizedBox(width: AppSpacing.sm),
             Expanded(
               child: Text(
-                context.l10n.homeNoActive,
-                style: textTheme.bodyMedium?.copyWith(
-                  color: AppColors.onSurfaceVariant,
-                ),
+                context.l10n.homeLiveTitle,
+                style: textTheme.titleLarge,
               ),
             ),
           ],
         ),
-      );
-    }
+        const SizedBox(height: AppSpacing.md),
+        if (live.isEmpty)
+          VoteChainSurfaceCard(
+            padding: const EdgeInsets.all(AppSpacing.md),
+            child: Row(
+              children: [
+                const Icon(AppIcons.event, color: AppColors.textSecondary),
+                const SizedBox(width: AppSpacing.md),
+                Expanded(
+                  child: Text(
+                    context.l10n.homeNoActive,
+                    style: textTheme.bodyMedium?.copyWith(
+                      color: AppColors.onSurfaceVariant,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          )
+        else
+          for (final election in live) ...[
+            _LiveElectionCard(election: election, now: now),
+            const SizedBox(height: AppSpacing.md),
+          ],
+      ],
+    );
+  }
+}
 
-    // An election the voter can still vote in comes first.
-    active.sort((a, b) => (a.hasVoted ? 1 : 0).compareTo(b.hasVoted ? 1 : 0));
-    final election = active.first;
+class _LiveElectionCard extends StatelessWidget {
+  const _LiveElectionCard({required this.election, required this.now});
+
+  final Election election;
+  final DateTime now;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final voted = election.hasVoted;
 
     return VoteChainSurfaceCard(
       color: AppColors.primaryDisplay.withValues(alpha: 0.06),
@@ -457,10 +518,17 @@ class _ActiveElectionCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                VoteChainStatusBadge(
-                  label: context.l10n.homeStatActive,
-                  color: AppColors.primaryDisplay,
-                  icon: AppIcons.howToVote,
+                Row(
+                  children: [
+                    _LiveBadge(label: context.l10n.homeLiveBadge),
+                    const Spacer(),
+                    if (voted)
+                      VoteChainStatusBadge(
+                        label: context.l10n.homeLiveVoted,
+                        color: AppColors.brandSecondary,
+                        icon: AppIcons.checkCircle,
+                      ),
+                  ],
                 ),
                 const SizedBox(height: AppSpacing.sm),
                 ContentText(
@@ -481,7 +549,9 @@ class _ActiveElectionCard extends StatelessWidget {
                   children: [
                     Expanded(
                       child: Text(
-                        context.l10n.homeViewActive,
+                        voted
+                            ? context.l10n.homeViewActive
+                            : context.l10n.homeLiveVoteNow,
                         style: textTheme.labelLarge?.copyWith(
                           color: AppColors.primaryDisplay,
                         ),
@@ -497,6 +567,130 @@ class _ActiveElectionCard extends StatelessWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Pulses between faint and full. Stays still when the phone asks for reduced
+/// motion (and in tests, which would otherwise never settle).
+class _Pulse extends StatefulWidget {
+  const _Pulse({required this.builder});
+
+  final Widget Function(BuildContext context, double value) builder;
+
+  @override
+  State<_Pulse> createState() => _PulseState();
+}
+
+class _PulseState extends State<_Pulse> with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 900),
+    value: 1,
+  );
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _controller
+        ..stop()
+        ..value = 1;
+    } else if (!_controller.isAnimating) {
+      _controller.repeat(reverse: true);
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+        animation: _controller,
+        builder: (context, _) => widget.builder(
+          context,
+          Curves.easeInOut.transform(_controller.value),
+        ),
+      );
+}
+
+class _LiveDot extends StatelessWidget {
+  const _LiveDot();
+
+  @override
+  Widget build(BuildContext context) {
+    return _Pulse(
+      builder: (context, t) => Container(
+        width: 12,
+        height: 12,
+        decoration: BoxDecoration(
+          color: AppColors.primaryDisplay,
+          shape: BoxShape.circle,
+          boxShadow: [
+            BoxShadow(
+              color: AppColors.primaryDisplay.withValues(alpha: 0.6 * t),
+              blurRadius: 10 * t,
+              spreadRadius: 3 * t,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// A red-hot "LIVE" mark: a blinking dot and label.
+class _LiveBadge extends StatelessWidget {
+  const _LiveBadge({required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    const color = AppColors.primaryDisplay;
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.14),
+        borderRadius: AppRadius.pillBorder,
+        border: Border.all(color: color.withValues(alpha: 0.5)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _Pulse(
+            builder: (context, t) => Opacity(
+              opacity: 0.35 + 0.65 * t,
+              child: Container(
+                width: 9,
+                height: 9,
+                decoration: const BoxDecoration(
+                  color: color,
+                  shape: BoxShape.circle,
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(width: 7),
+          _Pulse(
+            builder: (context, t) => Opacity(
+              opacity: 0.55 + 0.45 * t,
+              child: Text(
+                label,
+                style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                      color: color,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: 1.2,
+                    ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

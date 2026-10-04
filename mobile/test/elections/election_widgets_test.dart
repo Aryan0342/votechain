@@ -150,6 +150,30 @@ void main() {
       expect(find.text('City Council'), findsNothing);
     });
 
+    testWidgets('one Back from results returns to the Ended list',
+        (tester) async {
+      await pumpElectionsApp(
+        tester,
+        repository: repository,
+        initialLocation: '${ElectionsRoutes.list}?filter=ended',
+      );
+
+      await tester.tap(find.text('View Results'));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text('Results'), findsOneWidget);
+
+      // The app bar's Back button, once.
+      await tester.tap(find.byTooltip('Back'));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+
+      // Straight back on the list, still filtered to Ended (not Details, not "All").
+      expect(find.text('Available Elections'), findsOneWidget);
+      expect(find.text('Board Election'), findsOneWidget);
+      expect(find.text('City Council'), findsNothing);
+    });
+
     testWidgets('shows API error with retry', (tester) async {
       final failing = _FailingRepository();
       await pumpElectionsApp(
@@ -163,7 +187,7 @@ void main() {
     });
 
     testWidgets('tapping a card opens election details', (tester) async {
-      final router = await pumpElectionsApp(
+      await pumpElectionsApp(
         tester,
         repository: repository,
         initialLocation: ElectionsRoutes.list,
@@ -173,10 +197,7 @@ void main() {
       await tester.pump();
       await tester.pump();
 
-      expect(
-        router.routerDelegate.currentConfiguration.uri.path,
-        ElectionsRoutes.details('a'),
-      );
+      expect(find.text('Election Details'), findsOneWidget);
       expect(find.text('Cast Your Vote'), findsOneWidget);
     });
   });

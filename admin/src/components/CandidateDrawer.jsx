@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { electionApi } from '../api/endpoints';
 import { candidateLockReason } from '../utils/electionRules';
 import { fileToSymbolImage } from '../utils/symbolImage';
@@ -46,7 +46,14 @@ export default function CandidateDrawer({ election, elections, candidate, onClos
   const [saving, setSaving] = useState(false);
   const [imageError, setImageError] = useState('');
   const [discarding, setDiscarding] = useState(false);
+  const [added, setAdded] = useState([]);
   const fileInput = useRef(null);
+  const nameInput = useRef(null);
+
+  // After a candidate is saved the form is empty again: back to the name.
+  useEffect(() => {
+    if (added.length) nameInput.current?.focus();
+  }, [added.length]);
 
   const set = (key) => (event) => setForm({ ...form, [key]: event.target.value });
 
@@ -61,6 +68,7 @@ export default function CandidateDrawer({ election, elections, candidate, onClos
     );
   const canSave = Boolean(name && electionId && !duplicate && !imageError);
   const dirty = JSON.stringify(form) !== JSON.stringify(initial);
+  const justAdded = !candidate && added.length > 0 ? added[added.length - 1] : null;
 
   const requestClose = () => {
     if (saving) return;
@@ -83,10 +91,20 @@ export default function CandidateDrawer({ election, elections, candidate, onClos
     };
 
     try {
-      const { election: saved } = candidate
-        ? await electionApi.updateCandidate(electionId, candidate._id, body)
-        : await electionApi.addCandidate(electionId, body);
-      onSaved(saved);
+      if (candidate) {
+        const { election: saved } = await electionApi.updateCandidate(electionId, candidate._id, body);
+        onSaved(saved);
+        return;
+      }
+
+      // Adding: stay open with an empty form, admins usually enter several in a row.
+      const { election: saved } = await electionApi.addCandidate(electionId, body);
+      onSaved(saved, { keepOpen: true });
+      setAdded((current) => [...current, body.name]);
+      setForm(EMPTY);
+      setPictureInfo(null);
+      setImageError('');
+      setSaving(false);
     } catch (err) {
       setError(err);
       setSaving(false);
@@ -126,10 +144,10 @@ export default function CandidateDrawer({ election, elections, candidate, onClos
         footer={
           <div className="drawer-footer-row">
             <Button variant="secondary" size="lg" onClick={requestClose} disabled={saving}>
-              Cancel
+              {added.length ? 'Done' : 'Cancel'}
             </Button>
             <Button size="lg" type="submit" form="candidate-form" loading={saving} disabled={!canSave}>
-              {candidate ? 'Save changes' : 'Add candidate'}
+              {candidate ? 'Save changes' : added.length ? 'Add another' : 'Add candidate'}
             </Button>
           </div>
         }
@@ -137,6 +155,16 @@ export default function CandidateDrawer({ election, elections, candidate, onClos
         <form id="candidate-form" className="stack" style={{ gap: 20 }} onSubmit={save}>
           <fieldset className="form-fieldset" disabled={saving}>
             <ErrorAlert error={error} />
+
+            {justAdded && (
+              <div className="alert alert-success" role="status">
+                <Icon name="check_circle" />
+                <span>
+                  Candidate added: <strong>{justAdded}</strong>
+                  {added.length > 1 ? ` (${added.length} in this session)` : ''}. Add the next one, or press Done.
+                </span>
+              </div>
+            )}
 
             {chooseElection && (
               <Field
@@ -163,6 +191,7 @@ export default function CandidateDrawer({ election, elections, candidate, onClos
             <Field
               label="Full name"
               placeholder="Candidate’s full name"
+              inputRef={nameInput}
               value={form.name}
               onChange={set('name')}
               maxLength={LIMITS.name}
@@ -175,7 +204,7 @@ export default function CandidateDrawer({ election, elections, candidate, onClos
             <div className="grid-2">
               <Field
                 label="Political party"
-                placeholder="Independent"
+                placeholder="e.g. Ilm Party"
                 value={form.party}
                 onChange={set('party')}
                 maxLength={LIMITS.party}

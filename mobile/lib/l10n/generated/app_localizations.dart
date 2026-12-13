@@ -3657,6 +3657,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'3 simple steps'**
   String get landingStepsShort;
+
+  /// No description provided for @landingHeadline2.
+  ///
+  /// In en, this message translates to:
+  /// **'Secure online voting, on blockchain'**
+  String get landingHeadline2;
+
+  /// No description provided for @landingSubtitle2.
+  ///
+  /// In en, this message translates to:
+  /// **'Vote from anywhere on your phone. Every vote is stored on the blockchain, so nobody can change it.'**
+  String get landingSubtitle2;
+
+  /// No description provided for @landingBox1Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Stored on blockchain'**
+  String get landingBox1Title;
+
+  /// No description provided for @landingBox1Body.
+  ///
+  /// In en, this message translates to:
+  /// **'Every vote is saved on a public blockchain.'**
+  String get landingBox1Body;
+
+  /// No description provided for @landingBox2Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Tamper-proof'**
+  String get landingBox2Title;
+
+  /// No description provided for @landingBox2Body.
+  ///
+  /// In en, this message translates to:
+  /// **'Once recorded, a vote can never be changed or deleted.'**
+  String get landingBox2Body;
+
+  /// No description provided for @landingBox3Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Vote from anywhere'**
+  String get landingBox3Title;
+
+  /// No description provided for @landingBox3Body.
+  ///
+  /// In en, this message translates to:
+  /// **'Vote online from your phone, wherever you are.'**
+  String get landingBox3Body;
+
+  /// No description provided for @landingBox4Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Audit and verify'**
+  String get landingBox4Title;
+
+  /// No description provided for @landingBox4Body.
+  ///
+  /// In en, this message translates to:
+  /// **'Anyone can re-check the result with an audit report.'**
+  String get landingBox4Body;
+
+  /// No description provided for @landingBox5Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Live counts'**
+  String get landingBox5Title;
+
+  /// No description provided for @landingBox5Body.
+  ///
+  /// In en, this message translates to:
+  /// **'Votes are counted the moment they are cast.'**
+  String get landingBox5Body;
+
+  /// No description provided for @landingBox6Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Verified voters'**
+  String get landingBox6Title;
+
+  /// No description provided for @landingBox6Body.
+  ///
+  /// In en, this message translates to:
+  /// **'CNIC and face check keep fake accounts out.'**
+  String get landingBox6Body;
+
+  /// No description provided for @landingHowTitle2.
+  ///
+  /// In en, this message translates to:
+  /// **'How it works'**
+  String get landingHowTitle2;
 }
 
 class _AppLocalizationsDelegate

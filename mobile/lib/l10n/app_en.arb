@@ -923,5 +923,20 @@
   "candLoginNotCandidate": "This is not a candidate account. Use the normal login instead.",
   "candLoginBack": "Back to voter login",
   "landingSubtitleShort": "Vote from your phone in elections you are eligible for. Safe, private, and checked on a public blockchain.",
-  "landingStepsShort": "3 simple steps"
+  "landingStepsShort": "3 simple steps",
+  "landingHeadline2": "Secure online voting, on blockchain",
+  "landingSubtitle2": "Vote from anywhere on your phone. Every vote is stored on the blockchain, so nobody can change it.",
+  "landingBox1Title": "Stored on blockchain",
+  "landingBox1Body": "Every vote is saved on a public blockchain.",
+  "landingBox2Title": "Tamper-proof",
+  "landingBox2Body": "Once recorded, a vote can never be changed or deleted.",
+  "landingBox3Title": "Vote from anywhere",
+  "landingBox3Body": "Vote online from your phone, wherever you are.",
+  "landingBox4Title": "Audit and verify",
+  "landingBox4Body": "Anyone can re-check the result with an audit report.",
+  "landingBox5Title": "Live counts",
+  "landingBox5Body": "Votes are counted the moment they are cast.",
+  "landingBox6Title": "Verified voters",
+  "landingBox6Body": "CNIC and face check keep fake accounts out.",
+  "landingHowTitle2": "How it works"
 }

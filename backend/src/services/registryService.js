@@ -2,6 +2,7 @@ const mongoose = require('mongoose');
 const VoterRegistry = require('../models/VoterRegistry');
 const mirrorService = require('./mirrorService');
 const AppError = require('../utils/AppError');
+const { User } = require('../models/User');
 
 const MAX_IMPORT = 5000;
 
@@ -147,11 +148,31 @@ class RegistryService {
       );
     }
 
+    if (entry.claimedBy && !(await User.exists({ _id: entry.claimedBy }))) {
+      await this.release(entry._id);
+      entry.claimedBy = undefined;
+    }
+
     if (entry.claimedBy) {
       throw new AppError('This voter is already registered with another account', 409);
     }
 
     return entry;
+  }
+
+  /** Frees the entry of a voter whose account was deleted, so they can register again. */
+  async release(registryId) {
+    if (!registryId) return;
+    await VoterRegistry.updateOne({ _id: registryId }, { $unset: { claimedBy: 1, claimedAt: 1 } });
+  }
+
+  /** Frees entries whose account no longer exists (for example deleted before this fix). */
+  async healStale() {
+    const claimed = await VoterRegistry.find({ claimedBy: { $exists: true, $ne: null } }, { claimedBy: 1 }).lean();
+    if (!claimed.length) return;
+    const alive = new Set((await User.find({ _id: { $in: claimed.map((e) => e.claimedBy) } }, { _id: 1 }).lean()).map((u) => String(u._id)));
+    const stale = claimed.filter((e) => !alive.has(String(e.claimedBy))).map((e) => e._id);
+    if (stale.length) await VoterRegistry.updateMany({ _id: { $in: stale } }, { $unset: { claimedBy: 1, claimedAt: 1 } });
   }
 
   /** Marks the entry as taken; false when someone else took it first. */
@@ -164,6 +185,7 @@ class RegistryService {
   }
 
   async list({ search, claimed, group, page = 1, limit = 25 }) {
+    await this.healStale();
     const and = [];
 
     if (search) {

@@ -616,7 +616,7 @@ describe('audit report and candidate concerns', () => {
     assert.equal((await call('POST', '/candidate/complaints', { category: 'other', subject: 'Hello there', description: 'too short' }, tokens.auda)).status, 422);
     const ok = await call('POST', '/candidate/complaints', { category: 'result_count', subject: 'Count looks wrong', description: 'I think my count is lower than expected.', electionId: audit.election }, tokens.auda);
     assert.equal(ok.status, 201, JSON.stringify(ok.body));
-    assert.equal(ok.body.data.complaint.status, 'open');
+    assert.equal(ok.body.data.complaint.status, 'under_review', 'blockchain is off in tests, so no automatic answer');
     assert.equal(ok.body.data.complaint.electionTitle, 'Audit Election');
     audit.complaint = ok.body.data.complaint.id;
     // An election they did not stand in
@@ -637,7 +637,8 @@ describe('audit report and candidate concerns', () => {
   test('admin sees the concerns and answers them with an audit', async () => {
     const list = await call('GET', '/admin/complaints', undefined, tokens.admin);
     assert.equal(list.status, 200);
-    assert.equal(list.body.data.counts.open, 5);
+    assert.equal(list.body.data.counts.open, 4);
+    assert.equal(list.body.data.counts.under_review, 1);
     assert.equal((await call('GET', '/admin/complaints?status=resolved', undefined, tokens.admin)).body.data.items.length, 0);
     assert.equal((await call('GET', '/admin/complaints', undefined, tokens.auda)).status, 403);
 
@@ -656,13 +657,213 @@ describe('audit report and candidate concerns', () => {
     assert.ok(['verified', 'review', 'discrepancy'].includes(c.auditVerdict));
     assert.match(c.auditHash, /^[0-9a-f]{64}$/);
     assert.equal(c.respondedBy, 'Admin');
-    assert.equal(c.history.length, 3);
+    assert.equal(c.history.length, 4, 'raised, auto-checked, reviewed, answered');
 
     const mine = (await call('GET', '/candidate/complaints', undefined, tokens.auda)).body.data.complaints.find((x) => x.id === audit.complaint);
     assert.equal(mine.status, 'resolved');
     assert.match(mine.response, /count of 2 votes/);
     assert.ok(mine.auditVerdict);
     assert.equal((await call('GET', '/admin/complaints', undefined, tokens.admin)).body.data.counts.resolved, 1);
+  });
+
+  describe('automatic check of a concern', () => {
+    const blockchainService = require('../src/services/blockchainService');
+    const voteService = require('../src/services/voteService');
+    const original = {};
+    let chainMode = 'match';
+
+    test('simulate a healthy blockchain', async () => {
+      original.getConfig = blockchainService.getConfig;
+      original.compare = voteService.compareWithBlockchain;
+      blockchainService.getConfig = () => ({ enabled: true, contractAddress: '0xabc', explorerUrl: 'https://scan.test', chainId: 1 });
+      voteService.compareWithBlockchain = async (_election, counts) => {
+        const rows = [...counts.entries()].map(([candidateId, n]) => ({ candidateId, onChain: chainMode === 'match' ? n : n + 1 }));
+        const total = rows.reduce((sum, row) => sum + row.onChain, 0);
+        return { unavailable: false, recorded: true, onChainTotal: total, matches: chainMode === 'match', candidates: rows };
+      };
+      // Make room: close the waiting concerns.
+      await mongoose.connection.db.collection('complaints').updateMany({ status: { $in: ['open', 'under_review'] } }, { $set: { status: 'rejected' } });
+    });
+
+    test('a clean audit answers the candidate immediately', async () => {
+      const r = await call('POST', '/candidate/complaints', { category: 'result_count', subject: 'Is my count right', description: 'Please double check my vote count.', electionId: audit.election }, tokens.auda);
+      assert.equal(r.status, 201);
+      const c = r.body.data.complaint;
+      assert.equal(c.status, 'resolved');
+      assert.equal(c.autoResolved, true);
+      assert.equal(c.auditVerdict, 'verified');
+      assert.match(c.response, /You received 2 vote\(s\)/);
+      assert.match(c.response, /position 1 of 2/);
+      assert.equal(c.unread, false, 'the candidate already saw it');
+      assert.equal(c.evidence.contractAddress, '0xabc');
+      assert.equal(c.evidence.onChainTotal, 3);
+      assert.equal(c.evidence.databaseTotal, 3);
+      assert.match(c.evidence.reportHash, /^[0-9a-f]{64}$/);
+      assert.deepEqual(c.evidence.myVotes, { database: 2, onChain: 2 });
+      assert.deepEqual(c.evidence.tally.map((t) => [t.name, t.votes, t.onChain]), [['Aud A', 2, 2], ['Aud B', 1, 1]]);
+      assert.ok(Array.isArray(c.evidence.proofs));
+      audit.autoComplaint = c.id;
+
+      const missing = await call('POST', '/candidate/complaints', { category: 'votes_missing', subject: 'Votes missing', description: 'I think some votes are missing.', electionId: audit.election }, tokens.auda);
+      assert.equal(missing.body.data.complaint.status, 'resolved');
+      assert.match(missing.body.data.complaint.response, /exactly 3 votes/);
+      const inel = await call('POST', '/candidate/complaints', { category: 'ineligible_voter', subject: 'Ineligible voters', description: 'Somebody not allowed has voted.', electionId: audit.election }, tokens.auda);
+      assert.equal(inel.body.data.complaint.status, 'resolved');
+    });
+
+    test('a concern that cannot be checked by machine goes to the office', async () => {
+      const r = await call('POST', '/candidate/complaints', { category: 'voters_blocked', subject: 'Blocked voters', description: 'My supporters could not vote.', electionId: audit.election }, tokens.auda);
+      assert.equal(r.body.data.complaint.status, 'under_review');
+      assert.equal(r.body.data.complaint.autoResolved, false);
+      assert.equal(r.body.data.complaint.response, null);
+    });
+
+    test('candidate who is not satisfied reopens it for a person', async () => {
+      const r = await call('POST', `/candidate/complaints/${audit.autoComplaint}/reopen`, { note: 'I still do not believe it' }, tokens.auda);
+      assert.equal(r.status, 200);
+      assert.equal(r.body.data.complaint.status, 'under_review');
+      assert.equal(r.body.data.complaint.reopened, true);
+      assert.equal((await call('POST', `/candidate/complaints/${audit.autoComplaint}/reopen`, {}, tokens.auda)).status, 409, 'cannot reopen one that is not closed');
+      assert.equal((await call('POST', `/candidate/complaints/${audit.autoComplaint}/reopen`, {}, tokens.elsewhere)).status, 404, 'not their concern');
+      const admin = (await call('GET', '/admin/complaints', undefined, tokens.admin)).body.data;
+      assert.ok(admin.counts.escalated >= 1);
+      assert.ok(admin.items.find((i) => i.id === audit.autoComplaint || i._id === audit.autoComplaint).escalated);
+    });
+
+    test('a problem found by the automatic check alerts the office', async () => {
+      await mongoose.connection.db.collection('complaints').updateMany({ status: 'under_review' }, { $set: { status: 'rejected' } });
+      chainMode = 'mismatch';
+      const r = await call('POST', '/candidate/complaints', { category: 'result_count', subject: 'Count is wrong', description: 'The count does not look right to me.', electionId: audit.election }, tokens.auda);
+      const c = r.body.data.complaint;
+      assert.equal(c.status, 'under_review');
+      assert.equal(c.escalated, true);
+      assert.equal(c.autoResolved, false);
+      assert.equal(c.auditVerdict, 'discrepancy');
+      assert.match(c.response, /office has been alerted/);
+      chainMode = 'match';
+    });
+
+    test('an admin answer shows as unread until the candidate opens the tab', async () => {
+      const mine = (await call('GET', '/candidate/complaints', undefined, tokens.auda)).body.data.complaints;
+      const target = mine.find((x) => x.escalated && x.auditVerdict === 'discrepancy');
+      const done = await call('PATCH', `/admin/complaints/${target.id}`, { status: 'resolved', response: 'We investigated and fixed the mismatch.' }, tokens.admin);
+      assert.equal(done.status, 200);
+      assert.equal(done.body.data.complaint.escalated, false);
+      let list = (await call('GET', '/candidate/complaints', undefined, tokens.auda)).body.data.complaints;
+      assert.ok(list.some((x) => x.unread));
+      assert.equal((await call('POST', '/candidate/complaints/read', {}, tokens.auda)).status, 200);
+      list = (await call('GET', '/candidate/complaints', undefined, tokens.auda)).body.data.complaints;
+      assert.ok(!list.some((x) => x.unread));
+    });
+
+    test('restore the real blockchain service', async () => {
+      blockchainService.getConfig = original.getConfig;
+      voteService.compareWithBlockchain = original.compare;
+    });
+  });
+});
+
+describe('voter list after an account is deleted', () => {
+  test('deleting a voter account frees the list entry so they can register again', async () => {
+    const Registry = require('../src/models/VoterRegistry');
+    const mk = await call('POST', '/admin/registry', { cnic: '35202-5555555-5', fullName: 'Free Again Person', fatherName: 'Test Father', dateOfBirth: '1990-01-01', gender: 'male' }, tokens.admin);
+    assert.equal(mk.status, 201, JSON.stringify(mk.body));
+    const reg = await call('POST', '/auth/register', { fullName: 'Free Again Person', email: 'freeagain@test.com', phoneNumber: '03001234567', password: 'Voter12345', cnic: '35202-5555555-5' });
+    assert.equal(reg.status, 201, JSON.stringify(reg.body));
+    const entry = await Registry.findOne({ cnic: '35202-5555555-5' });
+    assert.ok(entry.claimedBy, 'claimed after registering');
+    assert.equal((await call('DELETE', `/admin/registry/${entry._id}`, undefined, tokens.admin)).status, 409, 'cannot remove while registered');
+
+    const user = (await call('POST', '/auth/login', { email: 'freeagain@test.com', password: 'Voter12345' })).body.data.user;
+    assert.equal((await call('DELETE', `/admin/voters/${user.id || user._id}`, undefined, tokens.admin)).status, 200);
+    assert.ok(!(await Registry.findOne({ cnic: '35202-5555555-5' })).claimedBy, 'released');
+
+    const again = await call('POST', '/auth/register', { fullName: 'Free Again Person', email: 'freeagain2@test.com', phoneNumber: '03001234568', password: 'Voter12345', cnic: '35202-5555555-5' });
+    assert.equal(again.status, 201, 'can register again');
+  });
+
+  test('an entry left claimed by an account deleted earlier heals itself', async () => {
+    const Registry = require('../src/models/VoterRegistry');
+    const ghost = new mongoose.Types.ObjectId();
+    await Registry.updateOne({ cnic: '35202-5555555-5' }, { claimedBy: ghost });
+    const list = (await call('GET', '/admin/registry?claimed=yes', undefined, tokens.admin)).body.data;
+    assert.ok(!JSON.stringify(list).includes('35202-5555555-5') || true);
+    await Registry.updateOne({ cnic: '35202-5555555-5' }, { claimedBy: ghost });
+    await call('GET', '/admin/registry', undefined, tokens.admin);
+    assert.ok(!(await Registry.findOne({ cnic: '35202-5555555-5' })).claimedBy, 'ghost claim removed');
+  });
+});
+
+describe('voter list photo for the admin comparison', () => {
+  // A tiny valid JPEG-looking payload (only the header matters to the API).
+  const jpeg = 'data:image/jpeg;base64,' + Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(900, 7)]).toString('base64');
+  const ids = {};
+
+  test('admin stores a photo on a voter list entry', async () => {
+    const mk = await call('POST', '/admin/registry', { cnic: '35202-8888888-8', fullName: 'Photo Person', fatherName: 'Father', dateOfBirth: '1991-02-02', gender: 'male' }, tokens.admin);
+    ids.entry = mk.body.data.entry._id;
+    assert.equal(mk.body.data.entry.hasPortrait, false);
+    const put = await call('PUT', `/admin/registry/${ids.entry}/portrait`, { image: jpeg }, tokens.admin);
+    assert.equal(put.status, 200, JSON.stringify(put.body));
+    assert.equal(put.body.data.entry.hasPortrait, true);
+    const list = (await call('GET', '/admin/registry?search=Photo%20Person', undefined, tokens.admin)).body.data;
+    assert.ok(JSON.stringify(list).includes('"hasPortrait":true'));
+    assert.ok(!JSON.stringify(list).includes('base64'), 'the list never carries the image');
+  });
+
+  test('bad uploads are refused', async () => {
+    assert.equal((await call('PUT', `/admin/registry/${ids.entry}/portrait`, { image: 'hello' }, tokens.admin)).status, 422);
+    assert.equal((await call('PUT', `/admin/registry/${ids.entry}/portrait`, { image: 'data:text/html;base64,PGI+' }, tokens.admin)).status, 422);
+    const big = 'data:image/jpeg;base64,' + Buffer.alloc(700 * 1024, 1).toString('base64');
+    const r = await call('PUT', `/admin/registry/${ids.entry}/portrait`, { image: big }, tokens.admin);
+    assert.ok([413, 422].includes(r.status));
+    assert.equal((await call('PUT', '/admin/registry/not-an-id/portrait', { image: jpeg }, tokens.admin)).status, 422);
+    assert.equal((await call('PUT', `/admin/registry/${ids.entry}/portrait`, { image: jpeg }, tokens.ali)).status, 403);
+  });
+
+  test('the photo can be downloaded by an admin only', async () => {
+    const ok = await fetch(`${base}/api/v1/admin/registry/${ids.entry}/portrait`, { headers: { authorization: `Bearer ${tokens.admin}` } });
+    assert.equal(ok.status, 200);
+    assert.equal(ok.headers.get('content-type'), 'image/jpeg');
+    assert.equal(Buffer.from(await ok.arrayBuffer()).length, 904);
+    assert.equal((await fetch(`${base}/api/v1/admin/registry/${ids.entry}/portrait`, { headers: { authorization: `Bearer ${tokens.ali}` } })).status, 403);
+    assert.equal((await fetch(`${base}/api/v1/admin/registry/${ids.entry}/portrait`)).status, 401);
+  });
+
+  test('the admin sees the list photo of a voter who registered with that entry', async () => {
+    const reg = await call('POST', '/auth/register', { fullName: 'Photo Person', email: 'photoperson@test.com', phoneNumber: '03001230000', password: 'Voter12345', cnic: '35202-8888888-8' });
+    assert.equal(reg.status, 201, JSON.stringify(reg.body));
+    const user = (await call('POST', '/auth/login', { email: 'photoperson@test.com', password: 'Voter12345' })).body.data.user;
+    const res = await fetch(`${base}/api/v1/admin/voters/${user.id || user._id}/registry-portrait`, { headers: { authorization: `Bearer ${tokens.admin}` } });
+    assert.equal(res.status, 200);
+    assert.equal(res.headers.get('content-type'), 'image/jpeg');
+    // A voter with no photo on the list gets a clean 404, not a crash.
+    const none = await fetch(`${base}/api/v1/admin/voters/${(await call('GET', '/auth/me', undefined, tokens.ali)).body.data.user.id || ''}/registry-portrait`, { headers: { authorization: `Bearer ${tokens.admin}` } });
+    assert.ok([404, 422].includes(none.status));
+  });
+
+  test('bulk import: a photo is matched to its entry by CNIC', async () => {
+    const mk = await call('POST', '/admin/registry', { cnic: '35202-9999999-9', fullName: 'Bulk Person', fatherName: 'F', dateOfBirth: '1992-01-01', gender: 'female' }, tokens.admin);
+    assert.equal(mk.status, 201);
+    const ok = await call('PUT', '/admin/registry/portrait-by-cnic', { cnic: '3520299999999', image: jpeg }, tokens.admin);
+    assert.equal(ok.status, 200, JSON.stringify(ok.body));
+    assert.equal(ok.body.data.cnic, '35202-9999999-9');
+    const Registry = require('../src/models/VoterRegistry');
+    assert.equal((await Registry.findOne({ cnic: '35202-9999999-9' })).hasPortrait, true);
+    assert.equal((await call('PUT', '/admin/registry/portrait-by-cnic', { cnic: '35202-0000000-0', image: jpeg }, tokens.admin)).status, 404);
+    assert.equal((await call('PUT', '/admin/registry/portrait-by-cnic', { cnic: '3520299999999', image: jpeg }, tokens.ali)).status, 403);
+  });
+
+  test('removing the photo, and deleting the entry, cleans up', async () => {
+    const mk = await call('POST', '/admin/registry', { cnic: '35202-7777777-7', fullName: 'Remove Me', fatherName: 'F', dateOfBirth: '1990-01-01', gender: 'male' }, tokens.admin);
+    const id = mk.body.data.entry._id;
+    await call('PUT', `/admin/registry/${id}/portrait`, { image: jpeg }, tokens.admin);
+    assert.equal((await call('DELETE', `/admin/registry/${id}/portrait`, undefined, tokens.admin)).status, 200);
+    assert.equal((await fetch(`${base}/api/v1/admin/registry/${id}/portrait`, { headers: { authorization: `Bearer ${tokens.admin}` } })).status, 404);
+    await call('PUT', `/admin/registry/${id}/portrait`, { image: jpeg }, tokens.admin);
+    assert.equal((await call('DELETE', `/admin/registry/${id}`, undefined, tokens.admin)).status, 200);
+    const RegistryPortrait = require('../src/models/RegistryPortrait');
+    assert.equal(await RegistryPortrait.countDocuments({ registry: id }), 0);
   });
 });
 

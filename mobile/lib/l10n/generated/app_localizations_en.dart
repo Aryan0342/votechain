@@ -1909,4 +1909,147 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get auditLoadError => 'Could not load the check. Please try again.';
+
+  @override
+  String get concernAutoBadge => 'Auto-checked';
+
+  @override
+  String get concernEscalatedBadge => 'Sent to the office';
+
+  @override
+  String get concernProofTitle => 'Proof';
+
+  @override
+  String concernProofChecked(String time) {
+    return 'Checked on $time';
+  }
+
+  @override
+  String concernProofChain(String chain, String app) {
+    return 'The blockchain holds $chain votes. The app holds $app votes.';
+  }
+
+  @override
+  String concernProofMine(String app, String chain) {
+    return 'Your votes: app $app, blockchain $chain';
+  }
+
+  @override
+  String get concernProofTx => 'Your votes on the blockchain';
+
+  @override
+  String concernProofBlock(String block) {
+    return 'Block $block';
+  }
+
+  @override
+  String get concernProofOpen => 'Open';
+
+  @override
+  String get concernProofContract => 'Open the public contract';
+
+  @override
+  String concernProofCode(String code) {
+    return 'Report code: $code';
+  }
+
+  @override
+  String get concernNotSatisfied => 'I am not satisfied';
+
+  @override
+  String get concernReopened =>
+      'Sent to the election office for a manual review.';
+
+  @override
+  String get candHistoryTitle => 'Your election history';
+
+  @override
+  String get candHistoryContested => 'Elections contested';
+
+  @override
+  String get candHistoryWon => 'Won';
+
+  @override
+  String get candHistoryVotes => 'Total votes received';
+
+  @override
+  String get loginAsCandidate => 'Login as a candidate';
+
+  @override
+  String get candLoginTitle => 'Candidate login';
+
+  @override
+  String get candLoginSubtitle =>
+      'Sign in with the email and password the election office gave you.';
+
+  @override
+  String get candLoginNotCandidate =>
+      'This is not a candidate account. Use the normal login instead.';
+
+  @override
+  String get candLoginBack => 'Back to voter login';
+
+  @override
+  String get landingSubtitleShort =>
+      'Vote from your phone in elections you are eligible for. Safe, private, and checked on a public blockchain.';
+
+  @override
+  String get landingStepsShort => '3 simple steps';
+
+  @override
+  String get landingHeadline2 => 'Secure online voting, on blockchain';
+
+  @override
+  String get landingSubtitle2 =>
+      'Vote from anywhere on your phone. Every vote is stored on the blockchain, so nobody can change it.';
+
+  @override
+  String get landingBox1Title => 'Stored on blockchain';
+
+  @override
+  String get landingBox1Body => 'Every vote is saved on a public blockchain.';
+
+  @override
+  String get landingBox2Title => 'Tamper-proof';
+
+  @override
+  String get landingBox2Body =>
+      'Once recorded, a vote can never be changed or deleted.';
+
+  @override
+  String get landingBox3Title => 'Vote from anywhere';
+
+  @override
+  String get landingBox3Body =>
+      'Vote online from your phone, wherever you are.';
+
+  @override
+  String get landingBox4Title => 'Audit and verify';
+
+  @override
+  String get landingBox4Body =>
+      'Anyone can re-check the result with an audit report.';
+
+  @override
+  String get landingBox5Title => 'Live counts';
+
+  @override
+  String get landingBox5Body => 'Votes are counted the moment they are cast.';
+
+  @override
+  String get landingBox6Title => 'Verified voters';
+
+  @override
+  String get landingBox6Body => 'CNIC and face check keep fake accounts out.';
+
+  @override
+  String get landingHowTitle2 => 'How it works';
+
+  @override
+  String get errNotCnic =>
+      'This does not look like a CNIC. Place the front of your CNIC flat in good light and take a clear photo.';
+
+  @override
+  String get errNoCnicPhoto =>
+      'We could not see the portrait photo on this card. Take a clear photo of the front of your CNIC with your picture visible.';
 }

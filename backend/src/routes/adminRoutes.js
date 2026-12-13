@@ -33,6 +33,12 @@ router.get('/elections/:id/audit.csv', auditId, audit.adminAudit.csv);
 // The voter list new registrations are checked against.
 router.get('/registry', registryController.list);
 router.get('/registry/groups', registryController.groups);
+const registryId = validate([param('id').isMongoId().withMessage('Invalid id')]);
+router.put('/registry/portrait-by-cnic', registryController.setPortraitByCnic);
+router.put('/registry/:id/portrait', registryId, registryController.setPortrait);
+router.delete('/registry/:id/portrait', registryId, registryController.clearPortrait);
+router.get('/registry/:id/portrait', registryId, registryController.portrait);
+router.get('/voters/:id/registry-portrait', registryId, registryController.voterPortrait);
 router.post('/registry', registryController.create);
 router.post('/registry/import', registryController.importMany);
 router.patch(

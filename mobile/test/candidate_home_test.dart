@@ -97,7 +97,8 @@ void main() {
     expect(find.text('Hamza Tariq'), findsOneWidget);
     expect(find.text('Council 2026'), findsOneWidget);
     expect(find.text('You won this election'), findsOneWidget);
-    expect(find.text('70'), findsOneWidget);
+    expect(find.text('Your election history'), findsOneWidget);
+    expect(find.text('70'), findsNWidgets(2), reason: 'the election card and the history total');
     expect(find.text('1 of 3'), findsOneWidget);
 
     // An election that has not finished shows no numbers, only the reason.

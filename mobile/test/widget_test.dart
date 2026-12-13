@@ -75,7 +75,7 @@ void main() {
     await _settle(tester);
 
     expect(preferences.language, 'en');
-    expect(find.text('Your vote, verified and permanent'), findsOneWidget);
+    expect(find.text('Secure online voting, on blockchain'), findsOneWidget);
     expect(find.text('Create account'), findsWidgets);
 
     await tester.tap(find.text('Sign in').first);
@@ -89,7 +89,7 @@ void main() {
     await _launch(tester, _FakePreferences(language: 'en'));
     await _finishSplash(tester);
 
-    expect(find.text('Your vote, verified and permanent'), findsOneWidget);
+    expect(find.text('Secure online voting, on blockchain'), findsOneWidget);
 
     await tester.tap(find.text('Create account').first);
     await _settle(tester);
@@ -102,7 +102,7 @@ void main() {
     await _launch(tester, _FakePreferences(language: 'en'));
     await _finishSplash(tester);
 
-    expect(find.text('Your vote, verified and permanent'), findsOneWidget);
+    expect(find.text('Secure online voting, on blockchain'), findsOneWidget);
     expect(find.text('Choose your language'), findsNothing);
   });
 
@@ -110,9 +110,9 @@ void main() {
     await _launch(tester, _FakePreferences(language: 'ur'));
     await _finishSplash(tester);
 
-    expect(find.text('آپ کا ووٹ، تصدیق شدہ اور مستقل'), findsOneWidget);
+    expect(find.text('محفوظ آن لائن ووٹنگ، بلاک چین پر'), findsOneWidget);
 
-    final context = tester.element(find.text('آپ کا ووٹ، تصدیق شدہ اور مستقل'));
+    final context = tester.element(find.text('محفوظ آن لائن ووٹنگ، بلاک چین پر'));
     expect(Directionality.of(context), TextDirection.rtl);
   });
 }

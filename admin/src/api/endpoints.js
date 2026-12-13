@@ -13,6 +13,8 @@ export const adminApi = {
   /** @param {'cnicFront'|'cnicBack'|'selfie'} document */
   voterDocument: (id, document) =>
     requestBlob(`/api/v1/admin/voters/${id}/documents/${document}`),
+  /** The voter-list photo of the person behind a voter account. */
+  registryPortrait: (id) => requestBlob(`/api/v1/admin/voters/${id}/registry-portrait`),
   approveVoter: (id) =>
     request(`/api/v1/admin/voters/${id}/approve`, { method: 'PATCH' }),
   /** @param {'approved'|'rejected'|'pending'|'not_started'} status */
@@ -75,6 +77,10 @@ export const registryApi = {
   create: (body) => request('/api/v1/admin/registry', { method: 'POST', body }),
   update: (id, body) => request(`/api/v1/admin/registry/${id}`, { method: 'PATCH', body }),
   remove: (id) => request(`/api/v1/admin/registry/${id}`, { method: 'DELETE' }),
+  setPortraitByCnic: (cnic, image) => request('/api/v1/admin/registry/portrait-by-cnic', { method: 'PUT', body: { cnic, image } }),
+  setPortrait: (id, image) => request(`/api/v1/admin/registry/${id}/portrait`, { method: 'PUT', body: { image } }),
+  clearPortrait: (id) => request(`/api/v1/admin/registry/${id}/portrait`, { method: 'DELETE' }),
+  portrait: (id) => requestBlob(`/api/v1/admin/registry/${id}/portrait`),
   importRows: (rows) => request('/api/v1/admin/registry/import', { method: 'POST', body: { rows } }),
 };
 

@@ -858,5 +858,87 @@
   "auditReportCode": "Report code",
   "auditNotHappy": "Still not satisfied? Raise a concern",
   "auditDownloadFailed": "Could not download the file. Please try again.",
-  "auditLoadError": "Could not load the check. Please try again."
+  "auditLoadError": "Could not load the check. Please try again.",
+  "concernAutoBadge": "Auto-checked",
+  "concernEscalatedBadge": "Sent to the office",
+  "concernProofTitle": "Proof",
+  "concernProofChecked": "Checked on {time}",
+  "@concernProofChecked": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "concernProofChain": "The blockchain holds {chain} votes. The app holds {app} votes.",
+  "@concernProofChain": {
+    "placeholders": {
+      "chain": {
+        "type": "String"
+      },
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "concernProofMine": "Your votes: app {app}, blockchain {chain}",
+  "@concernProofMine": {
+    "placeholders": {
+      "app": {
+        "type": "String"
+      },
+      "chain": {
+        "type": "String"
+      }
+    }
+  },
+  "concernProofTx": "Your votes on the blockchain",
+  "concernProofBlock": "Block {block}",
+  "@concernProofBlock": {
+    "placeholders": {
+      "block": {
+        "type": "String"
+      }
+    }
+  },
+  "concernProofOpen": "Open",
+  "concernProofContract": "Open the public contract",
+  "concernProofCode": "Report code: {code}",
+  "@concernProofCode": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "concernNotSatisfied": "I am not satisfied",
+  "concernReopened": "Sent to the election office for a manual review.",
+  "candHistoryTitle": "Your election history",
+  "candHistoryContested": "Elections contested",
+  "candHistoryWon": "Won",
+  "candHistoryVotes": "Total votes received",
+  "loginAsCandidate": "Login as a candidate",
+  "candLoginTitle": "Candidate login",
+  "candLoginSubtitle": "Sign in with the email and password the election office gave you.",
+  "candLoginNotCandidate": "This is not a candidate account. Use the normal login instead.",
+  "candLoginBack": "Back to voter login",
+  "landingSubtitleShort": "Vote from your phone in elections you are eligible for. Safe, private, and checked on a public blockchain.",
+  "landingStepsShort": "3 simple steps",
+  "landingHeadline2": "Secure online voting, on blockchain",
+  "landingSubtitle2": "Vote from anywhere on your phone. Every vote is stored on the blockchain, so nobody can change it.",
+  "landingBox1Title": "Stored on blockchain",
+  "landingBox1Body": "Every vote is saved on a public blockchain.",
+  "landingBox2Title": "Tamper-proof",
+  "landingBox2Body": "Once recorded, a vote can never be changed or deleted.",
+  "landingBox3Title": "Vote from anywhere",
+  "landingBox3Body": "Vote online from your phone, wherever you are.",
+  "landingBox4Title": "Audit and verify",
+  "landingBox4Body": "Anyone can re-check the result with an audit report.",
+  "landingBox5Title": "Live counts",
+  "landingBox5Body": "Votes are counted the moment they are cast.",
+  "landingBox6Title": "Verified voters",
+  "landingBox6Body": "CNIC and face check keep fake accounts out.",
+  "landingHowTitle2": "How it works",
+  "errNotCnic": "This does not look like a CNIC. Place the front of your CNIC flat in good light and take a clear photo.",
+  "errNoCnicPhoto": "We could not see the portrait photo on this card. Take a clear photo of the front of your CNIC with your picture visible."
 }

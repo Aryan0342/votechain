@@ -156,6 +156,12 @@ class LoginPage extends ConsumerWidget {
                         alignLinkToBaseline: true,
                         onTap: () => context.push(AuthRoutes.register),
                       ),
+                      const SizedBox(height: AppSpacing.md),
+                      TextButton.icon(
+                        onPressed: () => context.push(AuthRoutes.candidateLogin),
+                        icon: const Icon(Icons.badge_outlined, size: 18),
+                        label: Text(context.l10n.loginAsCandidate),
+                      ),
                       const SizedBox(height: AppSpacing.xl),
                     ],
                   ),

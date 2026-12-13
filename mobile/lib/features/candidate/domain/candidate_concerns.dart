@@ -27,6 +27,63 @@ enum ConcernStatus {
       };
 }
 
+/// One of the candidate's own votes, with its public transaction.
+class VoteProof {
+  const VoteProof({required this.receiptHash, required this.txHash, this.blockNumber, this.txUrl});
+
+  final String receiptHash;
+  final String txHash;
+  final int? blockNumber;
+  final String? txUrl;
+
+  factory VoteProof.fromJson(Map<String, dynamic> json) => VoteProof(
+        receiptHash: json['receiptHash'] as String? ?? '',
+        txHash: json['txHash'] as String? ?? '',
+        blockNumber: (json['blockNumber'] as num?)?.toInt(),
+        txUrl: json['txUrl'] as String?,
+      );
+}
+
+/// The blockchain proof attached to an automatic answer.
+class ConcernEvidence {
+  const ConcernEvidence({
+    required this.checkedAt,
+    required this.reportHash,
+    required this.proofs,
+    this.contractUrl,
+    this.onChainTotal,
+    this.databaseTotal,
+    this.myDatabaseVotes,
+    this.myChainVotes,
+  });
+
+  final DateTime checkedAt;
+  final String reportHash;
+  final String? contractUrl;
+  final int? onChainTotal;
+  final int? databaseTotal;
+  final int? myDatabaseVotes;
+  final int? myChainVotes;
+  final List<VoteProof> proofs;
+
+  factory ConcernEvidence.fromJson(Map<String, dynamic> json) {
+    final mine = (json['myVotes'] as Map?)?.cast<String, dynamic>();
+    return ConcernEvidence(
+      checkedAt: DateTime.parse(json['checkedAt'] as String).toLocal(),
+      reportHash: json['reportHash'] as String? ?? '',
+      contractUrl: json['contractUrl'] as String?,
+      onChainTotal: (json['onChainTotal'] as num?)?.toInt(),
+      databaseTotal: (json['databaseTotal'] as num?)?.toInt(),
+      myDatabaseVotes: (mine?['database'] as num?)?.toInt(),
+      myChainVotes: (mine?['onChain'] as num?)?.toInt(),
+      proofs: ((json['proofs'] as List?) ?? const [])
+          .whereType<Map<String, dynamic>>()
+          .map(VoteProof.fromJson)
+          .toList(growable: false),
+    );
+  }
+}
+
 class Concern {
   const Concern({
     required this.id,
@@ -38,9 +95,17 @@ class Concern {
     this.electionTitle,
     this.response,
     this.auditVerdict,
+    this.evidence,
+    this.autoResolved = false,
+    this.escalated = false,
+    this.unread = false,
   });
 
   final String id;
+  final ConcernEvidence? evidence;
+  final bool autoResolved;
+  final bool escalated;
+  final bool unread;
   final ConcernCategory category;
   final String subject;
   final String description;
@@ -60,6 +125,12 @@ class Concern {
         electionTitle: json['electionTitle'] as String?,
         response: json['response'] as String?,
         auditVerdict: json['auditVerdict'] as String?,
+        evidence: json['evidence'] is Map<String, dynamic>
+            ? ConcernEvidence.fromJson(json['evidence'] as Map<String, dynamic>)
+            : null,
+        autoResolved: json['autoResolved'] as bool? ?? false,
+        escalated: json['escalated'] as bool? ?? false,
+        unread: json['unread'] as bool? ?? false,
       );
 }
 

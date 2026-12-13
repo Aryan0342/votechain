@@ -44,6 +44,9 @@ router.post(
   audit.create,
 );
 
+router.post('/complaints/read', audit.markRead);
+router.post('/complaints/:id/reopen', validate([param('id').isMongoId().withMessage('Invalid id')]), audit.reopen);
+
 // Audit report of a finished election the candidate stood in ("verify the result").
 const electionId = validate([param('id').isMongoId().withMessage('Invalid election id')]);
 router.get('/elections/:id/audit', electionId, audit.candidateAudit.json);

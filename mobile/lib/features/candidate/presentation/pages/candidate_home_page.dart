@@ -37,6 +37,7 @@ class CandidateHomePage extends ConsumerStatefulWidget {
 
 class _CandidateHomePageState extends ConsumerState<CandidateHomePage> {
   int _tab = 0;
+  bool _badgeCleared = false;
 
   Future<void> _signOut() async {
     final confirmed = await showDialog<bool>(
@@ -65,6 +66,10 @@ class _CandidateHomePageState extends ConsumerState<CandidateHomePage> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final concerns = ref.watch(candidateConcernsProvider).valueOrNull;
+    final unread = _badgeCleared || concerns == null
+        ? 0
+        : concerns.where((c) => c.unread).length;
 
     return Scaffold(
       backgroundColor: AppColors.surfaceContainerLowest,
@@ -82,7 +87,15 @@ class _CandidateHomePageState extends ConsumerState<CandidateHomePage> {
         backgroundColor: AppColors.surfaceContainerLow,
         indicatorColor: AppColors.primaryDisplay.withValues(alpha: 0.18),
         selectedIndex: _tab,
-        onDestinationSelected: (value) => setState(() => _tab = value),
+        onDestinationSelected: (value) {
+          setState(() {
+            _tab = value;
+            if (value == 1) _badgeCleared = true;
+          });
+          if (value == 1) {
+            ref.read(candidateRemoteDataSourceProvider).markConcernsRead();
+          }
+        },
         destinations: [
           NavigationDestination(
             icon: const Icon(Icons.how_to_vote_outlined),
@@ -90,7 +103,11 @@ class _CandidateHomePageState extends ConsumerState<CandidateHomePage> {
             label: l10n.candTabElections,
           ),
           NavigationDestination(
-            icon: const Icon(Icons.support_agent_outlined),
+            icon: Badge(
+              isLabelVisible: unread > 0,
+              label: Text('$unread'),
+              child: const Icon(Icons.support_agent_outlined),
+            ),
             selectedIcon: const Icon(Icons.support_agent_rounded),
             label: l10n.candTabConcerns,
           ),
@@ -248,6 +265,10 @@ class _ElectionsTab extends ConsumerWidget {
             ),
             const SizedBox(height: AppSpacing.lg),
             _ProfileSummary(profile: data.profile),
+            if (data.elections.isNotEmpty) ...[
+              const SizedBox(height: AppSpacing.md),
+              _HistorySummary(elections: data.elections),
+            ],
             const SizedBox(height: AppSpacing.xl),
             Text(
               context.l10n.candTabElections,
@@ -310,6 +331,50 @@ class _ProfileSummary extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Totals over every election the candidate has stood in.
+class _HistorySummary extends StatelessWidget {
+  const _HistorySummary({required this.elections});
+
+  final List<CandidateElectionEntry> elections;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final finished = elections.where((e) => e.resultsVisible);
+    final won = finished.where((e) => e.won ?? false).length;
+    final votes = finished.fold<int>(0, (sum, e) => sum + (e.votes ?? 0));
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          l10n.candHistoryTitle,
+          style: Theme.of(context)
+              .textTheme
+              .titleMedium
+              ?.copyWith(color: AppColors.onSurfaceVariant),
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        Row(
+          children: [
+            Expanded(
+              child: _Stat(
+                  label: l10n.candHistoryContested,
+                  value: '${elections.length}'),
+            ),
+            const SizedBox(width: AppSpacing.sm),
+            Expanded(child: _Stat(label: l10n.candHistoryWon, value: '$won')),
+            const SizedBox(width: AppSpacing.sm),
+            Expanded(
+              child: _Stat(label: l10n.candHistoryVotes, value: '$votes'),
+            ),
+          ],
+        ),
+      ],
     );
   }
 }

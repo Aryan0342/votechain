@@ -13,6 +13,7 @@ import '../features/authentication/presentation/pages/splash_page.dart';
 import '../features/onboarding/presentation/pages/language_selection_page.dart';
 import '../features/onboarding/presentation/pages/landing_page.dart';
 import '../features/candidate/presentation/candidate_routes.dart';
+import '../features/authentication/presentation/pages/candidate_login_page.dart';
 import '../features/candidate/presentation/pages/candidate_home_page.dart';
 import '../features/candidate/presentation/pages/candidate_audit_page.dart';
 import '../features/authentication/presentation/providers/app_bootstrap_provider.dart';
@@ -64,6 +65,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: AuthRoutes.login,
         name: AuthRoutes.loginName,
         builder: (context, state) => const LoginPage(),
+      ),
+      GoRoute(
+        path: AuthRoutes.candidateLogin,
+        name: AuthRoutes.candidateLoginName,
+        builder: (context, state) => const CandidateLoginPage(),
       ),
       GoRoute(
         path: AuthRoutes.register,

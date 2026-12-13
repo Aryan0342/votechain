@@ -17,6 +17,26 @@ module.exports = {
     await registryService.remove(req.params.id);
     return sendSuccess(res, { message: 'Removed from the voter list', data: {} });
   }),
+  setPortrait: asyncHandler(async (req, res) =>
+    sendSuccess(res, { message: 'Photo saved', data: { entry: await registryService.setPortrait(req.params.id, req.body.image) } }),
+  ),
+  setPortraitByCnic: asyncHandler(async (req, res) =>
+    sendSuccess(res, { message: 'Photo saved', data: await registryService.setPortraitByCnic(req.body.cnic, req.body.image) }),
+  ),
+  clearPortrait: asyncHandler(async (req, res) => {
+    await registryService.clearPortrait(req.params.id);
+    return sendSuccess(res, { message: 'Photo removed', data: {} });
+  }),
+  portrait: asyncHandler(async (req, res) => {
+    const { contentType, data } = await registryService.getPortrait(req.params.id);
+    res.set({ 'Content-Type': contentType, 'Cache-Control': 'private, no-store' });
+    return res.send(data);
+  }),
+  voterPortrait: asyncHandler(async (req, res) => {
+    const { contentType, data } = await registryService.getPortraitForVoter(req.params.id);
+    res.set({ 'Content-Type': contentType, 'Cache-Control': 'private, no-store' });
+    return res.send(data);
+  }),
   groups: asyncHandler(async (_req, res) =>
     sendSuccess(res, { message: 'Groups retrieved', data: { groups: await registryService.groupNames() } }),
   ),

@@ -53,6 +53,8 @@ class LandingPage extends StatelessWidget {
                           const SizedBox(height: AppSpacing.xl),
                           _Hero(urdu: urdu),
                           const SizedBox(height: AppSpacing.lg),
+                          const _FeatureGrid(),
+                          const SizedBox(height: AppSpacing.lg),
                           const _Steps(),
                         ],
                       ),
@@ -167,7 +169,7 @@ class _Hero extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.md),
         Text(
-          l10n.landingHeadline,
+          l10n.landingHeadline2,
           style: urdu
               ? textTheme.headlineLarge?.copyWith(
                   color: AppColors.onSurface,
@@ -184,7 +186,7 @@ class _Hero extends StatelessWidget {
         ),
         SizedBox(height: urdu ? 8 : 12),
         Text(
-          l10n.landingSubtitleShort,
+          l10n.landingSubtitle2,
           style: textTheme.bodyLarge?.copyWith(
             color: AppColors.onSurfaceVariant,
             height: urdu ? 2.0 : 1.5,
@@ -210,6 +212,7 @@ class _Steps extends StatelessWidget {
       (Icons.badge_outlined, l10n.landingStep1Title),
       (Icons.face_retouching_natural_rounded, l10n.landingStep2Title),
       (Icons.how_to_vote_rounded, l10n.landingStep3Title),
+      (Icons.verified_rounded, l10n.landingStep4Title),
     ];
 
     return Container(
@@ -224,7 +227,7 @@ class _Steps extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            l10n.landingStepsShort,
+            l10n.landingHowTitle2,
             style: textTheme.labelLarge?.copyWith(
               color: AppColors.primaryDisplay,
               fontWeight: FontWeight.w700,
@@ -263,5 +266,99 @@ class _Steps extends StatelessWidget {
         .animate(delay: 150.ms)
         .fadeIn(duration: 450.ms)
         .slideY(begin: 0.06, curve: Curves.easeOutCubic);
+  }
+}
+
+/// The six things VoteChain gives you, as small boxes with an icon each.
+class _FeatureGrid extends StatelessWidget {
+  const _FeatureGrid();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final items = [
+      (Icons.link_rounded, l10n.landingBox1Title, l10n.landingBox1Body),
+      (Icons.lock_rounded, l10n.landingBox2Title, l10n.landingBox2Body),
+      (Icons.public_rounded, l10n.landingBox3Title, l10n.landingBox3Body),
+      (Icons.fact_check_rounded, l10n.landingBox4Title, l10n.landingBox4Body),
+      (Icons.bolt_rounded, l10n.landingBox5Title, l10n.landingBox5Body),
+      (
+        Icons.verified_user_rounded,
+        l10n.landingBox6Title,
+        l10n.landingBox6Body
+      ),
+    ];
+
+    return Column(
+      children: [
+        for (var i = 0; i < items.length; i += 2)
+          Padding(
+            padding: EdgeInsets.only(bottom: i + 2 < items.length ? 10 : 0),
+            child: IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(child: _FeatureBox(items[i])),
+                  const SizedBox(width: 10),
+                  Expanded(child: _FeatureBox(items[i + 1])),
+                ],
+              ),
+            ),
+          ),
+      ],
+    )
+        .animate(delay: 100.ms)
+        .fadeIn(duration: 450.ms)
+        .slideY(begin: 0.05, curve: Curves.easeOutCubic);
+  }
+}
+
+class _FeatureBox extends StatelessWidget {
+  const _FeatureBox(this.item);
+
+  final (IconData, String, String) item;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: AppColors.surfaceContainerLow.withValues(alpha: 0.75),
+        borderRadius: BorderRadius.circular(AppRadius.xl),
+        border: Border.all(color: AppColors.outlineVariant),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(12),
+              color: AppColors.primaryDisplay.withValues(alpha: 0.14),
+            ),
+            child: Icon(item.$1, size: 22, color: AppColors.primaryDisplay),
+          ),
+          const SizedBox(height: 10),
+          Text(
+            item.$2,
+            style: textTheme.titleSmall?.copyWith(
+              color: AppColors.onSurface,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            item.$3,
+            style: textTheme.bodySmall?.copyWith(
+              color: AppColors.onSurfaceVariant,
+              height: 1.4,
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }

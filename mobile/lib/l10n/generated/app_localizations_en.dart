@@ -1995,4 +1995,53 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get landingStepsShort => '3 simple steps';
+
+  @override
+  String get landingHeadline2 => 'Secure online voting, on blockchain';
+
+  @override
+  String get landingSubtitle2 =>
+      'Vote from anywhere on your phone. Every vote is stored on the blockchain, so nobody can change it.';
+
+  @override
+  String get landingBox1Title => 'Stored on blockchain';
+
+  @override
+  String get landingBox1Body => 'Every vote is saved on a public blockchain.';
+
+  @override
+  String get landingBox2Title => 'Tamper-proof';
+
+  @override
+  String get landingBox2Body =>
+      'Once recorded, a vote can never be changed or deleted.';
+
+  @override
+  String get landingBox3Title => 'Vote from anywhere';
+
+  @override
+  String get landingBox3Body =>
+      'Vote online from your phone, wherever you are.';
+
+  @override
+  String get landingBox4Title => 'Audit and verify';
+
+  @override
+  String get landingBox4Body =>
+      'Anyone can re-check the result with an audit report.';
+
+  @override
+  String get landingBox5Title => 'Live counts';
+
+  @override
+  String get landingBox5Body => 'Votes are counted the moment they are cast.';
+
+  @override
+  String get landingBox6Title => 'Verified voters';
+
+  @override
+  String get landingBox6Body => 'CNIC and face check keep fake accounts out.';
+
+  @override
+  String get landingHowTitle2 => 'How it works';
 }

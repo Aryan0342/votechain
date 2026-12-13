@@ -1997,4 +1997,53 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get landingStepsShort => 'صرف 3 آسان مرحلے';
+
+  @override
+  String get landingHeadline2 => 'محفوظ آن لائن ووٹنگ، بلاک چین پر';
+
+  @override
+  String get landingSubtitle2 =>
+      'اپنے فون سے کہیں سے بھی ووٹ دیں۔ ہر ووٹ بلاک چین پر محفوظ ہوتا ہے، اس لیے کوئی اسے بدل نہیں سکتا۔';
+
+  @override
+  String get landingBox1Title => 'بلاک چین پر محفوظ';
+
+  @override
+  String get landingBox1Body => 'ہر ووٹ ایک عوامی بلاک چین پر محفوظ ہوتا ہے۔';
+
+  @override
+  String get landingBox2Title => 'چھیڑ چھاڑ ناممکن';
+
+  @override
+  String get landingBox2Body =>
+      'ایک بار درج ہونے کے بعد ووٹ نہ بدلا جا سکتا ہے نہ مٹایا۔';
+
+  @override
+  String get landingBox3Title => 'کہیں سے بھی ووٹ';
+
+  @override
+  String get landingBox3Body => 'اپنے فون سے آن لائن ووٹ دیں، جہاں بھی ہوں۔';
+
+  @override
+  String get landingBox4Title => 'آڈٹ اور تصدیق';
+
+  @override
+  String get landingBox4Body =>
+      'آڈٹ رپورٹ سے کوئی بھی نتیجہ دوبارہ چیک کر سکتا ہے۔';
+
+  @override
+  String get landingBox5Title => 'لائیو گنتی';
+
+  @override
+  String get landingBox5Body => 'ووٹ ڈلتے ہی فوراً گنے جاتے ہیں۔';
+
+  @override
+  String get landingBox6Title => 'تصدیق شدہ ووٹرز';
+
+  @override
+  String get landingBox6Body =>
+      'شناختی کارڈ اور چہرے کی جانچ جعلی اکاؤنٹس روکتی ہے۔';
+
+  @override
+  String get landingHowTitle2 => 'یہ کیسے کام کرتا ہے';
 }

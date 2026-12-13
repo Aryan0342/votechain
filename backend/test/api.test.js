@@ -794,6 +794,67 @@ describe('voter list after an account is deleted', () => {
   });
 });
 
+describe('voter list photo for the admin comparison', () => {
+  // A tiny valid JPEG-looking payload (only the header matters to the API).
+  const jpeg = 'data:image/jpeg;base64,' + Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(900, 7)]).toString('base64');
+  const ids = {};
+
+  test('admin stores a photo on a voter list entry', async () => {
+    const mk = await call('POST', '/admin/registry', { cnic: '35202-8888888-8', fullName: 'Photo Person', fatherName: 'Father', dateOfBirth: '1991-02-02', gender: 'male' }, tokens.admin);
+    ids.entry = mk.body.data.entry._id;
+    assert.equal(mk.body.data.entry.hasPortrait, false);
+    const put = await call('PUT', `/admin/registry/${ids.entry}/portrait`, { image: jpeg }, tokens.admin);
+    assert.equal(put.status, 200, JSON.stringify(put.body));
+    assert.equal(put.body.data.entry.hasPortrait, true);
+    const list = (await call('GET', '/admin/registry?search=Photo%20Person', undefined, tokens.admin)).body.data;
+    assert.ok(JSON.stringify(list).includes('"hasPortrait":true'));
+    assert.ok(!JSON.stringify(list).includes('base64'), 'the list never carries the image');
+  });
+
+  test('bad uploads are refused', async () => {
+    assert.equal((await call('PUT', `/admin/registry/${ids.entry}/portrait`, { image: 'hello' }, tokens.admin)).status, 422);
+    assert.equal((await call('PUT', `/admin/registry/${ids.entry}/portrait`, { image: 'data:text/html;base64,PGI+' }, tokens.admin)).status, 422);
+    const big = 'data:image/jpeg;base64,' + Buffer.alloc(700 * 1024, 1).toString('base64');
+    const r = await call('PUT', `/admin/registry/${ids.entry}/portrait`, { image: big }, tokens.admin);
+    assert.ok([413, 422].includes(r.status));
+    assert.equal((await call('PUT', '/admin/registry/not-an-id/portrait', { image: jpeg }, tokens.admin)).status, 422);
+    assert.equal((await call('PUT', `/admin/registry/${ids.entry}/portrait`, { image: jpeg }, tokens.ali)).status, 403);
+  });
+
+  test('the photo can be downloaded by an admin only', async () => {
+    const ok = await fetch(`${base}/api/v1/admin/registry/${ids.entry}/portrait`, { headers: { authorization: `Bearer ${tokens.admin}` } });
+    assert.equal(ok.status, 200);
+    assert.equal(ok.headers.get('content-type'), 'image/jpeg');
+    assert.equal(Buffer.from(await ok.arrayBuffer()).length, 904);
+    assert.equal((await fetch(`${base}/api/v1/admin/registry/${ids.entry}/portrait`, { headers: { authorization: `Bearer ${tokens.ali}` } })).status, 403);
+    assert.equal((await fetch(`${base}/api/v1/admin/registry/${ids.entry}/portrait`)).status, 401);
+  });
+
+  test('the admin sees the list photo of a voter who registered with that entry', async () => {
+    const reg = await call('POST', '/auth/register', { fullName: 'Photo Person', email: 'photoperson@test.com', phoneNumber: '03001230000', password: 'Voter12345', cnic: '35202-8888888-8' });
+    assert.equal(reg.status, 201, JSON.stringify(reg.body));
+    const user = (await call('POST', '/auth/login', { email: 'photoperson@test.com', password: 'Voter12345' })).body.data.user;
+    const res = await fetch(`${base}/api/v1/admin/voters/${user.id || user._id}/registry-portrait`, { headers: { authorization: `Bearer ${tokens.admin}` } });
+    assert.equal(res.status, 200);
+    assert.equal(res.headers.get('content-type'), 'image/jpeg');
+    // A voter with no photo on the list gets a clean 404, not a crash.
+    const none = await fetch(`${base}/api/v1/admin/voters/${(await call('GET', '/auth/me', undefined, tokens.ali)).body.data.user.id || ''}/registry-portrait`, { headers: { authorization: `Bearer ${tokens.admin}` } });
+    assert.ok([404, 422].includes(none.status));
+  });
+
+  test('removing the photo, and deleting the entry, cleans up', async () => {
+    const mk = await call('POST', '/admin/registry', { cnic: '35202-7777777-7', fullName: 'Remove Me', fatherName: 'F', dateOfBirth: '1990-01-01', gender: 'male' }, tokens.admin);
+    const id = mk.body.data.entry._id;
+    await call('PUT', `/admin/registry/${id}/portrait`, { image: jpeg }, tokens.admin);
+    assert.equal((await call('DELETE', `/admin/registry/${id}/portrait`, undefined, tokens.admin)).status, 200);
+    assert.equal((await fetch(`${base}/api/v1/admin/registry/${id}/portrait`, { headers: { authorization: `Bearer ${tokens.admin}` } })).status, 404);
+    await call('PUT', `/admin/registry/${id}/portrait`, { image: jpeg }, tokens.admin);
+    assert.equal((await call('DELETE', `/admin/registry/${id}`, undefined, tokens.admin)).status, 200);
+    const RegistryPortrait = require('../src/models/RegistryPortrait');
+    assert.equal(await RegistryPortrait.countDocuments({ registry: id }), 0);
+  });
+});
+
 describe('robustness', () => {
   test('malformed JSON does not crash the server', async () => {
     const r = await fetch(`${base}/api/v1/auth/login`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{bad json' });

@@ -2,6 +2,7 @@ import VoterTabs from '../components/VoterTabs';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { readSheet } from 'read-excel-file/browser';
 import { registryApi } from '../api/endpoints';
+import { resizeToDataUri } from '../utils/image';
 import {
   Button,
   Card,
@@ -67,15 +68,50 @@ function EntryModal({ entry, onClose, onSaved }) {
   });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
+  // `photo`: undefined = unchanged, a data URI = new photo, null = remove.
+  const [photo, setPhoto] = useState(undefined);
+  const [current, setCurrent] = useState(null);
   const set = (key) => (event) => setForm({ ...form, [key]: event.target.value });
+
+  useEffect(() => {
+    if (!entry?.hasPortrait) return undefined;
+    let url = null;
+    let cancelled = false;
+    registryApi
+      .portrait(entry._id)
+      .then((blob) => {
+        if (cancelled) return;
+        url = URL.createObjectURL(blob);
+        setCurrent(url);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+      if (url) URL.revokeObjectURL(url);
+    };
+  }, [entry]);
+
+  const choosePhoto = async (event) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    try {
+      setPhoto(await resizeToDataUri(file));
+      setError(null);
+    } catch (err) {
+      setError(err);
+    }
+  };
 
   const save = async (event) => {
     event.preventDefault();
     setBusy(true);
     setError(null);
     try {
+      let id = entry?._id;
       if (entry) await registryApi.update(entry._id, form);
-      else await registryApi.create(form);
+      else id = (await registryApi.create(form)).entry._id;
+      if (photo) await registryApi.setPortrait(id, photo);
+      else if (photo === null && entry?.hasPortrait) await registryApi.clearPortrait(id);
       onSaved();
     } catch (err) {
       setError(err);
@@ -119,6 +155,36 @@ function EntryModal({ entry, onClose, onSaved }) {
           value={form.groups}
           onChange={set('groups')}
         />
+        <div className="stack" style={{ gap: 8 }}>
+          <span className="field-label">Photo for comparison</span>
+          <div className="row" style={{ gap: 12, alignItems: 'center' }}>
+            {(photo || (photo === undefined && current)) ? (
+              <img
+                src={photo || current}
+                alt="Voter list photo"
+                style={{ width: 72, height: 96, objectFit: 'cover', borderRadius: 8, border: '1px solid var(--color-border-strong)' }}
+              />
+            ) : (
+              <div className="doc-placeholder" style={{ width: 72, height: 96, borderRadius: 8, display: 'grid', placeItems: 'center' }}>
+                <Icon name="account_circle" />
+              </div>
+            )}
+            <div className="stack" style={{ gap: 6 }}>
+              <label className="btn btn-secondary" style={{ cursor: 'pointer' }}>
+                <Icon name="upload" /> {photo || current ? 'Change photo' : 'Add photo'}
+                <input type="file" accept="image/*" hidden onChange={choosePhoto} />
+              </label>
+              {(photo || (photo === undefined && current)) && (
+                <Button variant="secondary" onClick={() => { setPhoto(null); setCurrent(null); }}>
+                  Remove photo
+                </Button>
+              )}
+              <span className="text-secondary" style={{ fontSize: 12 }}>
+                The admin compares this with the voter's live selfie before approving.
+              </span>
+            </div>
+          </div>
+        </div>
         <button type="submit" hidden />
       </form>
     </Modal>
@@ -373,6 +439,11 @@ export default function VoterListPage() {
                       <td>
                         <div className="cell-title">{entry.fullName}</div>
                         <div className="cell-sub">{entry.fatherName ? `S/D of ${entry.fatherName}` : '—'}</div>
+                        {entry.hasPortrait && (
+                          <span className="badge badge-success" style={{ marginTop: 4 }}>
+                            <Icon name="photo_camera" /> Photo
+                          </span>
+                        )}
                       </td>
                       <td className="mono nowrap">{entry.cnic}</td>
                       <td className="nowrap">{entry.dateOfBirth || '—'}</td>

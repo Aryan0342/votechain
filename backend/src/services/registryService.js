@@ -1,5 +1,6 @@
 const mongoose = require('mongoose');
 const VoterRegistry = require('../models/VoterRegistry');
+const RegistryPortrait = require('../models/RegistryPortrait');
 const mirrorService = require('./mirrorService');
 const AppError = require('../utils/AppError');
 const { User } = require('../models/User');
@@ -267,7 +268,54 @@ class RegistryService {
       throw new AppError('This person already has an account. Delete the voter account first.', 409);
     }
     await mirrorService.forget('voterregistries', { _id: new mongoose.Types.ObjectId(String(id)) });
+    await this.clearPortrait(id);
     await doc.deleteOne();
+  }
+
+  /**
+   * Stores the portrait from a `data:image/...;base64,...` string.
+   * @param {string} id voter list entry
+   * @param {string} image
+   */
+  async setPortrait(id, image) {
+    const match = /^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/.exec(String(image || ''));
+    if (!match) throw new AppError('Send the photo as a JPEG, PNG or WebP image', 422);
+    const data = Buffer.from(match[2], 'base64');
+    if (data.length < 500) throw new AppError('The photo is empty or too small', 422);
+    if (data.length > 600 * 1024) throw new AppError('The photo is too large (600 KB at most)', 413);
+
+    const entry = await VoterRegistry.findById(id);
+    if (!entry) throw new AppError('Voter list entry not found', 404);
+    await RegistryPortrait.findOneAndUpdate(
+      { registry: entry._id },
+      { contentType: match[1], data },
+      { upsert: true, new: true, setDefaultsOnInsert: true },
+    );
+    entry.hasPortrait = true;
+    await entry.save();
+    return entry.toJSON();
+  }
+
+  async clearPortrait(id) {
+    const existing = await RegistryPortrait.findOne({ registry: id });
+    if (existing) {
+      await mirrorService.forget('registryportraits', { _id: existing._id });
+      await existing.deleteOne();
+    }
+    await VoterRegistry.updateOne({ _id: id }, { hasPortrait: false });
+  }
+
+  async getPortrait(id) {
+    const portrait = await RegistryPortrait.findOne({ registry: id });
+    if (!portrait) throw new AppError('No photo on the voter list for this person', 404);
+    return { contentType: portrait.contentType, data: portrait.data };
+  }
+
+  /** The list photo of the person behind a voter account (for the admin's comparison). */
+  async getPortraitForVoter(userId) {
+    const user = await User.findById(userId, { registryId: 1 });
+    if (!user || !user.registryId) throw new AppError('No photo on the voter list for this person', 404);
+    return this.getPortrait(user.registryId);
   }
 
   /**

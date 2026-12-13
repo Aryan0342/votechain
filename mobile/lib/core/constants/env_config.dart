@@ -40,7 +40,7 @@ abstract final class EnvConfig {
 
   static String _defaultForPlatform() {
     if (apiLanHost.isEmpty) {
-      return 'https://votechain-production-cca5.up.railway.app';
+      return 'https://votechain-api.up.railway.app';
     }
 
     if (kIsWeb) {

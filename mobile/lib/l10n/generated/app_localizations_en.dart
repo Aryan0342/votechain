@@ -1971,4 +1971,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get candHistoryVotes => 'Total votes received';
+
+  @override
+  String get loginAsCandidate => 'Login as a candidate';
+
+  @override
+  String get candLoginTitle => 'Candidate login';
+
+  @override
+  String get candLoginSubtitle =>
+      'Sign in with the email and password the election office gave you.';
+
+  @override
+  String get candLoginNotCandidate =>
+      'This is not a candidate account. Use the normal login instead.';
+
+  @override
+  String get candLoginBack => 'Back to voter login';
 }

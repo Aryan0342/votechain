@@ -371,13 +371,16 @@ export default function VoterDrawer() {
           <section>
             <SectionLabel icon="fingerprint">Biometric Verification</SectionLabel>
             <div className="doc-grid">
+              <div style={{ gridColumn: '1 / -1' }}>
+                <DocumentImage voterId={voter._id} document="cnicFront" label="CNIC front (photo on the card)" available={Boolean(voter.documents?.cnicFront)} />
+              </div>
               <DocumentImage voterId={voter._id} document="registryPortrait" label="Voter list photo" available={Boolean(voter.registryHasPortrait)} portrait />
               <DocumentImage voterId={voter._id} document="selfie" label="Live selfie" available={Boolean(voter.documents?.selfie)} portrait />
             </div>
             <p className="text-secondary selfie-note" style={{ marginTop: 8 }}>
               {voter.registryHasPortrait
-                ? 'Compare the voter list photo (left) with the live selfie (right), and with the photo on the CNIC, before approving.'
-                : 'There is no photo on the voter list for this person. Compare the live selfie with the photo on the CNIC before approving.'}
+                ? 'Compare the face on the CNIC (top), the voter list photo (left) and the live selfie (right). All three should be the same person. Also check the name and CNIC number against the card.'
+                : 'There is no photo on the voter list for this person. Compare the live selfie (right) with the face on the CNIC (top) before approving.'}
             </p>
             <dl className="info-panel info-grid">
               <div>

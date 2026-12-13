@@ -2044,4 +2044,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get landingHowTitle2 => 'How it works';
+
+  @override
+  String get errNotCnic =>
+      'This does not look like a CNIC. Place the front of your CNIC flat in good light and take a clear photo.';
 }

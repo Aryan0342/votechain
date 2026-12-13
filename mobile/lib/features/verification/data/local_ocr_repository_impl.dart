@@ -18,6 +18,11 @@ class LocalOcrRepositoryImpl implements OcrRepository {
         _parser = parser ?? const CnicParser(),
         _mapper = mapper ?? const OcrResultMapper();
 
+  static const String notCnicMessage =
+      'This does not look like a CNIC. Place the front of your CNIC flat in good light and take a clear photo.';
+
+  static final RegExp _cnicPattern = RegExp(r'^[1-8]\d{4}-\d{7}-\d$');
+
   static const String ocrReadFailureMessage =
       'Unable to read the CNIC. Please upload a clearer image.';
 
@@ -57,8 +62,15 @@ class LocalOcrRepositoryImpl implements OcrRepository {
         extraction.expiryDate,
       ].where((value) => value.isNotEmpty).length;
 
-      if (!hasAnyField || (extraction.cnicNumber.isEmpty && fieldCount < 2)) {
+      if (!hasAnyField) {
         throw const VerificationFailure(ocrReadFailureMessage);
+      }
+
+      // Any other page (a book, a bill, a plain card) must not get through: a
+      // real CNIC always shows a valid 13-digit number, and at least two more
+      // fields (name, dates, gender) must have been read next to it.
+      if (!_cnicPattern.hasMatch(extraction.cnicNumber) || fieldCount < 2) {
+        throw const VerificationFailure(notCnicMessage);
       }
 
       return extraction;

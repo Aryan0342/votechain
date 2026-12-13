@@ -2046,4 +2046,8 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get landingHowTitle2 => 'یہ کیسے کام کرتا ہے';
+
+  @override
+  String get errNotCnic =>
+      'یہ شناختی کارڈ نہیں لگتا۔ اپنے شناختی کارڈ کا اگلا حصہ روشنی میں سیدھا رکھ کر صاف تصویر لیں۔';
 }

@@ -142,6 +142,8 @@ Map<String, String> _exact(AppLocalizations l) => {
           l.errSelfieMissing,
       'no verification photos to upload': l.errNoPhotos,
       'unable to read the cnic image. please try another photo': l.errReadCnic,
+      'this does not look like a cnic. place the front of your cnic flat in good light and take a clear photo.':
+          l.errNotCnic,
       'unable to read the cnic. please upload a clearer image':
           l.errReadCnicClearer,
       'a verification photo is no longer available on this device. please capture it again':

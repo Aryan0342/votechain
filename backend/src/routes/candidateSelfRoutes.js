@@ -1,6 +1,8 @@
 const express = require('express');
-const { body } = require('express-validator');
+const { body, param } = require('express-validator');
 const controller = require('../controllers/candidateSelfController');
+const audit = require('../controllers/auditController');
+const { COMPLAINT_CATEGORIES } = require('../models/Complaint');
 const { authenticate, authorize } = require('../middlewares/auth');
 const validate = require('../middlewares/validate');
 const { ROLES } = require('../models/User');
@@ -28,5 +30,24 @@ router.patch(
   ]),
   controller.changePassword,
 );
+
+// Concerns a candidate raises with the election office.
+router.get('/complaints', audit.listMine);
+router.post(
+  '/complaints',
+  validate([
+    body('category').isIn(Object.values(COMPLAINT_CATEGORIES)).withMessage('Choose what the concern is about'),
+    body('subject').trim().isLength({ min: 3, max: 120 }).withMessage('Subject must be 3-120 characters'),
+    body('description').trim().isLength({ min: 10, max: 2000 }).withMessage('Describe the concern in 10-2000 characters'),
+    body('electionId').optional({ nullable: true, checkFalsy: true }).isMongoId().withMessage('Invalid election'),
+  ]),
+  audit.create,
+);
+
+// Audit report of a finished election the candidate stood in ("verify the result").
+const electionId = validate([param('id').isMongoId().withMessage('Invalid election id')]);
+router.get('/elections/:id/audit', electionId, audit.candidateAudit.json);
+router.get('/elections/:id/audit.pdf', electionId, audit.candidateAudit.pdf);
+router.get('/elections/:id/audit.csv', electionId, audit.candidateAudit.csv);
 
 module.exports = router;

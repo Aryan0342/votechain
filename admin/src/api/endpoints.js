@@ -78,6 +78,14 @@ export const registryApi = {
   importRows: (rows) => request('/api/v1/admin/registry/import', { method: 'POST', body: { rows } }),
 };
 
+/** Candidate concerns and election audit reports. */
+export const complaintApi = {
+  list: (query) => request('/api/v1/admin/complaints', { query }),
+  respond: (id, body) => request(`/api/v1/admin/complaints/${id}`, { method: 'PATCH', body }),
+  audit: (electionId) => request(`/api/v1/admin/elections/${electionId}/audit`),
+  auditFile: (electionId, extension) => requestBlob(`/api/v1/admin/elections/${electionId}/audit.${extension}`),
+};
+
 export const blockchainApi = {
   restoreVotes: (electionId) =>
     request(`/api/v1/elections/${electionId}/blockchain/restore`, { method: 'POST' }),

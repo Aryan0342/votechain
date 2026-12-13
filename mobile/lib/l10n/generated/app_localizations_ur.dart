@@ -1755,4 +1755,161 @@ class AppLocalizationsUr extends AppLocalizations {
   @override
   String get ballotNotEligibleBody =>
       'یہ انتخاب صرف مخصوص ووٹر گروپس کے لیے ہے اور آپ ان میں شامل نہیں۔ آپ امیدواروں کو دیکھ سکتے ہیں اور ووٹنگ ختم ہونے کے بعد نتائج بھی۔';
+
+  @override
+  String get candTabConcerns => 'شکایات';
+
+  @override
+  String get concernsIntro =>
+      'اگر آپ کو انتخاب میں کچھ غلط لگے تو یہاں الیکشن آفس کو بتائیں۔ وہ انتخاب دوبارہ چیک کریں گے اور آپ کو آسان الفاظ میں جواب دیں گے۔';
+
+  @override
+  String get concernsRaise => 'شکایت درج کریں';
+
+  @override
+  String get concernsEmptyTitle => 'کوئی شکایت درج نہیں';
+
+  @override
+  String get concernsEmptyBody =>
+      'اگر آپ کو لگے کہ کچھ ٹھیک نہیں تو اوپر والا بٹن دبائیں۔ جواب یہاں نظر آئے گا۔';
+
+  @override
+  String get concernStatusOpen => 'بھیج دی گئی';
+
+  @override
+  String get concernStatusReview => 'جانچ جاری ہے';
+
+  @override
+  String get concernStatusResolved => 'جواب مل گیا';
+
+  @override
+  String get concernStatusRejected => 'بند';
+
+  @override
+  String get concernAnswerTitle => 'الیکشن آفس کا جواب';
+
+  @override
+  String get concernAuditVerified =>
+      'ہم نے یہ انتخاب دوبارہ چیک کیا: سب کچھ درست ہے۔';
+
+  @override
+  String get concernAuditReview =>
+      'ہم نے یہ انتخاب دوبارہ چیک کیا: کوئی دھاندلی نہیں ملی، کچھ نکات ہیں۔';
+
+  @override
+  String get concernAuditDiscrepancy =>
+      'ہم نے یہ انتخاب دوبارہ چیک کیا: مسئلہ ملا ہے اور اس کی تحقیق ہو رہی ہے۔';
+
+  @override
+  String get concernCatResult => 'ووٹوں کی گنتی غلط لگتی ہے';
+
+  @override
+  String get concernCatIneligible => 'جس کو ووٹ نہیں دینا تھا اس نے ووٹ دیا';
+
+  @override
+  String get concernCatBlocked => 'ووٹرز کو ووٹ دینے سے روکا گیا';
+
+  @override
+  String get concernCatMissing => 'ووٹ غائب ہیں';
+
+  @override
+  String get concernCatOther => 'کچھ اور';
+
+  @override
+  String get concernFormTitle => 'شکایت درج کریں';
+
+  @override
+  String get concernWhichElection => 'کون سا انتخاب؟';
+
+  @override
+  String get concernNoElection => 'کسی ایک انتخاب کے بارے میں نہیں';
+
+  @override
+  String get concernAbout => 'یہ کس بارے میں ہے؟';
+
+  @override
+  String get concernSubject => 'مختصر عنوان';
+
+  @override
+  String get concernDescription => 'بتائیں کیا ہوا';
+
+  @override
+  String get concernSend => 'بھیجیں';
+
+  @override
+  String get concernSent => 'آپ کی شکایت بھیج دی گئی۔ جواب یہاں نظر آئے گا۔';
+
+  @override
+  String get concernTooShort => 'براہِ کرم تھوڑا مزید لکھیں تاکہ ہم سمجھ سکیں۔';
+
+  @override
+  String get candCheckResult => 'میرا نتیجہ چیک کریں';
+
+  @override
+  String get auditTitle => 'نتیجہ چیک کریں';
+
+  @override
+  String get auditVerifiedTitle => 'آپ کا نتیجہ تصدیق شدہ ہے';
+
+  @override
+  String get auditVerifiedBody =>
+      'ہر ووٹ کا حساب ہے اور ایپ عوامی ریکارڈ سے مطابقت رکھتی ہے۔';
+
+  @override
+  String get auditReviewTitle => 'تصدیق شدہ، کچھ نکات کے ساتھ';
+
+  @override
+  String get auditReviewBody =>
+      'کوئی دھاندلی نہیں ملی، لیکن کچھ نکات الیکشن آفس کو دیکھنے ہوں گے۔';
+
+  @override
+  String get auditDiscrepancyTitle => 'کچھ ٹھیک نہیں بیٹھ رہا';
+
+  @override
+  String get auditDiscrepancyBody =>
+      'اس نتیجے پر بھروسا کرنے سے پہلے الیکشن آفس کو تحقیق کرنی ہوگی۔';
+
+  @override
+  String get auditChecksTitle => 'ہم نے کیا چیک کیا';
+
+  @override
+  String get auditVotesCast => 'ووٹ ڈالنے والے';
+
+  @override
+  String get auditEligible => 'ووٹ کے اہل';
+
+  @override
+  String get auditTurnout => 'ٹرن آؤٹ';
+
+  @override
+  String get auditResultTitle => 'ووٹ';
+
+  @override
+  String get auditHowTitle => 'میں اس پر بھروسا کیسے کروں؟';
+
+  @override
+  String get auditHowBody =>
+      'ہر ووٹ ایک عوامی ریکارڈ (بلاک چین) میں بھی محفوظ ہوتا ہے جسے ووٹ چین میں کوئی تبدیل نہیں کر سکتا۔ ہم ایپ کا اس ریکارڈ سے موازنہ کرتے ہیں۔ آپ پوری رپورٹ ڈاؤن لوڈ کر کے خود یا کسی ماہر سے چیک کروا سکتے ہیں۔';
+
+  @override
+  String get auditDownloadPdf => 'PDF رپورٹ ڈاؤن لوڈ کریں';
+
+  @override
+  String get auditDownloadCsv => 'ووٹوں کی فہرست (CSV) ڈاؤن لوڈ کریں';
+
+  @override
+  String get auditOpenPublic => 'عوامی ریکارڈ دیکھیں';
+
+  @override
+  String get auditReportCode => 'رپورٹ کوڈ';
+
+  @override
+  String get auditNotHappy => 'اب بھی مطمئن نہیں؟ شکایت درج کریں';
+
+  @override
+  String get auditDownloadFailed =>
+      'فائل ڈاؤن لوڈ نہیں ہو سکی۔ دوبارہ کوشش کریں۔';
+
+  @override
+  String get auditLoadError => 'چیک لوڈ نہیں ہو سکا۔ دوبارہ کوشش کریں۔';
 }

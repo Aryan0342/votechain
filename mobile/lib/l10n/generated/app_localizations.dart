@@ -3219,6 +3219,300 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This election is only for certain voter groups, and you are not in one of them. You can still see the candidates and, after voting ends, the results.'**
   String get ballotNotEligibleBody;
+
+  /// No description provided for @candTabConcerns.
+  ///
+  /// In en, this message translates to:
+  /// **'Concerns'**
+  String get candTabConcerns;
+
+  /// No description provided for @concernsIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'If something about an election looks wrong to you, tell the election office here. They will check the election again and answer you in simple words.'**
+  String get concernsIntro;
+
+  /// No description provided for @concernsRaise.
+  ///
+  /// In en, this message translates to:
+  /// **'Raise a concern'**
+  String get concernsRaise;
+
+  /// No description provided for @concernsEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No concerns raised'**
+  String get concernsEmptyTitle;
+
+  /// No description provided for @concernsEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'If you think something is not right, press the button above. You will see the answer here.'**
+  String get concernsEmptyBody;
+
+  /// No description provided for @concernStatusOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent'**
+  String get concernStatusOpen;
+
+  /// No description provided for @concernStatusReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Being checked'**
+  String get concernStatusReview;
+
+  /// No description provided for @concernStatusResolved.
+  ///
+  /// In en, this message translates to:
+  /// **'Answered'**
+  String get concernStatusResolved;
+
+  /// No description provided for @concernStatusRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed'**
+  String get concernStatusRejected;
+
+  /// No description provided for @concernAnswerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer from the election office'**
+  String get concernAnswerTitle;
+
+  /// No description provided for @concernAuditVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'We re-checked this election: everything matches.'**
+  String get concernAuditVerified;
+
+  /// No description provided for @concernAuditReview.
+  ///
+  /// In en, this message translates to:
+  /// **'We re-checked this election: no cheating was found, with a few notes.'**
+  String get concernAuditReview;
+
+  /// No description provided for @concernAuditDiscrepancy.
+  ///
+  /// In en, this message translates to:
+  /// **'We re-checked this election: a problem was found and is being investigated.'**
+  String get concernAuditDiscrepancy;
+
+  /// No description provided for @concernCatResult.
+  ///
+  /// In en, this message translates to:
+  /// **'The vote count looks wrong'**
+  String get concernCatResult;
+
+  /// No description provided for @concernCatIneligible.
+  ///
+  /// In en, this message translates to:
+  /// **'Someone who should not vote, voted'**
+  String get concernCatIneligible;
+
+  /// No description provided for @concernCatBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Voters were stopped from voting'**
+  String get concernCatBlocked;
+
+  /// No description provided for @concernCatMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Votes are missing'**
+  String get concernCatMissing;
+
+  /// No description provided for @concernCatOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Something else'**
+  String get concernCatOther;
+
+  /// No description provided for @concernFormTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Raise a concern'**
+  String get concernFormTitle;
+
+  /// No description provided for @concernWhichElection.
+  ///
+  /// In en, this message translates to:
+  /// **'Which election?'**
+  String get concernWhichElection;
+
+  /// No description provided for @concernNoElection.
+  ///
+  /// In en, this message translates to:
+  /// **'Not about one election'**
+  String get concernNoElection;
+
+  /// No description provided for @concernAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'What is it about?'**
+  String get concernAbout;
+
+  /// No description provided for @concernSubject.
+  ///
+  /// In en, this message translates to:
+  /// **'Short title'**
+  String get concernSubject;
+
+  /// No description provided for @concernDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell us what happened'**
+  String get concernDescription;
+
+  /// No description provided for @concernSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get concernSend;
+
+  /// No description provided for @concernSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Your concern was sent. The answer will appear here.'**
+  String get concernSent;
+
+  /// No description provided for @concernTooShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Please write a little more so we can understand.'**
+  String get concernTooShort;
+
+  /// No description provided for @candCheckResult.
+  ///
+  /// In en, this message translates to:
+  /// **'Check my result'**
+  String get candCheckResult;
+
+  /// No description provided for @auditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the result'**
+  String get auditTitle;
+
+  /// No description provided for @auditVerifiedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your result is verified'**
+  String get auditVerifiedTitle;
+
+  /// No description provided for @auditVerifiedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Every vote is accounted for and the app agrees with the public record.'**
+  String get auditVerifiedBody;
+
+  /// No description provided for @auditReviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Verified, with notes'**
+  String get auditReviewTitle;
+
+  /// No description provided for @auditReviewBody.
+  ///
+  /// In en, this message translates to:
+  /// **'No cheating was found, but a few points need a look by the election office.'**
+  String get auditReviewBody;
+
+  /// No description provided for @auditDiscrepancyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Something does not add up'**
+  String get auditDiscrepancyTitle;
+
+  /// No description provided for @auditDiscrepancyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The election office must investigate before this result is trusted.'**
+  String get auditDiscrepancyBody;
+
+  /// No description provided for @auditChecksTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What we checked'**
+  String get auditChecksTitle;
+
+  /// No description provided for @auditVotesCast.
+  ///
+  /// In en, this message translates to:
+  /// **'People voted'**
+  String get auditVotesCast;
+
+  /// No description provided for @auditEligible.
+  ///
+  /// In en, this message translates to:
+  /// **'Allowed to vote'**
+  String get auditEligible;
+
+  /// No description provided for @auditTurnout.
+  ///
+  /// In en, this message translates to:
+  /// **'Turnout'**
+  String get auditTurnout;
+
+  /// No description provided for @auditResultTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Votes'**
+  String get auditResultTitle;
+
+  /// No description provided for @auditHowTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How can I trust this?'**
+  String get auditHowTitle;
+
+  /// No description provided for @auditHowBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Every vote is also saved on a public record (a blockchain) that nobody at VoteChain can change. We compare the app with that record. You can download the full report for yourself or for an expert to check.'**
+  String get auditHowBody;
+
+  /// No description provided for @auditDownloadPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Download PDF report'**
+  String get auditDownloadPdf;
+
+  /// No description provided for @auditDownloadCsv.
+  ///
+  /// In en, this message translates to:
+  /// **'Download vote list (CSV)'**
+  String get auditDownloadCsv;
+
+  /// No description provided for @auditOpenPublic.
+  ///
+  /// In en, this message translates to:
+  /// **'See the public record'**
+  String get auditOpenPublic;
+
+  /// No description provided for @auditReportCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Report code'**
+  String get auditReportCode;
+
+  /// No description provided for @auditNotHappy.
+  ///
+  /// In en, this message translates to:
+  /// **'Still not satisfied? Raise a concern'**
+  String get auditNotHappy;
+
+  /// No description provided for @auditDownloadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not download the file. Please try again.'**
+  String get auditDownloadFailed;
+
+  /// No description provided for @auditLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the check. Please try again.'**
+  String get auditLoadError;
 }
 
 class _AppLocalizationsDelegate

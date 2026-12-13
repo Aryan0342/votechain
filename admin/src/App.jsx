@@ -8,6 +8,7 @@ import ElectionDetailPage from './pages/ElectionDetailPage';
 import ElectionsPage from './pages/ElectionsPage';
 import LoginPage from './pages/LoginPage';
 import VoterListPage from './pages/VoterListPage';
+import ComplaintsPage from './pages/ComplaintsPage';
 import VoterDrawer from './pages/VoterDrawer';
 import VotersPage from './pages/VotersPage';
 
@@ -38,6 +39,7 @@ export default function App() {
         <Route path="elections" element={<ElectionsPage />} />
         <Route path="elections/:id" element={<ElectionDetailPage />} />
         <Route path="candidates" element={<CandidatesPage />} />
+        <Route path="complaints" element={<ComplaintsPage />} />
         <Route path="*" element={<EmptyState icon="explore_off" title="Page not found" />} />
       </Route>
     </Routes>

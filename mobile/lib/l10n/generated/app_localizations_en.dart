@@ -1750,4 +1750,163 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get ballotNotEligibleBody =>
       'This election is only for certain voter groups, and you are not in one of them. You can still see the candidates and, after voting ends, the results.';
+
+  @override
+  String get candTabConcerns => 'Concerns';
+
+  @override
+  String get concernsIntro =>
+      'If something about an election looks wrong to you, tell the election office here. They will check the election again and answer you in simple words.';
+
+  @override
+  String get concernsRaise => 'Raise a concern';
+
+  @override
+  String get concernsEmptyTitle => 'No concerns raised';
+
+  @override
+  String get concernsEmptyBody =>
+      'If you think something is not right, press the button above. You will see the answer here.';
+
+  @override
+  String get concernStatusOpen => 'Sent';
+
+  @override
+  String get concernStatusReview => 'Being checked';
+
+  @override
+  String get concernStatusResolved => 'Answered';
+
+  @override
+  String get concernStatusRejected => 'Closed';
+
+  @override
+  String get concernAnswerTitle => 'Answer from the election office';
+
+  @override
+  String get concernAuditVerified =>
+      'We re-checked this election: everything matches.';
+
+  @override
+  String get concernAuditReview =>
+      'We re-checked this election: no cheating was found, with a few notes.';
+
+  @override
+  String get concernAuditDiscrepancy =>
+      'We re-checked this election: a problem was found and is being investigated.';
+
+  @override
+  String get concernCatResult => 'The vote count looks wrong';
+
+  @override
+  String get concernCatIneligible => 'Someone who should not vote, voted';
+
+  @override
+  String get concernCatBlocked => 'Voters were stopped from voting';
+
+  @override
+  String get concernCatMissing => 'Votes are missing';
+
+  @override
+  String get concernCatOther => 'Something else';
+
+  @override
+  String get concernFormTitle => 'Raise a concern';
+
+  @override
+  String get concernWhichElection => 'Which election?';
+
+  @override
+  String get concernNoElection => 'Not about one election';
+
+  @override
+  String get concernAbout => 'What is it about?';
+
+  @override
+  String get concernSubject => 'Short title';
+
+  @override
+  String get concernDescription => 'Tell us what happened';
+
+  @override
+  String get concernSend => 'Send';
+
+  @override
+  String get concernSent =>
+      'Your concern was sent. The answer will appear here.';
+
+  @override
+  String get concernTooShort =>
+      'Please write a little more so we can understand.';
+
+  @override
+  String get candCheckResult => 'Check my result';
+
+  @override
+  String get auditTitle => 'Check the result';
+
+  @override
+  String get auditVerifiedTitle => 'Your result is verified';
+
+  @override
+  String get auditVerifiedBody =>
+      'Every vote is accounted for and the app agrees with the public record.';
+
+  @override
+  String get auditReviewTitle => 'Verified, with notes';
+
+  @override
+  String get auditReviewBody =>
+      'No cheating was found, but a few points need a look by the election office.';
+
+  @override
+  String get auditDiscrepancyTitle => 'Something does not add up';
+
+  @override
+  String get auditDiscrepancyBody =>
+      'The election office must investigate before this result is trusted.';
+
+  @override
+  String get auditChecksTitle => 'What we checked';
+
+  @override
+  String get auditVotesCast => 'People voted';
+
+  @override
+  String get auditEligible => 'Allowed to vote';
+
+  @override
+  String get auditTurnout => 'Turnout';
+
+  @override
+  String get auditResultTitle => 'Votes';
+
+  @override
+  String get auditHowTitle => 'How can I trust this?';
+
+  @override
+  String get auditHowBody =>
+      'Every vote is also saved on a public record (a blockchain) that nobody at VoteChain can change. We compare the app with that record. You can download the full report for yourself or for an expert to check.';
+
+  @override
+  String get auditDownloadPdf => 'Download PDF report';
+
+  @override
+  String get auditDownloadCsv => 'Download vote list (CSV)';
+
+  @override
+  String get auditOpenPublic => 'See the public record';
+
+  @override
+  String get auditReportCode => 'Report code';
+
+  @override
+  String get auditNotHappy => 'Still not satisfied? Raise a concern';
+
+  @override
+  String get auditDownloadFailed =>
+      'Could not download the file. Please try again.';
+
+  @override
+  String get auditLoadError => 'Could not load the check. Please try again.';
 }

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { registryApi, electionApi } from '../api/endpoints';
+import AuditCard from '../components/AuditCard';
 import BlockchainCard from '../components/BlockchainCard';
 import CandidateDrawer from '../components/CandidateDrawer';
 import DateTimeField, { addDays, inMinutes, toInputValue, tomorrowAt } from '../components/DateTimeField';
@@ -450,6 +451,7 @@ export default function ElectionDetailPage() {
           </Card>
 
           <BlockchainCard key={`${election._id}-${election.updatedAt}`} election={election} />
+          {election.phase !== 'draft' && <AuditCard electionId={election._id} title={election.title} />}
         </div>
 
         <div ref={resultsRef} id="results">

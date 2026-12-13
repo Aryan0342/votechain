@@ -24,6 +24,7 @@ import '../../../elections/presentation/widgets/candidate_symbol_tile.dart';
 import '../../data/candidate_data.dart';
 import '../../domain/candidate_overview.dart';
 import '../candidate_routes.dart';
+import 'candidate_concerns_tab.dart';
 
 /// Home of a signed-in candidate: how they stand in each election they are on,
 /// and their own profile. Candidates do not vote, so there is no ballot here.
@@ -72,6 +73,7 @@ class _CandidateHomePageState extends ConsumerState<CandidateHomePage> {
           index: _tab,
           children: [
             _ElectionsTab(onSignOut: _signOut),
+            const CandidateConcernsTab(),
             _ProfileTab(onSignOut: _signOut),
           ],
         ),
@@ -86,6 +88,11 @@ class _CandidateHomePageState extends ConsumerState<CandidateHomePage> {
             icon: const Icon(Icons.how_to_vote_outlined),
             selectedIcon: const Icon(Icons.how_to_vote_rounded),
             label: l10n.candTabElections,
+          ),
+          NavigationDestination(
+            icon: const Icon(Icons.support_agent_outlined),
+            selectedIcon: const Icon(Icons.support_agent_rounded),
+            label: l10n.candTabConcerns,
           ),
           NavigationDestination(
             icon: const Icon(Icons.person_outline_rounded),
@@ -436,6 +443,13 @@ class _ElectionCard extends StatelessWidget {
               icon: Icons.bar_chart_rounded,
               onPressed: () =>
                   context.push(CandidateRoutes.results(entry.electionId)),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            VoteChainPrimaryButton(
+              label: l10n.candCheckResult,
+              icon: Icons.verified_user_rounded,
+              onPressed: () =>
+                  context.push(CandidateRoutes.audit(entry.electionId)),
             ),
           ],
         ],

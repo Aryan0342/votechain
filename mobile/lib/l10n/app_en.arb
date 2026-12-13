@@ -916,5 +916,10 @@
   "candHistoryTitle": "Your election history",
   "candHistoryContested": "Elections contested",
   "candHistoryWon": "Won",
-  "candHistoryVotes": "Total votes received"
+  "candHistoryVotes": "Total votes received",
+  "loginAsCandidate": "Login as a candidate",
+  "candLoginTitle": "Candidate login",
+  "candLoginSubtitle": "Sign in with the email and password the election office gave you.",
+  "candLoginNotCandidate": "This is not a candidate account. Use the normal login instead.",
+  "candLoginBack": "Back to voter login"
 }

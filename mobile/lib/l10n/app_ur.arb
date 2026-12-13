@@ -585,5 +585,10 @@
   "candHistoryTitle": "آپ کی انتخابی تاریخ",
   "candHistoryContested": "لڑے گئے انتخابات",
   "candHistoryWon": "جیتے",
-  "candHistoryVotes": "کل ملنے والے ووٹ"
+  "candHistoryVotes": "کل ملنے والے ووٹ",
+  "loginAsCandidate": "امیدوار کے طور پر لاگ ان کریں",
+  "candLoginTitle": "امیدوار لاگ ان",
+  "candLoginSubtitle": "وہ ای میل اور پاس ورڈ استعمال کریں جو الیکشن آفس نے آپ کو دیا ہے۔",
+  "candLoginNotCandidate": "یہ امیدوار کا اکاؤنٹ نہیں ہے۔ براہِ کرم عام لاگ ان استعمال کریں۔",
+  "candLoginBack": "ووٹر لاگ ان پر واپس"
 }

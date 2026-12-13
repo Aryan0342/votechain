@@ -1973,4 +1973,21 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get candHistoryVotes => 'کل ملنے والے ووٹ';
+
+  @override
+  String get loginAsCandidate => 'امیدوار کے طور پر لاگ ان کریں';
+
+  @override
+  String get candLoginTitle => 'امیدوار لاگ ان';
+
+  @override
+  String get candLoginSubtitle =>
+      'وہ ای میل اور پاس ورڈ استعمال کریں جو الیکشن آفس نے آپ کو دیا ہے۔';
+
+  @override
+  String get candLoginNotCandidate =>
+      'یہ امیدوار کا اکاؤنٹ نہیں ہے۔ براہِ کرم عام لاگ ان استعمال کریں۔';
+
+  @override
+  String get candLoginBack => 'ووٹر لاگ ان پر واپس';
 }

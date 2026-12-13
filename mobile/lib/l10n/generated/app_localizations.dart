@@ -3615,6 +3615,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Total votes received'**
   String get candHistoryVotes;
+
+  /// No description provided for @loginAsCandidate.
+  ///
+  /// In en, this message translates to:
+  /// **'Login as a candidate'**
+  String get loginAsCandidate;
+
+  /// No description provided for @candLoginTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Candidate login'**
+  String get candLoginTitle;
+
+  /// No description provided for @candLoginSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with the email and password the election office gave you.'**
+  String get candLoginSubtitle;
+
+  /// No description provided for @candLoginNotCandidate.
+  ///
+  /// In en, this message translates to:
+  /// **'This is not a candidate account. Use the normal login instead.'**
+  String get candLoginNotCandidate;
+
+  /// No description provided for @candLoginBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to voter login'**
+  String get candLoginBack;
 }
 
 class _AppLocalizationsDelegate

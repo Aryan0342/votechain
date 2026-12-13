@@ -1,6 +1,8 @@
+import VoterTabs from '../components/VoterTabs';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { readSheet } from 'read-excel-file/browser';
 import { registryApi } from '../api/endpoints';
+import { resizeToDataUri } from '../utils/image';
 import {
   Button,
   Card,
@@ -66,15 +68,50 @@ function EntryModal({ entry, onClose, onSaved }) {
   });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
+  // `photo`: undefined = unchanged, a data URI = new photo, null = remove.
+  const [photo, setPhoto] = useState(undefined);
+  const [current, setCurrent] = useState(null);
   const set = (key) => (event) => setForm({ ...form, [key]: event.target.value });
+
+  useEffect(() => {
+    if (!entry?.hasPortrait) return undefined;
+    let url = null;
+    let cancelled = false;
+    registryApi
+      .portrait(entry._id)
+      .then((blob) => {
+        if (cancelled) return;
+        url = URL.createObjectURL(blob);
+        setCurrent(url);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+      if (url) URL.revokeObjectURL(url);
+    };
+  }, [entry]);
+
+  const choosePhoto = async (event) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    try {
+      setPhoto(await resizeToDataUri(file));
+      setError(null);
+    } catch (err) {
+      setError(err);
+    }
+  };
 
   const save = async (event) => {
     event.preventDefault();
     setBusy(true);
     setError(null);
     try {
+      let id = entry?._id;
       if (entry) await registryApi.update(entry._id, form);
-      else await registryApi.create(form);
+      else id = (await registryApi.create(form)).entry._id;
+      if (photo) await registryApi.setPortrait(id, photo);
+      else if (photo === null && entry?.hasPortrait) await registryApi.clearPortrait(id);
       onSaved();
     } catch (err) {
       setError(err);
@@ -118,8 +155,118 @@ function EntryModal({ entry, onClose, onSaved }) {
           value={form.groups}
           onChange={set('groups')}
         />
+        <div className="stack" style={{ gap: 8 }}>
+          <span className="field-label">Photo for comparison</span>
+          <div className="row" style={{ gap: 12, alignItems: 'center' }}>
+            {(photo || (photo === undefined && current)) ? (
+              <img
+                src={photo || current}
+                alt="Voter list photo"
+                style={{ width: 72, height: 96, objectFit: 'cover', borderRadius: 8, border: '1px solid var(--color-border-strong)' }}
+              />
+            ) : (
+              <div className="doc-placeholder" style={{ width: 72, height: 96, borderRadius: 8, display: 'grid', placeItems: 'center' }}>
+                <Icon name="account_circle" />
+              </div>
+            )}
+            <div className="stack" style={{ gap: 6 }}>
+              <label className="btn btn-secondary" style={{ cursor: 'pointer' }}>
+                <Icon name="upload" /> {photo || current ? 'Change photo' : 'Add photo'}
+                <input type="file" accept="image/*" hidden onChange={choosePhoto} />
+              </label>
+              {(photo || (photo === undefined && current)) && (
+                <Button variant="secondary" onClick={() => { setPhoto(null); setCurrent(null); }}>
+                  Remove photo
+                </Button>
+              )}
+              <span className="text-secondary" style={{ fontSize: 12 }}>
+                The admin compares this with the voter's live selfie before approving.
+              </span>
+            </div>
+          </div>
+        </div>
         <button type="submit" hidden />
       </form>
+    </Modal>
+  );
+}
+
+/** Many photos at once: each file is named after the person's CNIC. */
+function PhotosModal({ onClose, onDone }) {
+  const [files, setFiles] = useState([]);
+  const [busy, setBusy] = useState(false);
+  const [progress, setProgress] = useState(0);
+  const [result, setResult] = useState(null);
+
+  const cnicOf = (file) => {
+    const digits = file.name.replace(/\.[^.]+$/, '').replace(/\D/g, '');
+    return digits.length === 13 ? `${digits.slice(0, 5)}-${digits.slice(5, 12)}-${digits.slice(12)}` : null;
+  };
+
+  const run = async () => {
+    setBusy(true);
+    const out = { saved: 0, notOnList: [], badName: [], failed: [] };
+    for (let i = 0; i < files.length; i += 1) {
+      const file = files[i];
+      const cnic = cnicOf(file);
+      if (!cnic) out.badName.push(file.name);
+      else {
+        try {
+          await registryApi.setPortraitByCnic(cnic, await resizeToDataUri(file));
+          out.saved += 1;
+        } catch (err) {
+          if (err.status === 404) out.notOnList.push(file.name);
+          else out.failed.push(`${file.name}: ${err.message}`);
+        }
+      }
+      setProgress(i + 1);
+    }
+    setResult(out);
+    setBusy(false);
+  };
+
+  return (
+    <Modal
+      title="Import photos"
+      onClose={result ? onDone : onClose}
+      actions={
+        result ? (
+          <Button onClick={onDone}>Done</Button>
+        ) : (
+          <>
+            <Button variant="secondary" onClick={onClose} disabled={busy}>Cancel</Button>
+            <Button icon="upload" loading={busy} disabled={files.length === 0} onClick={run}>
+              {busy ? `${progress} / ${files.length}` : `Upload ${files.length || ''} photos`}
+            </Button>
+          </>
+        )
+      }
+    >
+      {result ? (
+        <div className="stack" style={{ gap: 8 }}>
+          <p><strong>{result.saved}</strong> photos saved.</p>
+          {result.notOnList.length > 0 && (
+            <p className="text-secondary">Not on the voter list ({result.notOnList.length}): {result.notOnList.slice(0, 8).join(', ')}</p>
+          )}
+          {result.badName.length > 0 && (
+            <p className="text-secondary">File name is not a CNIC ({result.badName.length}): {result.badName.slice(0, 8).join(', ')}</p>
+          )}
+          {result.failed.length > 0 && <p className="text-secondary">Failed: {result.failed.slice(0, 5).join('; ')}</p>}
+        </div>
+      ) : (
+        <div className="stack" style={{ gap: 12 }}>
+          <p className="text-secondary">
+            Name every photo file after the person's CNIC, for example <span className="mono">35202-1234567-1.jpg</span> or{' '}
+            <span className="mono">3520212345671.jpg</span>. Select all the photos at once.
+          </p>
+          <input type="file" accept="image/*" multiple onChange={(e) => setFiles([...e.target.files])} />
+          {files.length > 0 && (
+            <p className="text-secondary">
+              {files.length} files chosen, {files.filter((f) => cnicOf(f)).length} with a valid CNIC name.
+            </p>
+          )}
+        </div>
+      )}
     </Modal>
   );
 }
@@ -210,9 +357,21 @@ function ImportModal({ onClose, onDone }) {
         </div>
       ) : (
         <div className="stack" style={{ gap: 16 }}>
-          <p className="text-secondary">
-            One person per line: <code>CNIC, name, father name, date of birth, gender, group</code>. Only the CNIC and name are needed. Several groups: separate with a semicolon. Importing someone who is already on the list adds the group to them. A header line is fine. Choose an Excel (.xlsx) or CSV file, or paste the rows.
-          </p>
+          <div className="stack" style={{ gap: 6 }}>
+            <p className="text-secondary" style={{ margin: 0 }}>
+              Upload an Excel or CSV file, or paste the rows below. One person per row.
+            </p>
+            <p style={{ margin: 0 }}>
+              <strong>Required:</strong> <code>CNIC</code>, <code>Name</code>
+              <br />
+              <strong>Optional:</strong> <code>Father name</code>, <code>Date of birth</code>, <code>Gender</code>, <code>Group</code>
+            </p>
+            <ul className="text-secondary" style={{ margin: 0, paddingLeft: 18 }}>
+              <li>A first row with column names is fine.</li>
+              <li>Several groups for one person: separate with <code>;</code></li>
+              <li>Someone already on the list is not duplicated, they just get the new group.</li>
+            </ul>
+          </div>
           <input ref={fileRef} type="file" accept=".xlsx,.csv,.txt,.tsv" onChange={readFile} hidden />
           <div>
             <Button variant="secondary" icon="attach_file" onClick={() => fileRef.current?.click()}>
@@ -245,6 +404,7 @@ export default function VoterListPage() {
   const [version, setVersion] = useState(0);
   const [editing, setEditing] = useState(null);
   const [importing, setImporting] = useState(false);
+  const [photos, setPhotos] = useState(false);
   const [removing, setRemoving] = useState(null);
 
   useEffect(() => {
@@ -271,11 +431,15 @@ export default function VoterListPage() {
 
   return (
     <>
+      <VoterTabs />
       <PageHeader
         title="Voter List"
         subtitle="Only people on this list can create a voter account. The CNIC and the name they enter must match the list."
         actions={
           <>
+            <Button variant="secondary" icon="photo_library" onClick={() => setPhotos(true)}>
+              Import photos
+            </Button>
             <Button variant="secondary" icon="upload_file" onClick={() => setImporting(true)}>
               Import list
             </Button>
@@ -371,6 +535,11 @@ export default function VoterListPage() {
                       <td>
                         <div className="cell-title">{entry.fullName}</div>
                         <div className="cell-sub">{entry.fatherName ? `S/D of ${entry.fatherName}` : '—'}</div>
+                        {entry.hasPortrait && (
+                          <span className="badge badge-success" style={{ marginTop: 4 }}>
+                            <Icon name="photo_camera" /> Photo
+                          </span>
+                        )}
                       </td>
                       <td className="mono nowrap">{entry.cnic}</td>
                       <td className="nowrap">{entry.dateOfBirth || '—'}</td>
@@ -424,6 +593,7 @@ export default function VoterListPage() {
           }}
         />
       )}
+      {photos && <PhotosModal onClose={() => setPhotos(false)} onDone={() => { setPhotos(false); refresh(); }} />}
       {importing && <ImportModal onClose={() => setImporting(false)} onDone={refresh} />}
       {removing && (
         <ConfirmModal

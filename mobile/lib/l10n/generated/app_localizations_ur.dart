@@ -1912,4 +1912,146 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get auditLoadError => 'چیک لوڈ نہیں ہو سکا۔ دوبارہ کوشش کریں۔';
+
+  @override
+  String get concernAutoBadge => 'خودکار جانچ';
+
+  @override
+  String get concernEscalatedBadge => 'آفس کو بھیجی گئی';
+
+  @override
+  String get concernProofTitle => 'ثبوت';
+
+  @override
+  String concernProofChecked(String time) {
+    return 'جانچ کا وقت: $time';
+  }
+
+  @override
+  String concernProofChain(String chain, String app) {
+    return 'بلاک چین میں $chain ووٹ ہیں۔ ایپ میں $app ووٹ ہیں۔';
+  }
+
+  @override
+  String concernProofMine(String app, String chain) {
+    return 'آپ کے ووٹ: ایپ $app، بلاک چین $chain';
+  }
+
+  @override
+  String get concernProofTx => 'بلاک چین پر آپ کے ووٹ';
+
+  @override
+  String concernProofBlock(String block) {
+    return 'بلاک $block';
+  }
+
+  @override
+  String get concernProofOpen => 'کھولیں';
+
+  @override
+  String get concernProofContract => 'عوامی کنٹریکٹ کھولیں';
+
+  @override
+  String concernProofCode(String code) {
+    return 'رپورٹ کوڈ: $code';
+  }
+
+  @override
+  String get concernNotSatisfied => 'میں مطمئن نہیں ہوں';
+
+  @override
+  String get concernReopened => 'دستی جائزے کے لیے الیکشن آفس کو بھیج دیا گیا۔';
+
+  @override
+  String get candHistoryTitle => 'آپ کی انتخابی تاریخ';
+
+  @override
+  String get candHistoryContested => 'لڑے گئے انتخابات';
+
+  @override
+  String get candHistoryWon => 'جیتے';
+
+  @override
+  String get candHistoryVotes => 'کل ملنے والے ووٹ';
+
+  @override
+  String get loginAsCandidate => 'امیدوار کے طور پر لاگ ان کریں';
+
+  @override
+  String get candLoginTitle => 'امیدوار لاگ ان';
+
+  @override
+  String get candLoginSubtitle =>
+      'وہ ای میل اور پاس ورڈ استعمال کریں جو الیکشن آفس نے آپ کو دیا ہے۔';
+
+  @override
+  String get candLoginNotCandidate =>
+      'یہ امیدوار کا اکاؤنٹ نہیں ہے۔ براہِ کرم عام لاگ ان استعمال کریں۔';
+
+  @override
+  String get candLoginBack => 'ووٹر لاگ ان پر واپس';
+
+  @override
+  String get landingSubtitleShort =>
+      'اپنے فون سے ان انتخابات میں ووٹ دیں جن کے آپ اہل ہیں۔ محفوظ، خفیہ، اور عوامی بلاک چین پر چیک کیا گیا۔';
+
+  @override
+  String get landingStepsShort => 'صرف 3 آسان مرحلے';
+
+  @override
+  String get landingHeadline2 => 'محفوظ آن لائن ووٹنگ، بلاک چین پر';
+
+  @override
+  String get landingSubtitle2 =>
+      'اپنے فون سے کہیں سے بھی ووٹ دیں۔ ہر ووٹ بلاک چین پر محفوظ ہوتا ہے، اس لیے کوئی اسے بدل نہیں سکتا۔';
+
+  @override
+  String get landingBox1Title => 'بلاک چین پر محفوظ';
+
+  @override
+  String get landingBox1Body => 'ہر ووٹ ایک عوامی بلاک چین پر محفوظ ہوتا ہے۔';
+
+  @override
+  String get landingBox2Title => 'چھیڑ چھاڑ ناممکن';
+
+  @override
+  String get landingBox2Body =>
+      'ایک بار درج ہونے کے بعد ووٹ نہ بدلا جا سکتا ہے نہ مٹایا۔';
+
+  @override
+  String get landingBox3Title => 'کہیں سے بھی ووٹ';
+
+  @override
+  String get landingBox3Body => 'اپنے فون سے آن لائن ووٹ دیں، جہاں بھی ہوں۔';
+
+  @override
+  String get landingBox4Title => 'آڈٹ اور تصدیق';
+
+  @override
+  String get landingBox4Body =>
+      'آڈٹ رپورٹ سے کوئی بھی نتیجہ دوبارہ چیک کر سکتا ہے۔';
+
+  @override
+  String get landingBox5Title => 'لائیو گنتی';
+
+  @override
+  String get landingBox5Body => 'ووٹ ڈلتے ہی فوراً گنے جاتے ہیں۔';
+
+  @override
+  String get landingBox6Title => 'تصدیق شدہ ووٹرز';
+
+  @override
+  String get landingBox6Body =>
+      'شناختی کارڈ اور چہرے کی جانچ جعلی اکاؤنٹس روکتی ہے۔';
+
+  @override
+  String get landingHowTitle2 => 'یہ کیسے کام کرتا ہے';
+
+  @override
+  String get errNotCnic =>
+      'یہ شناختی کارڈ نہیں لگتا۔ اپنے شناختی کارڈ کا اگلا حصہ روشنی میں سیدھا رکھ کر صاف تصویر لیں۔';
+
+  @override
+  String get errNoCnicPhoto =>
+      'اس کارڈ پر تصویر نظر نہیں آئی۔ اپنے شناختی کارڈ کے اگلے حصے کی صاف تصویر لیں جس میں آپ کی تصویر نظر آئے۔';
 }

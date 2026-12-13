@@ -1,3 +1,4 @@
+import VoterTabs from '../components/VoterTabs';
 import { useCallback, useEffect, useState } from 'react';
 import { Outlet, useMatch, useNavigate, useSearchParams } from 'react-router-dom';
 import { adminApi } from '../api/endpoints';
@@ -134,6 +135,7 @@ export default function VotersPage() {
 
   return (
     <>
+      <VoterTabs />
       <PageHeader
         title="Voter Management"
         subtitle={

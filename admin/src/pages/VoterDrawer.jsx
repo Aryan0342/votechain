@@ -32,8 +32,7 @@ function DocumentImage({ voterId, document, label, available, portrait = false }
     setSrc(null);
     setError(null);
 
-    adminApi
-      .voterDocument(voterId, document)
+    (document === 'registryPortrait' ? adminApi.registryPortrait(voterId) : adminApi.voterDocument(voterId, document))
       .then((blob) => {
         if (cancelled) return;
         objectUrl = URL.createObjectURL(blob);
@@ -371,12 +370,15 @@ export default function VoterDrawer() {
 
           <section>
             <SectionLabel icon="fingerprint">Biometric Verification</SectionLabel>
-            <div className="selfie-row">
-              <DocumentImage voterId={voter._id} document="selfie" label="Liveness selfie" available={Boolean(voter.documents?.selfie)} portrait />
-              <p className="text-secondary selfie-note">
-                Captured after an on-device liveness check (blink and head turn). Compare it with the CNIC photo before approving.
-              </p>
+            <div className="doc-grid">
+              <DocumentImage voterId={voter._id} document="registryPortrait" label="Voter list photo" available={Boolean(voter.registryHasPortrait)} portrait />
+              <DocumentImage voterId={voter._id} document="selfie" label="Live selfie" available={Boolean(voter.documents?.selfie)} portrait />
             </div>
+            <p className="text-secondary selfie-note" style={{ marginTop: 8 }}>
+              {voter.registryHasPortrait
+                ? 'Compare the voter list photo (left) and the live selfie (right) with the photo on the CNIC shown above. All three should be the same person.'
+                : 'There is no photo on the voter list for this person. Compare the live selfie (right) with the photo on the CNIC shown above before approving.'}
+            </p>
             <dl className="info-panel info-grid">
               <div>
                 <dt>Face</dt>

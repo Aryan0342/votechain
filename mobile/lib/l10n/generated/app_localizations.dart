@@ -3513,6 +3513,252 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not load the check. Please try again.'**
   String get auditLoadError;
+
+  /// No description provided for @concernAutoBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-checked'**
+  String get concernAutoBadge;
+
+  /// No description provided for @concernEscalatedBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent to the office'**
+  String get concernEscalatedBadge;
+
+  /// No description provided for @concernProofTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Proof'**
+  String get concernProofTitle;
+
+  /// No description provided for @concernProofChecked.
+  ///
+  /// In en, this message translates to:
+  /// **'Checked on {time}'**
+  String concernProofChecked(String time);
+
+  /// No description provided for @concernProofChain.
+  ///
+  /// In en, this message translates to:
+  /// **'The blockchain holds {chain} votes. The app holds {app} votes.'**
+  String concernProofChain(String chain, String app);
+
+  /// No description provided for @concernProofMine.
+  ///
+  /// In en, this message translates to:
+  /// **'Your votes: app {app}, blockchain {chain}'**
+  String concernProofMine(String app, String chain);
+
+  /// No description provided for @concernProofTx.
+  ///
+  /// In en, this message translates to:
+  /// **'Your votes on the blockchain'**
+  String get concernProofTx;
+
+  /// No description provided for @concernProofBlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Block {block}'**
+  String concernProofBlock(String block);
+
+  /// No description provided for @concernProofOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get concernProofOpen;
+
+  /// No description provided for @concernProofContract.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the public contract'**
+  String get concernProofContract;
+
+  /// No description provided for @concernProofCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Report code: {code}'**
+  String concernProofCode(String code);
+
+  /// No description provided for @concernNotSatisfied.
+  ///
+  /// In en, this message translates to:
+  /// **'I am not satisfied'**
+  String get concernNotSatisfied;
+
+  /// No description provided for @concernReopened.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent to the election office for a manual review.'**
+  String get concernReopened;
+
+  /// No description provided for @candHistoryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your election history'**
+  String get candHistoryTitle;
+
+  /// No description provided for @candHistoryContested.
+  ///
+  /// In en, this message translates to:
+  /// **'Elections contested'**
+  String get candHistoryContested;
+
+  /// No description provided for @candHistoryWon.
+  ///
+  /// In en, this message translates to:
+  /// **'Won'**
+  String get candHistoryWon;
+
+  /// No description provided for @candHistoryVotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Total votes received'**
+  String get candHistoryVotes;
+
+  /// No description provided for @loginAsCandidate.
+  ///
+  /// In en, this message translates to:
+  /// **'Login as a candidate'**
+  String get loginAsCandidate;
+
+  /// No description provided for @candLoginTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Candidate login'**
+  String get candLoginTitle;
+
+  /// No description provided for @candLoginSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with the email and password the election office gave you.'**
+  String get candLoginSubtitle;
+
+  /// No description provided for @candLoginNotCandidate.
+  ///
+  /// In en, this message translates to:
+  /// **'This is not a candidate account. Use the normal login instead.'**
+  String get candLoginNotCandidate;
+
+  /// No description provided for @candLoginBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to voter login'**
+  String get candLoginBack;
+
+  /// No description provided for @landingSubtitleShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Vote from your phone in elections you are eligible for. Safe, private, and checked on a public blockchain.'**
+  String get landingSubtitleShort;
+
+  /// No description provided for @landingStepsShort.
+  ///
+  /// In en, this message translates to:
+  /// **'3 simple steps'**
+  String get landingStepsShort;
+
+  /// No description provided for @landingHeadline2.
+  ///
+  /// In en, this message translates to:
+  /// **'Secure online voting, on blockchain'**
+  String get landingHeadline2;
+
+  /// No description provided for @landingSubtitle2.
+  ///
+  /// In en, this message translates to:
+  /// **'Vote from anywhere on your phone. Every vote is stored on the blockchain, so nobody can change it.'**
+  String get landingSubtitle2;
+
+  /// No description provided for @landingBox1Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Stored on blockchain'**
+  String get landingBox1Title;
+
+  /// No description provided for @landingBox1Body.
+  ///
+  /// In en, this message translates to:
+  /// **'Every vote is saved on a public blockchain.'**
+  String get landingBox1Body;
+
+  /// No description provided for @landingBox2Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Tamper-proof'**
+  String get landingBox2Title;
+
+  /// No description provided for @landingBox2Body.
+  ///
+  /// In en, this message translates to:
+  /// **'Once recorded, a vote can never be changed or deleted.'**
+  String get landingBox2Body;
+
+  /// No description provided for @landingBox3Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Vote from anywhere'**
+  String get landingBox3Title;
+
+  /// No description provided for @landingBox3Body.
+  ///
+  /// In en, this message translates to:
+  /// **'Vote online from your phone, wherever you are.'**
+  String get landingBox3Body;
+
+  /// No description provided for @landingBox4Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Audit and verify'**
+  String get landingBox4Title;
+
+  /// No description provided for @landingBox4Body.
+  ///
+  /// In en, this message translates to:
+  /// **'Anyone can re-check the result with an audit report.'**
+  String get landingBox4Body;
+
+  /// No description provided for @landingBox5Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Live counts'**
+  String get landingBox5Title;
+
+  /// No description provided for @landingBox5Body.
+  ///
+  /// In en, this message translates to:
+  /// **'Votes are counted the moment they are cast.'**
+  String get landingBox5Body;
+
+  /// No description provided for @landingBox6Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Verified voters'**
+  String get landingBox6Title;
+
+  /// No description provided for @landingBox6Body.
+  ///
+  /// In en, this message translates to:
+  /// **'CNIC and face check keep fake accounts out.'**
+  String get landingBox6Body;
+
+  /// No description provided for @landingHowTitle2.
+  ///
+  /// In en, this message translates to:
+  /// **'How it works'**
+  String get landingHowTitle2;
+
+  /// No description provided for @errNotCnic.
+  ///
+  /// In en, this message translates to:
+  /// **'This does not look like a CNIC. Place the front of your CNIC flat in good light and take a clear photo.'**
+  String get errNotCnic;
+
+  /// No description provided for @errNoCnicPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'We could not see the portrait photo on this card. Take a clear photo of the front of your CNIC with your picture visible.'**
+  String get errNoCnicPhoto;
 }
 
 class _AppLocalizationsDelegate

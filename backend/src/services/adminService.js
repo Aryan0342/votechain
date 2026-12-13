@@ -12,6 +12,8 @@ const DOCUMENT_PATHS = Object.freeze({
   selfie: DOCUMENT_KINDS.SELFIE,
 });
 const AppError = require('../utils/AppError');
+const registryService = require('./registryService');
+const VoterRegistry = require('../models/VoterRegistry');
 const voteRepository = require('../repositories/voteRepository');
 const {
   APPROVAL_STATUSES,
@@ -64,7 +66,8 @@ class AdminService {
     }
 
     const documents = await verificationService.listDocuments(voterId);
-    return { ...voter.toJSON(), documents };
+    const entry = voter.registryId ? await VoterRegistry.findById(voter.registryId, { hasPortrait: 1 }).lean() : null;
+    return { ...voter.toJSON(), documents, registryHasPortrait: Boolean(entry && entry.hasPortrait) };
   }
 
   /**
@@ -212,6 +215,7 @@ class AdminService {
 
     await documentRepository.deleteForUser(voterId);
     await adminRepository.deleteVoter(voterId);
+    await registryService.release(voter.registryId);
   }
 
   /**

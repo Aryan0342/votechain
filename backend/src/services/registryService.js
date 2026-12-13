@@ -1,7 +1,9 @@
 const mongoose = require('mongoose');
 const VoterRegistry = require('../models/VoterRegistry');
+const RegistryPortrait = require('../models/RegistryPortrait');
 const mirrorService = require('./mirrorService');
 const AppError = require('../utils/AppError');
+const { User } = require('../models/User');
 
 const MAX_IMPORT = 5000;
 
@@ -147,11 +149,31 @@ class RegistryService {
       );
     }
 
+    if (entry.claimedBy && !(await User.exists({ _id: entry.claimedBy }))) {
+      await this.release(entry._id);
+      entry.claimedBy = undefined;
+    }
+
     if (entry.claimedBy) {
       throw new AppError('This voter is already registered with another account', 409);
     }
 
     return entry;
+  }
+
+  /** Frees the entry of a voter whose account was deleted, so they can register again. */
+  async release(registryId) {
+    if (!registryId) return;
+    await VoterRegistry.updateOne({ _id: registryId }, { $unset: { claimedBy: 1, claimedAt: 1 } });
+  }
+
+  /** Frees entries whose account no longer exists (for example deleted before this fix). */
+  async healStale() {
+    const claimed = await VoterRegistry.find({ claimedBy: { $exists: true, $ne: null } }, { claimedBy: 1 }).lean();
+    if (!claimed.length) return;
+    const alive = new Set((await User.find({ _id: { $in: claimed.map((e) => e.claimedBy) } }, { _id: 1 }).lean()).map((u) => String(u._id)));
+    const stale = claimed.filter((e) => !alive.has(String(e.claimedBy))).map((e) => e._id);
+    if (stale.length) await VoterRegistry.updateMany({ _id: { $in: stale } }, { $unset: { claimedBy: 1, claimedAt: 1 } });
   }
 
   /** Marks the entry as taken; false when someone else took it first. */
@@ -164,6 +186,7 @@ class RegistryService {
   }
 
   async list({ search, claimed, group, page = 1, limit = 25 }) {
+    await this.healStale();
     const and = [];
 
     if (search) {
@@ -245,7 +268,62 @@ class RegistryService {
       throw new AppError('This person already has an account. Delete the voter account first.', 409);
     }
     await mirrorService.forget('voterregistries', { _id: new mongoose.Types.ObjectId(String(id)) });
+    await this.clearPortrait(id);
     await doc.deleteOne();
+  }
+
+  /**
+   * Stores the portrait from a `data:image/...;base64,...` string.
+   * @param {string} id voter list entry
+   * @param {string} image
+   */
+  async setPortrait(id, image) {
+    const match = /^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/.exec(String(image || ''));
+    if (!match) throw new AppError('Send the photo as a JPEG, PNG or WebP image', 422);
+    const data = Buffer.from(match[2], 'base64');
+    if (data.length < 500) throw new AppError('The photo is empty or too small', 422);
+    if (data.length > 600 * 1024) throw new AppError('The photo is too large (600 KB at most)', 413);
+
+    const entry = await VoterRegistry.findById(id);
+    if (!entry) throw new AppError('Voter list entry not found', 404);
+    await RegistryPortrait.findOneAndUpdate(
+      { registry: entry._id },
+      { contentType: match[1], data },
+      { upsert: true, new: true, setDefaultsOnInsert: true },
+    );
+    entry.hasPortrait = true;
+    await entry.save();
+    return entry.toJSON();
+  }
+
+  /** Same as setPortrait, finding the entry by CNIC (used by the bulk photo import). */
+  async setPortraitByCnic(cnic, image) {
+    const entry = await VoterRegistry.findOne({ cnic: normalizeCnic(cnic) }, { _id: 1 });
+    if (!entry) throw new AppError('This CNIC is not on the voter list', 404);
+    await this.setPortrait(entry._id, image);
+    return { cnic: normalizeCnic(cnic) };
+  }
+
+  async clearPortrait(id) {
+    const existing = await RegistryPortrait.findOne({ registry: id });
+    if (existing) {
+      await mirrorService.forget('registryportraits', { _id: existing._id });
+      await existing.deleteOne();
+    }
+    await VoterRegistry.updateOne({ _id: id }, { hasPortrait: false });
+  }
+
+  async getPortrait(id) {
+    const portrait = await RegistryPortrait.findOne({ registry: id });
+    if (!portrait) throw new AppError('No photo on the voter list for this person', 404);
+    return { contentType: portrait.contentType, data: portrait.data };
+  }
+
+  /** The list photo of the person behind a voter account (for the admin's comparison). */
+  async getPortraitForVoter(userId) {
+    const user = await User.findById(userId, { registryId: 1 });
+    if (!user || !user.registryId) throw new AppError('No photo on the voter list for this person', 404);
+    return this.getPortrait(user.registryId);
   }
 
   /**

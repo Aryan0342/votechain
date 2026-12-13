@@ -130,7 +130,7 @@ void main() {
         await launch(tester, textScale: scale);
 
         // The landing page is the first screen; read it top to bottom.
-        expect(find.text('آپ کا ووٹ، تصدیق شدہ اور مستقل'), findsOneWidget);
+        expect(find.text('محفوظ آن لائن ووٹنگ، بلاک چین پر'), findsOneWidget);
         expectNoLayoutError(tester);
         for (var i = 0; i < 8; i++) {
           await tester.drag(find.byType(ListView).first, const Offset(0, -500));

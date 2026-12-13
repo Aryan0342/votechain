@@ -5,6 +5,7 @@ abstract final class AuthRoutes {
   static const String landing = '/welcome';
   static const String login = '/login';
   static const String register = '/register';
+  static const String candidateLogin = '/candidate-login';
   static const String forgotPassword = '/forgot-password';
 
   static const String splashName = 'splash';
@@ -12,5 +13,6 @@ abstract final class AuthRoutes {
   static const String landingName = 'landing';
   static const String loginName = 'login';
   static const String registerName = 'register';
+  static const String candidateLoginName = 'candidate-login';
   static const String forgotPasswordName = 'forgot-password';
 }

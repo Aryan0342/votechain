@@ -16,18 +16,17 @@ import '../../../../theme/app_spacing.dart';
 import '../../../../theme/app_typography.dart';
 import '../../../authentication/presentation/auth_routes.dart';
 
-/// The first screen a signed-out visitor sees: what VoteChain is, how it works
-/// and why the vote can be trusted, with the two ways in (create an account,
-/// sign in) always one tap away.
+/// The first screen a signed-out visitor sees. One screen, one message: what
+/// VoteChain is, three steps to vote, and the two ways in.
 class LandingPage extends StatelessWidget {
   const LandingPage({super.key});
 
-  static const _maxWidth = 520.0;
+  static const _maxWidth = 480.0;
 
   @override
   Widget build(BuildContext context) {
     final urdu = AppTypography.isUrdu(Localizations.localeOf(context));
-
+    final l10n = context.l10n;
     return Scaffold(
       backgroundColor: AppColors.brandNeutral,
       body: Stack(
@@ -38,40 +37,60 @@ class LandingPage extends StatelessWidget {
             child: Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: _maxWidth),
-                child: ListView(
-                  padding: const EdgeInsets.fromLTRB(
-                    AppSpacing.screenHorizontal + 4,
-                    AppSpacing.sm,
-                    AppSpacing.screenHorizontal + 4,
-                    AppSpacing.xl,
-                  ),
+                child: Column(
                   children: [
-                    const _TopBar(),
-                    const SizedBox(height: AppSpacing.lg),
-                    _Hero(urdu: urdu),
-                    const SizedBox(height: AppSpacing.xl),
-                    const _ReceiptPreview(),
-                    const SizedBox(height: AppSpacing.lg),
-                    const _TrustStrip(),
-                    const SizedBox(height: 44),
-                    _SectionTitle(context.l10n.landingHowTitle),
-                    const SizedBox(height: AppSpacing.lg),
-                    _Steps(urdu: urdu),
-                    const SizedBox(height: 44),
-                    _SectionTitle(context.l10n.landingWhyTitle),
-                    const SizedBox(height: AppSpacing.lg),
-                    _Features(urdu: urdu),
-                    const SizedBox(height: 36),
-                    _CandidateCard(urdu: urdu),
-                    const SizedBox(height: 36),
-                    const _FinalCta(),
-                    const SizedBox(height: AppSpacing.lg),
-                    Text(
-                      context.l10n.landingFooter,
-                      textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: AppColors.textSecondary,
+                    // The explanation scrolls on small screens...
+                    Expanded(
+                      child: ListView(
+                        padding: const EdgeInsets.fromLTRB(
+                          AppSpacing.screenHorizontal + 4,
+                          AppSpacing.sm,
+                          AppSpacing.screenHorizontal + 4,
+                          AppSpacing.md,
+                        ),
+                        children: [
+                          const _TopBar(),
+                          const SizedBox(height: AppSpacing.xl),
+                          _Hero(urdu: urdu),
+                          const SizedBox(height: AppSpacing.lg),
+                          const _FeatureGrid(),
+                          const SizedBox(height: AppSpacing.lg),
+                          const _Steps(),
+                        ],
+                      ),
+                    ),
+                    // ...while the two ways in are always on screen.
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(
+                        AppSpacing.screenHorizontal + 4,
+                        AppSpacing.sm,
+                        AppSpacing.screenHorizontal + 4,
+                        AppSpacing.sm,
+                      ),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          VoteChainPrimaryButton(
+                            label: l10n.landingCreateAccount,
+                            icon: AppIcons.arrowForward,
+                            onPressed: () => context.go(AuthRoutes.register),
                           ),
+                          const SizedBox(height: AppSpacing.sm),
+                          VoteChainSecondaryButton(
+                            label: l10n.landingSignIn,
+                            onPressed: () => context.go(AuthRoutes.login),
+                          ),
+                          TextButton.icon(
+                            onPressed: () =>
+                                context.push(AuthRoutes.candidateLogin),
+                            icon: const Icon(Icons.badge_outlined, size: 18),
+                            label: Text(l10n.loginAsCandidate),
+                            style: TextButton.styleFrom(
+                              foregroundColor: AppColors.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ],
                 ),
@@ -135,11 +154,8 @@ class _Hero extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(
-                Icons.shield_rounded,
-                size: 16,
-                color: AppColors.primaryDisplay,
-              ),
+              const Icon(Icons.shield_rounded,
+                  size: 16, color: AppColors.primaryDisplay),
               const SizedBox(width: 6),
               Text(
                 l10n.landingBadge,
@@ -153,7 +169,7 @@ class _Hero extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.md),
         Text(
-          l10n.landingHeadline,
+          l10n.landingHeadline2,
           style: urdu
               ? textTheme.headlineLarge?.copyWith(
                   color: AppColors.onSurface,
@@ -168,24 +184,13 @@ class _Hero extends StatelessWidget {
                   letterSpacing: -0.6,
                 ),
         ),
-        SizedBox(height: urdu ? 10 : 14),
+        SizedBox(height: urdu ? 8 : 12),
         Text(
-          l10n.landingSubtitle,
+          l10n.landingSubtitle2,
           style: textTheme.bodyLarge?.copyWith(
             color: AppColors.onSurfaceVariant,
-            height: urdu ? 2.0 : 1.55,
+            height: urdu ? 2.0 : 1.5,
           ),
-        ),
-        const SizedBox(height: AppSpacing.lg),
-        VoteChainPrimaryButton(
-          label: l10n.landingCreateAccount,
-          icon: AppIcons.arrowForward,
-          onPressed: () => context.go(AuthRoutes.register),
-        ),
-        const SizedBox(height: AppSpacing.sm + 2),
-        VoteChainSecondaryButton(
-          label: l10n.landingSignIn,
-          onPressed: () => context.go(AuthRoutes.login),
         ),
       ],
     )
@@ -195,444 +200,162 @@ class _Hero extends StatelessWidget {
   }
 }
 
-/// A made-up receipt that shows what the voter gets after voting. The hash is
-/// illustrative, drawn in code so the page needs no images and works offline.
-class _ReceiptPreview extends StatelessWidget {
-  const _ReceiptPreview();
+/// Three short steps, one line each: enough to understand the app at a glance.
+class _Steps extends StatelessWidget {
+  const _Steps();
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final textTheme = Theme.of(context).textTheme;
+    final steps = [
+      (Icons.badge_outlined, l10n.landingStep1Title),
+      (Icons.face_retouching_natural_rounded, l10n.landingStep2Title),
+      (Icons.how_to_vote_rounded, l10n.landingStep3Title),
+      (Icons.verified_rounded, l10n.landingStep4Title),
+    ];
 
     return Container(
-      padding: const EdgeInsets.all(AppSpacing.md + 2),
+      width: double.infinity,
+      padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
-        color: AppColors.surfaceContainer,
+        color: AppColors.surfaceContainerLow.withValues(alpha: 0.7),
         borderRadius: BorderRadius.circular(AppRadius.xl),
-        border: Border.all(
-          color: AppColors.primaryDisplay.withValues(alpha: 0.28),
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.primaryDisplay.withValues(alpha: 0.10),
-            blurRadius: 40,
-            spreadRadius: 2,
-          ),
-        ],
+        border: Border.all(color: AppColors.outlineVariant),
       ),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Container(
-                width: 46,
-                height: 46,
-                decoration: const BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: AppColors.primaryContainer,
-                ),
-                child: const Icon(
-                  Icons.check_rounded,
-                  color: AppColors.onPrimaryContainer,
-                  size: 28,
-                ),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(l10n.landingReceiptTitle, style: textTheme.titleMedium),
-                    const SizedBox(height: 2),
-                    Text(
-                      l10n.landingReceiptSub,
-                      style: textTheme.bodySmall?.copyWith(
-                        color: AppColors.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.md),
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-            decoration: BoxDecoration(
-              color: AppColors.surfaceContainerLowest,
-              borderRadius: BorderRadius.circular(AppRadius.input),
+          Text(
+            l10n.landingHowTitle2,
+            style: textTheme.labelLarge?.copyWith(
+              color: AppColors.primaryDisplay,
+              fontWeight: FontWeight.w700,
             ),
-            child: Row(
-              children: [
-                const Icon(
-                  Icons.link_rounded,
-                  size: 18,
-                  color: AppColors.brandTertiary,
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Directionality(
-                    textDirection: TextDirection.ltr,
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          for (var i = 0; i < steps.length; i++)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 6),
+              child: Row(
+                children: [
+                  Container(
+                    width: 36,
+                    height: 36,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: AppColors.primaryDisplay.withValues(alpha: 0.14),
+                    ),
+                    child: Icon(steps[i].$1,
+                        size: 20, color: AppColors.primaryDisplay),
+                  ),
+                  const SizedBox(width: AppSpacing.md),
+                  Expanded(
                     child: Text(
-                      '0x4f2a9b…c81e90d3',
-                      style: GoogleFonts.robotoMono(
-                        fontSize: 14,
-                        color: AppColors.onSurfaceVariant,
-                      ),
+                      '${i + 1}.  ${steps[i].$2}',
+                      style: textTheme.titleSmall
+                          ?.copyWith(color: AppColors.onSurface),
                     ),
                   ),
-                ),
-                const Icon(
-                  Icons.open_in_new_rounded,
-                  size: 18,
-                  color: AppColors.textSecondary,
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
         ],
       ),
     )
-        .animate(delay: 250.ms)
-        .fadeIn(duration: 500.ms)
-        .slideY(begin: 0.1, curve: Curves.easeOutCubic);
+        .animate(delay: 150.ms)
+        .fadeIn(duration: 450.ms)
+        .slideY(begin: 0.06, curve: Curves.easeOutCubic);
   }
 }
 
-class _TrustStrip extends StatelessWidget {
-  const _TrustStrip();
+/// The six things VoteChain gives you, as small boxes with an icon each.
+class _FeatureGrid extends StatelessWidget {
+  const _FeatureGrid();
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final items = [
-      (Icons.verified_user_rounded, l10n.landingTrust1),
-      (Icons.how_to_vote_rounded, l10n.landingTrust2),
-      (Icons.receipt_long_rounded, l10n.landingTrust3),
-    ];
-
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        for (final item in items)
-          Expanded(
-            child: Column(
-              children: [
-                Icon(item.$1, size: 22, color: AppColors.primaryDisplay),
-                const SizedBox(height: 6),
-                Text(
-                  item.$2,
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: AppColors.onSurfaceVariant,
-                      ),
-                ),
-              ],
-            ),
-          ),
-      ],
-    );
-  }
-}
-
-class _SectionTitle extends StatelessWidget {
-  const _SectionTitle(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    return Text(
-      text,
-      style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-            color: AppColors.onSurface,
-            fontWeight: FontWeight.w700,
-          ),
-    );
-  }
-}
-
-class _Steps extends StatelessWidget {
-  const _Steps({required this.urdu});
-
-  final bool urdu;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final steps = [
-      (l10n.landingStep1Title, l10n.landingStep1Body),
-      (l10n.landingStep2Title, l10n.landingStep2Body),
-      (l10n.landingStep3Title, l10n.landingStep3Body),
-      (l10n.landingStep4Title, l10n.landingStep4Body),
-    ];
-    final textTheme = Theme.of(context).textTheme;
-
-    return Column(
-      children: [
-        for (var i = 0; i < steps.length; i++)
-          IntrinsicHeight(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                SizedBox(
-                  width: 40,
-                  child: Column(
-                    children: [
-                      Container(
-                        width: 36,
-                        height: 36,
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: AppColors.primaryDisplay.withValues(alpha: 0.12),
-                          border: Border.all(
-                            color:
-                                AppColors.primaryDisplay.withValues(alpha: 0.5),
-                          ),
-                        ),
-                        child: Text(
-                          '${i + 1}',
-                          style: GoogleFonts.poppins(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.primaryDisplay,
-                          ),
-                        ),
-                      ),
-                      if (i < steps.length - 1)
-                        Expanded(
-                          child: Container(
-                            width: 2,
-                            margin: const EdgeInsets.symmetric(vertical: 4),
-                            color:
-                                AppColors.primaryDisplay.withValues(alpha: 0.2),
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 6),
-                Expanded(
-                  child: Padding(
-                    padding: EdgeInsets.only(
-                      bottom: i < steps.length - 1 ? AppSpacing.lg : 0,
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Padding(
-                          padding: EdgeInsets.only(top: urdu ? 0 : 6),
-                          child: Text(
-                            steps[i].$1,
-                            style: textTheme.titleMedium?.copyWith(
-                              color: AppColors.onSurface,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          steps[i].$2,
-                          style: textTheme.bodyMedium?.copyWith(
-                            color: AppColors.onSurfaceVariant,
-                            height: urdu ? 2.0 : 1.5,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-      ],
-    );
-  }
-}
-
-class _Features extends StatelessWidget {
-  const _Features({required this.urdu});
-
-  final bool urdu;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final features = [
-      (Icons.badge_rounded, l10n.landingFeature1Title, l10n.landingFeature1Body),
-      (Icons.link_rounded, l10n.landingFeature2Title, l10n.landingFeature2Body),
+      (Icons.link_rounded, l10n.landingBox1Title, l10n.landingBox1Body),
+      (Icons.lock_rounded, l10n.landingBox2Title, l10n.landingBox2Body),
+      (Icons.public_rounded, l10n.landingBox3Title, l10n.landingBox3Body),
+      (Icons.fact_check_rounded, l10n.landingBox4Title, l10n.landingBox4Body),
+      (Icons.bolt_rounded, l10n.landingBox5Title, l10n.landingBox5Body),
       (
-        Icons.visibility_off_rounded,
-        l10n.landingFeature3Title,
-        l10n.landingFeature3Body
+        Icons.verified_user_rounded,
+        l10n.landingBox6Title,
+        l10n.landingBox6Body
       ),
-      (Icons.translate_rounded, l10n.landingFeature4Title, l10n.landingFeature4Body),
     ];
-    final textTheme = Theme.of(context).textTheme;
 
     return Column(
       children: [
-        for (final feature in features) ...[
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(AppSpacing.md + 2),
-            decoration: BoxDecoration(
-              color: AppColors.surfaceContainer,
-              borderRadius: BorderRadius.circular(AppRadius.lg),
-              border: Border.all(color: AppColors.borderSubtle),
-            ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(
-                  width: 44,
-                  height: 44,
-                  decoration: BoxDecoration(
-                    color: AppColors.primaryDisplay.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(AppRadius.input),
-                  ),
-                  child: Icon(
-                    feature.$1,
-                    color: AppColors.primaryDisplay,
-                    size: 24,
-                  ),
-                ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(feature.$2, style: textTheme.titleMedium),
-                      const SizedBox(height: 4),
-                      Text(
-                        feature.$3,
-                        style: textTheme.bodyMedium?.copyWith(
-                          color: AppColors.onSurfaceVariant,
-                          height: urdu ? 2.0 : 1.5,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
+        for (var i = 0; i < items.length; i += 2)
+          Padding(
+            padding: EdgeInsets.only(bottom: i + 2 < items.length ? 10 : 0),
+            child: IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(child: _FeatureBox(items[i])),
+                  const SizedBox(width: 10),
+                  Expanded(child: _FeatureBox(items[i + 1])),
+                ],
+              ),
             ),
           ),
-          if (feature != features.last) const SizedBox(height: AppSpacing.sm + 2),
-        ],
       ],
-    );
+    )
+        .animate(delay: 100.ms)
+        .fadeIn(duration: 450.ms)
+        .slideY(begin: 0.05, curve: Curves.easeOutCubic);
   }
 }
 
-class _CandidateCard extends StatelessWidget {
-  const _CandidateCard({required this.urdu});
+class _FeatureBox extends StatelessWidget {
+  const _FeatureBox(this.item);
 
-  final bool urdu;
+  final (IconData, String, String) item;
 
   @override
   Widget build(BuildContext context) {
-    final l10n = context.l10n;
     final textTheme = Theme.of(context).textTheme;
 
     return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(AppSpacing.md + 2),
+      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppColors.secondaryContainer.withValues(alpha: 0.55),
-        borderRadius: BorderRadius.circular(AppRadius.lg),
-        border: Border.all(
-          color: AppColors.brandSecondary.withValues(alpha: 0.35),
-        ),
+        color: AppColors.surfaceContainerLow.withValues(alpha: 0.75),
+        borderRadius: BorderRadius.circular(AppRadius.xl),
+        border: Border.all(color: AppColors.outlineVariant),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              const Icon(Icons.campaign_rounded, color: AppColors.brandTertiary),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Text(l10n.landingCandidateTitle, style: textTheme.titleMedium),
-              ),
-            ],
+          Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(12),
+              color: AppColors.primaryDisplay.withValues(alpha: 0.14),
+            ),
+            child: Icon(item.$1, size: 22, color: AppColors.primaryDisplay),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 10),
           Text(
-            l10n.landingCandidateBody,
-            style: textTheme.bodyMedium?.copyWith(
+            item.$2,
+            style: textTheme.titleSmall?.copyWith(
+              color: AppColors.onSurface,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            item.$3,
+            style: textTheme.bodySmall?.copyWith(
               color: AppColors.onSurfaceVariant,
-              height: urdu ? 2.0 : 1.5,
+              height: 1.4,
             ),
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: TextButton.icon(
-              onPressed: () => context.go(AuthRoutes.login),
-              icon: const Icon(Icons.login_rounded, size: 20),
-              label: Text(l10n.landingCandidateSignIn),
-              style: TextButton.styleFrom(
-                foregroundColor: AppColors.brandTertiary,
-                minimumSize: const Size(0, 44),
-                padding: EdgeInsets.zero,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _FinalCta extends StatelessWidget {
-  const _FinalCta();
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-
-    return Container(
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(AppRadius.xl),
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            AppColors.primaryDisplay.withValues(alpha: 0.18),
-            AppColors.brandSecondary.withValues(alpha: 0.10),
-          ],
-        ),
-        border: Border.all(
-          color: AppColors.primaryDisplay.withValues(alpha: 0.35),
-        ),
-      ),
-      child: Column(
-        children: [
-          Text(
-            l10n.landingFinalTitle,
-            textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                  color: AppColors.onSurface,
-                  fontWeight: FontWeight.w700,
-                ),
-          ),
-          const SizedBox(height: AppSpacing.md),
-          VoteChainPrimaryButton(
-            label: l10n.landingCreateAccount,
-            icon: AppIcons.arrowForward,
-            onPressed: () => context.go(AuthRoutes.register),
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          TextButton(
-            onPressed: () => context.go(AuthRoutes.login),
-            style: TextButton.styleFrom(
-              foregroundColor: AppColors.onSurface,
-              minimumSize: const Size(double.infinity, 44),
-            ),
-            child: Text(l10n.landingSignIn),
           ),
         ],
       ),

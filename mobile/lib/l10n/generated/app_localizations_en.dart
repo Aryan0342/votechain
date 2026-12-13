@@ -1988,4 +1988,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get candLoginBack => 'Back to voter login';
+
+  @override
+  String get landingSubtitleShort =>
+      'Vote from your phone in elections you are eligible for. Safe, private, and checked on a public blockchain.';
+
+  @override
+  String get landingStepsShort => '3 simple steps';
 }

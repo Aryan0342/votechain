@@ -296,6 +296,14 @@ class RegistryService {
     return entry.toJSON();
   }
 
+  /** Same as setPortrait, finding the entry by CNIC (used by the bulk photo import). */
+  async setPortraitByCnic(cnic, image) {
+    const entry = await VoterRegistry.findOne({ cnic: normalizeCnic(cnic) }, { _id: 1 });
+    if (!entry) throw new AppError('This CNIC is not on the voter list', 404);
+    await this.setPortrait(entry._id, image);
+    return { cnic: normalizeCnic(cnic) };
+  }
+
   async clearPortrait(id) {
     const existing = await RegistryPortrait.findOne({ registry: id });
     if (existing) {

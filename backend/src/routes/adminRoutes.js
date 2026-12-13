@@ -34,6 +34,7 @@ router.get('/elections/:id/audit.csv', auditId, audit.adminAudit.csv);
 router.get('/registry', registryController.list);
 router.get('/registry/groups', registryController.groups);
 const registryId = validate([param('id').isMongoId().withMessage('Invalid id')]);
+router.put('/registry/portrait-by-cnic', registryController.setPortraitByCnic);
 router.put('/registry/:id/portrait', registryId, registryController.setPortrait);
 router.delete('/registry/:id/portrait', registryId, registryController.clearPortrait);
 router.get('/registry/:id/portrait', registryId, registryController.portrait);

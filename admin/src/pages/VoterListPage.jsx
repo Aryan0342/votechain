@@ -191,6 +191,86 @@ function EntryModal({ entry, onClose, onSaved }) {
   );
 }
 
+/** Many photos at once: each file is named after the person's CNIC. */
+function PhotosModal({ onClose, onDone }) {
+  const [files, setFiles] = useState([]);
+  const [busy, setBusy] = useState(false);
+  const [progress, setProgress] = useState(0);
+  const [result, setResult] = useState(null);
+
+  const cnicOf = (file) => {
+    const digits = file.name.replace(/\.[^.]+$/, '').replace(/\D/g, '');
+    return digits.length === 13 ? `${digits.slice(0, 5)}-${digits.slice(5, 12)}-${digits.slice(12)}` : null;
+  };
+
+  const run = async () => {
+    setBusy(true);
+    const out = { saved: 0, notOnList: [], badName: [], failed: [] };
+    for (let i = 0; i < files.length; i += 1) {
+      const file = files[i];
+      const cnic = cnicOf(file);
+      if (!cnic) out.badName.push(file.name);
+      else {
+        try {
+          await registryApi.setPortraitByCnic(cnic, await resizeToDataUri(file));
+          out.saved += 1;
+        } catch (err) {
+          if (err.status === 404) out.notOnList.push(file.name);
+          else out.failed.push(`${file.name}: ${err.message}`);
+        }
+      }
+      setProgress(i + 1);
+    }
+    setResult(out);
+    setBusy(false);
+  };
+
+  return (
+    <Modal
+      title="Import photos"
+      onClose={result ? onDone : onClose}
+      actions={
+        result ? (
+          <Button onClick={onDone}>Done</Button>
+        ) : (
+          <>
+            <Button variant="secondary" onClick={onClose} disabled={busy}>Cancel</Button>
+            <Button icon="upload" loading={busy} disabled={files.length === 0} onClick={run}>
+              {busy ? `${progress} / ${files.length}` : `Upload ${files.length || ''} photos`}
+            </Button>
+          </>
+        )
+      }
+    >
+      {result ? (
+        <div className="stack" style={{ gap: 8 }}>
+          <p><strong>{result.saved}</strong> photos saved.</p>
+          {result.notOnList.length > 0 && (
+            <p className="text-secondary">Not on the voter list ({result.notOnList.length}): {result.notOnList.slice(0, 8).join(', ')}</p>
+          )}
+          {result.badName.length > 0 && (
+            <p className="text-secondary">File name is not a CNIC ({result.badName.length}): {result.badName.slice(0, 8).join(', ')}</p>
+          )}
+          {result.failed.length > 0 && <p className="text-secondary">Failed: {result.failed.slice(0, 5).join('; ')}</p>}
+        </div>
+      ) : (
+        <div className="stack" style={{ gap: 12 }}>
+          <p className="text-secondary">
+            Name every photo file after the person's CNIC, for example <span className="mono">35202-1234567-1.jpg</span> or{' '}
+            <span className="mono">3520212345671.jpg</span>. Select all the photos at once.
+          </p>
+          <input type="file" accept="image/*" multiple onChange={(e) => setFiles([...e.target.files])} />
+          {files.length > 0 && (
+            <p className="text-secondary">
+              {files.length} files chosen, {files.filter((f) => cnicOf(f)).length} with a valid CNIC name.
+            </p>
+          )}
+        </div>
+      )}
+    </Modal>
+  );
+}
+
 function ImportModal({ onClose, onDone }) {
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
@@ -312,6 +392,7 @@ export default function VoterListPage() {
   const [version, setVersion] = useState(0);
   const [editing, setEditing] = useState(null);
   const [importing, setImporting] = useState(false);
+  const [photos, setPhotos] = useState(false);
   const [removing, setRemoving] = useState(null);
 
   useEffect(() => {
@@ -344,6 +425,9 @@ export default function VoterListPage() {
         subtitle="Only people on this list can create a voter account. The CNIC and the name they enter must match the list."
         actions={
           <>
+            <Button variant="secondary" icon="photo_library" onClick={() => setPhotos(true)}>
+              Import photos
+            </Button>
             <Button variant="secondary" icon="upload_file" onClick={() => setImporting(true)}>
               Import list
             </Button>
@@ -497,6 +581,7 @@ export default function VoterListPage() {
           }}
         />
       )}
+      {photos && <PhotosModal onClose={() => setPhotos(false)} onDone={() => { setPhotos(false); refresh(); }} />}
       {importing && <ImportModal onClose={() => setImporting(false)} onDone={refresh} />}
       {removing && (
         <ConfirmModal

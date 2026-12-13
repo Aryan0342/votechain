@@ -52,6 +52,14 @@ module.exports = {
     sendSuccess(res, { statusCode: 201, message: 'Concern sent', data: { complaint: await complaintService.create(req.auth.sub, req.body) } }),
   ),
 
+  reopen: asyncHandler(async (req, res) =>
+    sendSuccess(res, { message: 'Concern reopened', data: { complaint: await complaintService.reopen(req.auth.sub, req.params.id, req.body.note) } }),
+  ),
+  markRead: asyncHandler(async (req, res) => {
+    await complaintService.markRead(req.auth.sub);
+    return sendSuccess(res, { message: 'OK' });
+  }),
+
   // Admin
   adminList: asyncHandler(async (req, res) =>
     sendSuccess(res, { message: 'Concerns', data: await complaintService.listForAdmin({ status: req.query.status }) }),

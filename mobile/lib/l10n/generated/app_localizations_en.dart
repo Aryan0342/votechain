@@ -1909,4 +1909,54 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get auditLoadError => 'Could not load the check. Please try again.';
+
+  @override
+  String get concernAutoBadge => 'Auto-checked';
+
+  @override
+  String get concernEscalatedBadge => 'Sent to the office';
+
+  @override
+  String get concernProofTitle => 'Proof';
+
+  @override
+  String concernProofChecked(String time) {
+    return 'Checked on $time';
+  }
+
+  @override
+  String concernProofChain(String chain, String app) {
+    return 'The blockchain holds $chain votes. The app holds $app votes.';
+  }
+
+  @override
+  String concernProofMine(String app, String chain) {
+    return 'Your votes: app $app, blockchain $chain';
+  }
+
+  @override
+  String get concernProofTx => 'Your votes on the blockchain';
+
+  @override
+  String concernProofBlock(String block) {
+    return 'Block $block';
+  }
+
+  @override
+  String get concernProofOpen => 'Open';
+
+  @override
+  String get concernProofContract => 'Open the public contract';
+
+  @override
+  String concernProofCode(String code) {
+    return 'Report code: $code';
+  }
+
+  @override
+  String get concernNotSatisfied => 'I am not satisfied';
+
+  @override
+  String get concernReopened =>
+      'Sent to the election office for a manual review.';
 }

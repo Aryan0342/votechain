@@ -46,6 +46,11 @@ const complaintSchema = new mongoose.Schema(
     auditVerdict: { type: String },
     auditHash: { type: String },
     auditAt: { type: Date },
+    evidence: { type: mongoose.Schema.Types.Mixed },
+    autoResolved: { type: Boolean, default: false },
+    escalated: { type: Boolean, default: false },
+    reopened: { type: Boolean, default: false },
+    answerUnread: { type: Boolean, default: false },
     history: [historySchema],
   },
   {

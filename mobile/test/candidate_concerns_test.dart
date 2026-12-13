@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:votechain_mobile/features/candidate/domain/candidate_concerns.dart';
 
 void main() {
+  evidenceTest();
   test('a concern is read with its answer and the audit verdict', () {
     final concern = Concern.fromJson({
       'id': 'c1',
@@ -65,5 +66,42 @@ void main() {
     expect(report.tally.last.onChain, isNull);
     expect(report.eligibleVoters, 10);
     expect(report.explorerUrl, 'https://x/y');
+  });
+}
+
+void evidenceTest() {
+  test('an automatic answer carries the blockchain proof', () {
+    final concern = Concern.fromJson({
+      'id': 'c3',
+      'category': 'result_count',
+      'subject': 's',
+      'description': 'd',
+      'status': 'resolved',
+      'createdAt': '2026-12-13T10:00:00.000Z',
+      'autoResolved': true,
+      'unread': true,
+      'evidence': {
+        'checkedAt': '2026-12-13T10:00:00.000Z',
+        'reportHash': 'ab' * 32,
+        'contractUrl': 'https://scan/address/0x1',
+        'onChainTotal': 3,
+        'databaseTotal': 3,
+        'myVotes': {'database': 2, 'onChain': 2},
+        'proofs': [
+          {
+            'receiptHash': 'r',
+            'txHash': '0x${'1' * 64}',
+            'blockNumber': 99,
+            'txUrl': 'https://scan/tx/0x1',
+          },
+        ],
+      },
+    });
+    expect(concern.autoResolved, isTrue);
+    expect(concern.unread, isTrue);
+    expect(concern.evidence!.onChainTotal, 3);
+    expect(concern.evidence!.myChainVotes, 2);
+    expect(concern.evidence!.proofs.single.blockNumber, 99);
+    expect(concern.evidence!.proofs.single.txUrl, 'https://scan/tx/0x1');
   });
 }

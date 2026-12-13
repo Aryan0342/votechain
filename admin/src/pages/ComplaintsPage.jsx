@@ -49,6 +49,12 @@ function ComplaintModal({ complaint, onClose, onSaved }) {
         {complaint.electionTitle ? ` · ${complaint.electionTitle}` : ''}
       </p>
       <p style={{ whiteSpace: 'pre-wrap', margin: '12px 0' }}>{complaint.description}</p>
+      {complaint.response && complaint.respondedBy === 'System' && (
+        <div className="alert alert-info" style={{ marginBottom: 12 }}>
+          <span><strong>Automatic answer:</strong> {complaint.response}</span>
+        </div>
+      )}
+      {complaint.reopened && <p className="text-secondary">The candidate was not satisfied and asked for a manual review.</p>}
       <ErrorAlert error={error} />
       <div className="stack" style={{ gap: 12 }}>
         <Field label="Status" as="select" value={status} onChange={(e) => setStatus(e.target.value)}>
@@ -103,6 +109,7 @@ export default function ComplaintsPage() {
           { value: 'under_review', label: 'Under review', count: counts.under_review },
           { value: 'resolved', label: 'Resolved', count: counts.resolved },
           { value: 'rejected', label: 'Rejected', count: counts.rejected },
+          { value: 'escalated', label: 'Needs attention', count: counts.escalated },
         ]}
       />
       <div style={{ marginTop: 16 }}>
@@ -117,7 +124,11 @@ export default function ComplaintsPage() {
                 <button key={item._id || item.id} type="button" className="list-row" style={{ textAlign: 'left', padding: 16, borderBottom: '1px solid var(--outline-variant, #e5e7eb)', background: 'none', border: 0, cursor: 'pointer' }} onClick={() => setSelected(item)}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12 }}>
                     <strong>{item.subject}</strong>
-                    <StatusBadge status={BADGE[item.status]} label={STATUS_LABEL[item.status]} />
+                    <span style={{ display: 'flex', gap: 6 }}>
+                      {item.escalated && <StatusBadge status="rejected" label="Needs attention" />}
+                      {item.autoResolved && <StatusBadge status="verified" label="Auto-checked" />}
+                      <StatusBadge status={BADGE[item.status]} label={STATUS_LABEL[item.status]} />
+                    </span>
                   </div>
                   <div className="text-secondary" style={{ fontSize: 13 }}>
                     {item.candidateName} · {CATEGORIES[item.category]} · {formatDateTime(item.createdAt)}

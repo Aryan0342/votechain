@@ -92,6 +92,28 @@ class CandidateRemoteDataSource {
     }
   }
 
+  Future<void> reopenConcern(String id) async {
+    try {
+      await _dio.post<Map<String, dynamic>>(
+        ApiEndpoints.candidateComplaintReopen(id),
+        data: const <String, dynamic>{},
+      );
+    } catch (error, stackTrace) {
+      throw AuthRemoteDataSource.mapException(error, stackTrace);
+    }
+  }
+
+  Future<void> markConcernsRead() async {
+    try {
+      await _dio.post<Map<String, dynamic>>(
+        ApiEndpoints.candidateComplaintsRead,
+        data: const <String, dynamic>{},
+      );
+    } catch (_) {
+      // Only clears the badge; never worth an error.
+    }
+  }
+
   Future<AuditReport> getAudit(String electionId) async {
     try {
       final response = await _dio

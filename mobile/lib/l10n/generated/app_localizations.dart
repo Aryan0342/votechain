@@ -3753,6 +3753,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This does not look like a CNIC. Place the front of your CNIC flat in good light and take a clear photo.'**
   String get errNotCnic;
+
+  /// No description provided for @errNoCnicPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'We could not see the portrait photo on this card. Take a clear photo of the front of your CNIC with your picture visible.'**
+  String get errNoCnicPhoto;
 }
 
 class _AppLocalizationsDelegate

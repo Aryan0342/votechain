@@ -21,8 +21,11 @@ class _FakeOcr extends MlKitOcrService {
       );
 }
 
-LocalOcrRepositoryImpl _repo(List<String> lines) =>
-    LocalOcrRepositoryImpl(ocrService: _FakeOcr(lines));
+LocalOcrRepositoryImpl _repo(List<String> lines, {bool portrait = true}) =>
+    LocalOcrRepositoryImpl(
+      ocrService: _FakeOcr(lines),
+      hasPortrait: (_) async => portrait,
+    );
 
 void main() {
   final image = XFile('unused.jpg');
@@ -79,6 +82,29 @@ void main() {
     expect(
       _repo(const []).extractFromImage(image),
       throwsA(isA<VerificationFailure>()),
+    );
+  });
+
+  test('correct text but no portrait photo is refused', () async {
+    expect(
+      _repo([
+        'Name',
+        'Ali Raza',
+        'Father Name',
+        'Muhammad Raza',
+        'Gender',
+        'Male',
+        'Identity Number',
+        '35201-1234567-1',
+        'Date of Birth',
+        '12.03.1998',
+      ], portrait: false)
+          .extractFromImage(image),
+      throwsA(isA<VerificationFailure>().having(
+        (e) => e.message,
+        'message',
+        LocalOcrRepositoryImpl.noPortraitMessage,
+      )),
     );
   });
 }

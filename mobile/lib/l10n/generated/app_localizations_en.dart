@@ -2048,4 +2048,8 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get errNotCnic =>
       'This does not look like a CNIC. Place the front of your CNIC flat in good light and take a clear photo.';
+
+  @override
+  String get errNoCnicPhoto =>
+      'We could not see the portrait photo on this card. Take a clear photo of the front of your CNIC with your picture visible.';
 }

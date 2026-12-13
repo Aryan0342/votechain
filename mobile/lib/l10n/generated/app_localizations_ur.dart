@@ -2050,4 +2050,8 @@ class AppLocalizationsUr extends AppLocalizations {
   @override
   String get errNotCnic =>
       'یہ شناختی کارڈ نہیں لگتا۔ اپنے شناختی کارڈ کا اگلا حصہ روشنی میں سیدھا رکھ کر صاف تصویر لیں۔';
+
+  @override
+  String get errNoCnicPhoto =>
+      'اس کارڈ پر تصویر نظر نہیں آئی۔ اپنے شناختی کارڈ کے اگلے حصے کی صاف تصویر لیں جس میں آپ کی تصویر نظر آئے۔';
 }

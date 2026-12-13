@@ -939,5 +939,6 @@
   "landingBox6Title": "Verified voters",
   "landingBox6Body": "CNIC and face check keep fake accounts out.",
   "landingHowTitle2": "How it works",
-  "errNotCnic": "This does not look like a CNIC. Place the front of your CNIC flat in good light and take a clear photo."
+  "errNotCnic": "This does not look like a CNIC. Place the front of your CNIC flat in good light and take a clear photo.",
+  "errNoCnicPhoto": "We could not see the portrait photo on this card. Take a clear photo of the front of your CNIC with your picture visible."
 }

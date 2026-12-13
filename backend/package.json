@@ -1,7 +1,7 @@
 {
   "name": "votechain-backend",
   "version": "0.1.0",
-  "description": "VoteChain REST API — Node.js, Express, MongoDB Atlas",
+  "description": "VoteChain REST API \u00e2\u20ac\u201d Node.js, Express, MongoDB Atlas",
   "private": true,
   "main": "src/server.js",
   "scripts": {
@@ -10,7 +10,8 @@
     "create-admin": "node scripts/createAdmin.js",
     "reset-elections": "node scripts/resetElections.js",
     "backup": "node scripts/backup.js",
-    "restore": "node scripts/restore.js"
+    "restore": "node scripts/restore.js",
+    "test": "node --test \"test/*.test.js\""
   },
   "engines": {
     "node": ">=18.0.0"

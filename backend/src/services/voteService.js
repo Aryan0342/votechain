@@ -2,6 +2,7 @@ const crypto = require('crypto');
 const voteRepository = require('../repositories/voteRepository');
 const electionRepository = require('../repositories/electionRepository');
 const authRepository = require('../repositories/authRepository');
+const registryService = require('./registryService');
 const adminRepository = require('../repositories/adminRepository');
 const mongoose = require('mongoose');
 const blockchainService = require('./blockchainService');
@@ -61,6 +62,16 @@ class VoteService {
 
     if (!candidate) {
       throw new AppError('Candidate not found', 404);
+    }
+
+    // Elections limited to some voter-list groups: the voter must be in one.
+    if (
+      !registryService.isEligible(
+        election.eligibleGroups,
+        await registryService.groupsOfEntry(voter.registryId),
+      )
+    ) {
+      throw new AppError('You are not eligible to vote in this election', 403);
     }
 
     if (await voteRepository.findByElectionAndVoter(electionId, voterId)) {

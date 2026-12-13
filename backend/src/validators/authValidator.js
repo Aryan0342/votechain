@@ -28,8 +28,9 @@ const registerValidator = [
     .isLength({ min: 8 })
     .withMessage('Password must be at least 8 characters'),
   body('cnic')
-    .optional({ values: 'falsy' })
     .trim()
+    .notEmpty()
+    .withMessage('CNIC is required')
     .matches(CNIC_PATTERN)
     .withMessage('CNIC must be in the format 35202-1234567-1'),
 ];

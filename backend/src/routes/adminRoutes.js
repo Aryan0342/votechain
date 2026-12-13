@@ -11,11 +11,30 @@ const {
   setVoterStatusValidator,
 } = require('../validators/adminValidator');
 
+const registryController = require('../controllers/registryController');
+const { param } = require('express-validator');
+
 const router = express.Router();
 
 router.use(authenticate, authorize(ROLES.ADMIN, ROLES.SUPER_ADMIN));
 
 router.get('/stats', adminController.getStats);
+
+// The voter list new registrations are checked against.
+router.get('/registry', registryController.list);
+router.get('/registry/groups', registryController.groups);
+router.post('/registry', registryController.create);
+router.post('/registry/import', registryController.importMany);
+router.patch(
+  '/registry/:id',
+  validate([param('id').isMongoId().withMessage('Invalid id')]),
+  registryController.update,
+);
+router.delete(
+  '/registry/:id',
+  validate([param('id').isMongoId().withMessage('Invalid id')]),
+  registryController.remove,
+);
 
 router.get('/voters', validate(listVotersValidator), adminController.listVoters);
 

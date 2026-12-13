@@ -32,6 +32,15 @@ function electionFields(required) {
       .isISO8601()
       .withMessage('End date must be a valid date')
       .toDate(),
+    body('eligibleGroups')
+      .optional()
+      .isArray({ max: 50 })
+      .withMessage('Eligible groups must be a list'),
+    body('eligibleGroups.*')
+      .isString()
+      .trim()
+      .isLength({ min: 1, max: 60 })
+      .withMessage('Each group name must be 1-60 characters'),
   ];
 }
 

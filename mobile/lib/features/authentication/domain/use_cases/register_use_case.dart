@@ -19,6 +19,9 @@ class RegisterUseCase {
     if (!request.email.contains('@')) {
       throw const AuthFailure('Enter a valid email address.');
     }
+    if (!RegExp(r'^\d{5}-\d{7}-\d$').hasMatch(request.cnic.trim())) {
+      throw const AuthFailure('CNIC must be in the format 35202-1234567-1.');
+    }
     final phoneIssue = PhoneNumbers.check(request.phone);
     if (phoneIssue != null) {
       throw AuthFailure(PhoneNumbers.message(phoneIssue));

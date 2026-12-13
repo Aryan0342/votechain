@@ -2,6 +2,8 @@ const electionRepository = require('../repositories/electionRepository');
 const voteService = require('./voteService');
 const blockchainService = require('./blockchainService');
 const AppError = require('../utils/AppError');
+const authRepository = require('../repositories/authRepository');
+const registryService = require('./registryService');
 const {
   ELECTION_STATUSES,
   ELECTION_PHASES,
@@ -39,9 +41,11 @@ class ElectionService {
     }
 
     const voted = await voteService.votedElectionIds(userId);
+    const myGroups = await this.groupsOf(userId);
     return elections.map((election) => ({
       ...election.toJSON(),
       hasVoted: voted.has(election._id.toString()),
+      eligible: registryService.isEligible(election.eligibleGroups, myGroups),
     }));
   }
 
@@ -65,7 +69,18 @@ class ElectionService {
     }
 
     const voted = await voteService.votedElectionIds(userId);
-    return { ...election.toJSON(), hasVoted: voted.has(id) };
+    const myGroups = await this.groupsOf(userId);
+    return {
+      ...election.toJSON(),
+      hasVoted: voted.has(id),
+      eligible: registryService.isEligible(election.eligibleGroups, myGroups),
+    };
+  }
+
+  /** The voter-list groups of a signed-in voter. */
+  async groupsOf(userId) {
+    const user = await authRepository.findById(userId);
+    return registryService.groupsOfEntry(user?.registryId);
   }
 
   /**
@@ -76,12 +91,14 @@ class ElectionService {
   async create(input, adminId) {
     const { title, description, startDate, endDate } = input;
     assertDateRange(startDate, endDate);
+    const eligibleGroups = registryService.cleanGroups(input.eligibleGroups);
 
     const election = await electionRepository.create({
       title,
       description,
       startDate,
       endDate,
+      eligibleGroups,
       status: ELECTION_STATUSES.DRAFT,
       createdBy: adminId,
     });
@@ -105,6 +122,19 @@ class ElectionService {
       new Date(input.startDate).getTime() !== election.startDate.getTime()
     ) {
       throw new AppError('Start date cannot change after voting has started', 409);
+    }
+
+    if (input.eligibleGroups !== undefined) {
+      const groups = registryService.cleanGroups(input.eligibleGroups);
+      const changed =
+        groups.length !== election.eligibleGroups.length ||
+        groups.some((group) => !election.eligibleGroups.includes(group));
+
+      // Like a frozen voter roll: who may vote cannot change once the election is public.
+      if (changed && election.status !== ELECTION_STATUSES.DRAFT) {
+        throw new AppError('Who can vote cannot change after the election is published', 409);
+      }
+      election.eligibleGroups = groups;
     }
 
     ['title', 'description', 'startDate', 'endDate'].forEach((field) => {

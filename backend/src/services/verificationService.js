@@ -3,7 +3,9 @@ const documentRepository = require('../repositories/documentRepository');
 const { DOCUMENT_KINDS } = require('../models/VerificationDocument');
 const aiOcrService = require('./aiOcrService');
 const AppError = require('../utils/AppError');
-const { VERIFICATION_STATUSES } = require('../models/User');
+const { VERIFICATION_STATUSES, APPROVAL_STATUSES } = require('../models/User');
+const { env } = require('../config/env');
+const { User } = require('../models/User');
 
 /** Multipart field name → stored document kind. */
 const UPLOAD_FIELDS = Object.freeze({
@@ -81,6 +83,22 @@ class VerificationService {
     );
   }
 
+
+  /**
+   * A voter registered from the voter list must scan the CNIC they registered
+   * with: a card of another person is refused.
+   */
+  assertMatchesRegisteredCnic(user, normalizedCnic) {
+    if (!user.registryId || !user.cnic) return;
+
+    if (verificationRepository.normalizeCnic(user.cnic) !== normalizedCnic) {
+      throw new AppError(
+        'The CNIC on this card does not match the CNIC you registered with. Scan your own CNIC.',
+        422,
+      );
+    }
+  }
+
   /**
    * Tells the app early (before the face step) whether a CNIC can be used.
    * @param {string} userId
@@ -94,6 +112,7 @@ class VerificationService {
     }
 
     const normalizedCnic = verificationRepository.normalizeCnic(cnicNumber);
+    this.assertMatchesRegisteredCnic(user, normalizedCnic);
     const userOwnsCnic =
       user.cnic &&
       verificationRepository.normalizeCnic(user.cnic) === normalizedCnic;
@@ -129,6 +148,7 @@ class VerificationService {
 
     const { cnicNumber, cnicFrontImageUrl, cnicBackImageUrl } = input;
     const normalizedCnic = verificationRepository.normalizeCnic(cnicNumber);
+    this.assertMatchesRegisteredCnic(user, normalizedCnic);
     const userOwnsCnic =
       user.cnic &&
       verificationRepository.normalizeCnic(user.cnic) === normalizedCnic;
@@ -156,6 +176,22 @@ class VerificationService {
       faceRegistered: Boolean(documents.selfie),
       submittedAt: new Date(),
     });
+
+    // On the voter list, with the same CNIC and a face photo: nothing is left
+    // for an admin to check, so the voter is approved straight away.
+    if (env.registry.autoApprove && updatedUser.registryId && documents.selfie) {
+      const approved = await User.findByIdAndUpdate(
+        userId,
+        {
+          approvalStatus: APPROVAL_STATUSES.APPROVED,
+          verificationStatus: VERIFICATION_STATUSES.VERIFIED,
+          reviewedAt: new Date(),
+          $unset: { rejectionReason: 1 },
+        },
+        { new: true },
+      );
+      return this.toStatusResponse(approved);
+    }
 
     return this.toStatusResponse(updatedUser);
   }

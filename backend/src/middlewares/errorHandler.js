@@ -16,6 +16,13 @@ function errorHandler(err, req, res, _next) {
     normalizedError = new AppError(`${field} is already registered`, 409);
   }
 
+  // Broken or oversized request bodies are the caller's mistake, not a server fault.
+  if (err.type === 'entity.parse.failed') {
+    normalizedError = new AppError('The request body is not valid JSON', 400);
+  } else if (err.type === 'entity.too.large') {
+    normalizedError = new AppError('The request is too large', 413);
+  }
+
   const isOperational =
     normalizedError instanceof AppError || normalizedError.isOperational === true;
 

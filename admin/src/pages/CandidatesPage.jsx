@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { candidateApi, electionApi } from '../api/endpoints';
 import CandidateDrawer from '../components/CandidateDrawer';
+import CandidateLoginModal from '../components/CandidateLoginModal';
 import {
   Avatar,
   Button,
@@ -38,6 +39,8 @@ export default function CandidatesPage() {
   const [page, setPage] = useState(1);
   const [drawer, setDrawer] = useState(null);
   const [removing, setRemoving] = useState(null);
+  const [loginFor, setLoginFor] = useState(null);
+  const [loginError, setLoginError] = useState(null);
 
   useEffect(() => {
     electionApi
@@ -57,6 +60,24 @@ export default function CandidatesPage() {
     setElections((current) =>
       current.map((item) => (item._id === saved._id ? { ...saved, votesCast: item.votesCast } : item)),
     );
+
+  const profileOf = (candidate) => profiles.find((profile) => personKey(profile) === personKey(candidate));
+
+  /** Opens the login dialog; a candidate that exists only on a ballot gets a saved profile first. */
+  const openLogin = async (candidate) => {
+    setLoginError(null);
+    try {
+      let profile = profileOf(candidate);
+      if (!profile) {
+        const { name, party, symbol, symbolImage, manifesto } = candidate;
+        ({ candidate: profile } = await candidateApi.create({ name, party, symbol, symbolImage, manifesto }));
+        setProfiles((current) => [profile, ...current]);
+      }
+      setLoginFor(profile);
+    } catch (err) {
+      setLoginError(err);
+    }
+  };
 
   const onBallot = new Set(
     (elections || []).flatMap((election) => election.candidates.map((candidate) => personKey(candidate))),
@@ -124,6 +145,7 @@ export default function CandidatesPage() {
       />
 
       <ErrorAlert error={error} />
+      <ErrorAlert error={loginError} />
 
       {elections && (
         <div className="stat-grid">
@@ -207,6 +229,7 @@ export default function CandidatesPage() {
                     <th>Election</th>
                     <th>Political Party</th>
                     <th>Status</th>
+                    <th>App login</th>
                     <th className="actions">Actions</th>
                   </tr>
                 </thead>
@@ -252,6 +275,27 @@ export default function CandidatesPage() {
                           >
                             {lockReason ? 'Locked' : 'Editable'}
                           </span>
+                        </td>
+                        <td style={{ minWidth: 170 }}>
+                          {profileOf(candidate)?.account ? (
+                            <div className="cell-main" style={{ gap: 6 }}>
+                              <div style={{ minWidth: 0 }}>
+                                <div className="cell-title truncate" title={profileOf(candidate).account.email}>
+                                  {profileOf(candidate).account.email}
+                                </div>
+                                <div className="cell-sub">Can sign in</div>
+                              </div>
+                              <IconButton
+                                icon="key"
+                                label={`Reset login for ${candidate.name}`}
+                                onClick={() => openLogin(candidate)}
+                              />
+                            </div>
+                          ) : (
+                            <Button variant="tonal" size="sm" icon="login" onClick={() => openLogin(candidate)}>
+                              Create login
+                            </Button>
+                          )}
                         </td>
                         <td className="actions">
                           <IconButton
@@ -305,6 +349,18 @@ export default function CandidatesPage() {
             }
             if (!options?.keepOpen) setDrawer(null);
           }}
+        />
+      )}
+
+      {loginFor && (
+        <CandidateLoginModal
+          profile={loginFor}
+          onClose={() => setLoginFor(null)}
+          onSaved={(account) =>
+            setProfiles((current) =>
+              current.map((item) => (item._id === loginFor._id ? { ...item, account } : item)),
+            )
+          }
         />
       )}
 

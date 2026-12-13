@@ -265,6 +265,10 @@ class _ElectionsTab extends ConsumerWidget {
             ),
             const SizedBox(height: AppSpacing.lg),
             _ProfileSummary(profile: data.profile),
+            if (data.elections.isNotEmpty) ...[
+              const SizedBox(height: AppSpacing.md),
+              _HistorySummary(elections: data.elections),
+            ],
             const SizedBox(height: AppSpacing.xl),
             Text(
               context.l10n.candTabElections,
@@ -327,6 +331,50 @@ class _ProfileSummary extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Totals over every election the candidate has stood in.
+class _HistorySummary extends StatelessWidget {
+  const _HistorySummary({required this.elections});
+
+  final List<CandidateElectionEntry> elections;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final finished = elections.where((e) => e.resultsVisible);
+    final won = finished.where((e) => e.won ?? false).length;
+    final votes = finished.fold<int>(0, (sum, e) => sum + (e.votes ?? 0));
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          l10n.candHistoryTitle,
+          style: Theme.of(context)
+              .textTheme
+              .titleMedium
+              ?.copyWith(color: AppColors.onSurfaceVariant),
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        Row(
+          children: [
+            Expanded(
+              child: _Stat(
+                  label: l10n.candHistoryContested,
+                  value: '${elections.length}'),
+            ),
+            const SizedBox(width: AppSpacing.sm),
+            Expanded(child: _Stat(label: l10n.candHistoryWon, value: '$won')),
+            const SizedBox(width: AppSpacing.sm),
+            Expanded(
+              child: _Stat(label: l10n.candHistoryVotes, value: '$votes'),
+            ),
+          ],
+        ),
+      ],
     );
   }
 }

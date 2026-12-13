@@ -77,6 +77,7 @@ export const registryApi = {
   create: (body) => request('/api/v1/admin/registry', { method: 'POST', body }),
   update: (id, body) => request(`/api/v1/admin/registry/${id}`, { method: 'PATCH', body }),
   remove: (id) => request(`/api/v1/admin/registry/${id}`, { method: 'DELETE' }),
+  setPortraitByCnic: (cnic, image) => request('/api/v1/admin/registry/portrait-by-cnic', { method: 'PUT', body: { cnic, image } }),
   setPortrait: (id, image) => request(`/api/v1/admin/registry/${id}/portrait`, { method: 'PUT', body: { image } }),
   clearPortrait: (id) => request(`/api/v1/admin/registry/${id}/portrait`, { method: 'DELETE' }),
   portrait: (id) => requestBlob(`/api/v1/admin/registry/${id}/portrait`),

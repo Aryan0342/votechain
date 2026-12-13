@@ -842,6 +842,18 @@ describe('voter list photo for the admin comparison', () => {
     assert.ok([404, 422].includes(none.status));
   });
 
+  test('bulk import: a photo is matched to its entry by CNIC', async () => {
+    const mk = await call('POST', '/admin/registry', { cnic: '35202-9999999-9', fullName: 'Bulk Person', fatherName: 'F', dateOfBirth: '1992-01-01', gender: 'female' }, tokens.admin);
+    assert.equal(mk.status, 201);
+    const ok = await call('PUT', '/admin/registry/portrait-by-cnic', { cnic: '3520299999999', image: jpeg }, tokens.admin);
+    assert.equal(ok.status, 200, JSON.stringify(ok.body));
+    assert.equal(ok.body.data.cnic, '35202-9999999-9');
+    const Registry = require('../src/models/VoterRegistry');
+    assert.equal((await Registry.findOne({ cnic: '35202-9999999-9' })).hasPortrait, true);
+    assert.equal((await call('PUT', '/admin/registry/portrait-by-cnic', { cnic: '35202-0000000-0', image: jpeg }, tokens.admin)).status, 404);
+    assert.equal((await call('PUT', '/admin/registry/portrait-by-cnic', { cnic: '3520299999999', image: jpeg }, tokens.ali)).status, 403);
+  });
+
   test('removing the photo, and deleting the entry, cleans up', async () => {
     const mk = await call('POST', '/admin/registry', { cnic: '35202-7777777-7', fullName: 'Remove Me', fatherName: 'F', dateOfBirth: '1990-01-01', gender: 'male' }, tokens.admin);
     const id = mk.body.data.entry._id;

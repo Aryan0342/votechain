@@ -20,6 +20,9 @@ module.exports = {
   setPortrait: asyncHandler(async (req, res) =>
     sendSuccess(res, { message: 'Photo saved', data: { entry: await registryService.setPortrait(req.params.id, req.body.image) } }),
   ),
+  setPortraitByCnic: asyncHandler(async (req, res) =>
+    sendSuccess(res, { message: 'Photo saved', data: await registryService.setPortraitByCnic(req.body.cnic, req.body.image) }),
+  ),
   clearPortrait: asyncHandler(async (req, res) => {
     await registryService.clearPortrait(req.params.id);
     return sendSuccess(res, { message: 'Photo removed', data: {} });

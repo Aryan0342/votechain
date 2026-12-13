@@ -1,3 +1,4 @@
+import VoterTabs from '../components/VoterTabs';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { readSheet } from 'read-excel-file/browser';
 import { registryApi } from '../api/endpoints';
@@ -271,6 +272,7 @@ export default function VoterListPage() {
 
   return (
     <>
+      <VoterTabs />
       <PageHeader
         title="Voter List"
         subtitle="Only people on this list can create a voter account. The CNIC and the name they enter must match the list."

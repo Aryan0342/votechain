@@ -1961,4 +1961,16 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get concernReopened => 'دستی جائزے کے لیے الیکشن آفس کو بھیج دیا گیا۔';
+
+  @override
+  String get candHistoryTitle => 'آپ کی انتخابی تاریخ';
+
+  @override
+  String get candHistoryContested => 'لڑے گئے انتخابات';
+
+  @override
+  String get candHistoryWon => 'جیتے';
+
+  @override
+  String get candHistoryVotes => 'کل ملنے والے ووٹ';
 }

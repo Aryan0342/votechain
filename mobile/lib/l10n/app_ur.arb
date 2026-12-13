@@ -581,5 +581,9 @@
   "concernProofContract": "عوامی کنٹریکٹ کھولیں",
   "concernProofCode": "رپورٹ کوڈ: {code}",
   "concernNotSatisfied": "میں مطمئن نہیں ہوں",
-  "concernReopened": "دستی جائزے کے لیے الیکشن آفس کو بھیج دیا گیا۔"
+  "concernReopened": "دستی جائزے کے لیے الیکشن آفس کو بھیج دیا گیا۔",
+  "candHistoryTitle": "آپ کی انتخابی تاریخ",
+  "candHistoryContested": "لڑے گئے انتخابات",
+  "candHistoryWon": "جیتے",
+  "candHistoryVotes": "کل ملنے والے ووٹ"
 }

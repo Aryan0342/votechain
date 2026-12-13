@@ -1959,4 +1959,16 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get concernReopened =>
       'Sent to the election office for a manual review.';
+
+  @override
+  String get candHistoryTitle => 'Your election history';
+
+  @override
+  String get candHistoryContested => 'Elections contested';
+
+  @override
+  String get candHistoryWon => 'Won';
+
+  @override
+  String get candHistoryVotes => 'Total votes received';
 }

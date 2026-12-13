@@ -912,5 +912,9 @@
     }
   },
   "concernNotSatisfied": "I am not satisfied",
-  "concernReopened": "Sent to the election office for a manual review."
+  "concernReopened": "Sent to the election office for a manual review.",
+  "candHistoryTitle": "Your election history",
+  "candHistoryContested": "Elections contested",
+  "candHistoryWon": "Won",
+  "candHistoryVotes": "Total votes received"
 }

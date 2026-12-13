@@ -3591,6 +3591,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sent to the election office for a manual review.'**
   String get concernReopened;
+
+  /// No description provided for @candHistoryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your election history'**
+  String get candHistoryTitle;
+
+  /// No description provided for @candHistoryContested.
+  ///
+  /// In en, this message translates to:
+  /// **'Elections contested'**
+  String get candHistoryContested;
+
+  /// No description provided for @candHistoryWon.
+  ///
+  /// In en, this message translates to:
+  /// **'Won'**
+  String get candHistoryWon;
+
+  /// No description provided for @candHistoryVotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Total votes received'**
+  String get candHistoryVotes;
 }
 
 class _AppLocalizationsDelegate

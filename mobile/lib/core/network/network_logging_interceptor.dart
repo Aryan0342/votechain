@@ -107,7 +107,7 @@ abstract final class NetworkDebugLogger {
       '  API_LAN_HOST dart-define: ${EnvConfig.apiLanHost}\n'
       '  API_PORT dart-define: ${EnvConfig.apiPort}\n'
       '  EnvConfig.apiBaseUrl: ${EnvConfig.apiBaseUrl}\n'
-      '  Default backend: https://votechain-production-cca5.up.railway.app\n'
+      '  Default backend: https://votechain-api.up.railway.app\n'
       '  URL override active: ${EnvConfig.hasUrlOverride}',
     );
 
@@ -116,7 +116,7 @@ abstract final class NetworkDebugLogger {
       debugPrint(
         '[VoteChain][Network][Startup][WARNING] '
         'Android is using localhost — requests will not reach your PC. '
-        'Rebuild with --dart-define=API_BASE_URL=https://votechain-production-cca5.up.railway.app '
+        'Rebuild with --dart-define=API_BASE_URL=https://votechain-api.up.railway.app '
         'or remove the localhost override.',
       );
     }

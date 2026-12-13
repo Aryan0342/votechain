@@ -7,8 +7,10 @@ import { Avatar, BrandMark, Button, Icon, IconButton } from './ui';
 const NAV_ITEMS = [
   { to: '/', label: 'Dashboard', icon: 'dashboard', end: true },
   { to: '/voters', label: 'Voters', icon: 'group' },
+  { to: '/voter-list', label: 'Voter List', icon: 'fact_check' },
   { to: '/elections', label: 'Elections', icon: 'how_to_vote' },
   { to: '/candidates', label: 'Candidates', icon: 'person_search' },
+  { to: '/complaints', label: 'Concerns', icon: 'support_agent' },
 ];
 
 function roleLabel(role = '') {

@@ -63,6 +63,27 @@ export const candidateApi = {
   create: (body) => request('/api/v1/candidates', { method: 'POST', body }),
   update: (id, body) => request(`/api/v1/candidates/${id}`, { method: 'PATCH', body }),
   remove: (id) => request(`/api/v1/candidates/${id}`, { method: 'DELETE' }),
+  /** Creates the candidate's login, or sets a new password on it. */
+  saveAccount: (id, body) => request(`/api/v1/candidates/${id}/account`, { method: 'PUT', body }),
+  removeAccount: (id) => request(`/api/v1/candidates/${id}/account`, { method: 'DELETE' }),
+};
+
+/** The voter list new registrations are checked against. */
+export const registryApi = {
+  list: (query) => request('/api/v1/admin/registry', { query }),
+  groups: () => request('/api/v1/admin/registry/groups'),
+  create: (body) => request('/api/v1/admin/registry', { method: 'POST', body }),
+  update: (id, body) => request(`/api/v1/admin/registry/${id}`, { method: 'PATCH', body }),
+  remove: (id) => request(`/api/v1/admin/registry/${id}`, { method: 'DELETE' }),
+  importRows: (rows) => request('/api/v1/admin/registry/import', { method: 'POST', body: { rows } }),
+};
+
+/** Candidate concerns and election audit reports. */
+export const complaintApi = {
+  list: (query) => request('/api/v1/admin/complaints', { query }),
+  respond: (id, body) => request(`/api/v1/admin/complaints/${id}`, { method: 'PATCH', body }),
+  audit: (electionId) => request(`/api/v1/admin/elections/${electionId}/audit`),
+  auditFile: (electionId, extension) => requestBlob(`/api/v1/admin/elections/${electionId}/audit.${extension}`),
 };
 
 export const blockchainApi = {

@@ -1,7 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/localization/locale_controller.dart';
-import '../../../../core/storage/app_preferences.dart';
 import '../../domain/entities/auth_user.dart';
 import '../../domain/failures/auth_failure.dart';
 import '../../domain/repositories/auth_repository.dart';
@@ -15,7 +14,7 @@ import 'auth_providers.dart';
 enum SplashStatus {
   loading,
   navigateLanguage,
-  navigateOnboarding,
+  navigateLanding,
   navigateLogin,
   navigateAuthenticated,
 }
@@ -44,21 +43,17 @@ class SplashController extends StateNotifier<SplashState> {
     this._restoreSession,
     this._sessionController,
     this._localeController,
-    this._preferences,
   ) : super(const SplashState(status: SplashStatus.loading));
 
   final RestoreSessionUseCase _restoreSession;
   final AuthSessionController _sessionController;
   final LocaleController _localeController;
-  final AppPreferences _preferences;
 
   /// Restores the saved language and session, then decides the first screen:
-  /// signed-in voters go straight in; new voters pick a language and see the
-  /// onboarding once; everyone else lands on login.
+  /// signed-in users go straight in; new users pick a language once; everyone
+  /// else starts on the landing page.
   Future<void> initialize() async {
     await _localeController.load();
-    final onboardingSeen = await _preferences.readOnboardingSeen();
-
     final user = await _restoreSession();
 
     if (user != null) {
@@ -72,10 +67,9 @@ class SplashController extends StateNotifier<SplashState> {
 
     if (!_localeController.state.chosen) {
       state = const SplashState(status: SplashStatus.navigateLanguage);
-    } else if (!onboardingSeen) {
-      state = const SplashState(status: SplashStatus.navigateOnboarding);
     } else {
-      state = const SplashState(status: SplashStatus.navigateLogin);
+      // Signed-out voters always start on the landing page.
+      state = const SplashState(status: SplashStatus.navigateLanding);
     }
   }
 }
@@ -86,7 +80,6 @@ final splashControllerProvider =
     ref.watch(restoreSessionUseCaseProvider),
     ref.read(authSessionProvider.notifier),
     ref.read(localeControllerProvider.notifier),
-    ref.read(appPreferencesProvider),
   );
 });
 
@@ -195,6 +188,7 @@ class RegisterState {
     this.phone = '',
     this.password = '',
     this.confirmPassword = '',
+    this.cnic = '',
     this.isSubmitting = false,
     this.errorMessage,
     this.user,
@@ -205,6 +199,7 @@ class RegisterState {
   final String phone;
   final String password;
   final String confirmPassword;
+  final String cnic;
   final bool isSubmitting;
   final String? errorMessage;
   final AuthUser? user;
@@ -215,6 +210,7 @@ class RegisterState {
     String? phone,
     String? password,
     String? confirmPassword,
+    String? cnic,
     bool? isSubmitting,
     String? errorMessage,
     AuthUser? user,
@@ -226,6 +222,7 @@ class RegisterState {
       phone: phone ?? this.phone,
       password: password ?? this.password,
       confirmPassword: confirmPassword ?? this.confirmPassword,
+      cnic: cnic ?? this.cnic,
       isSubmitting: isSubmitting ?? this.isSubmitting,
       errorMessage: clearError ? null : errorMessage ?? this.errorMessage,
       user: user ?? this.user,
@@ -259,6 +256,7 @@ class RegisterController extends StateNotifier<RegisterState> {
       state = state.copyWith(password: v, clearError: true);
   void setConfirmPassword(String v) =>
       state = state.copyWith(confirmPassword: v, clearError: true);
+  void setCnic(String v) => state = state.copyWith(cnic: v, clearError: true);
 
   Future<bool> submit() async {
     final request = RegisterRequest(
@@ -267,6 +265,7 @@ class RegisterController extends StateNotifier<RegisterState> {
       phone: state.phone,
       password: state.password,
       confirmPassword: state.confirmPassword,
+      cnic: state.cnic,
     );
 
     final created = _created;
@@ -276,7 +275,8 @@ class RegisterController extends StateNotifier<RegisterState> {
         created.email == request.email &&
         created.phone == request.phone &&
         created.password == request.password &&
-        created.confirmPassword == request.confirmPassword) {
+        created.confirmPassword == request.confirmPassword &&
+        created.cnic == request.cnic) {
       return true;
     }
 

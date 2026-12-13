@@ -39,31 +39,6 @@ class AppLocalizationsUr extends AppLocalizations {
   String get languageSheetTitle => 'اپنی زبان منتخب کریں';
 
   @override
-  String get onboardingTitle1 => 'موبائل سے محفوظ طریقے سے ووٹ دیں';
-
-  @override
-  String get onboardingBody1 =>
-      'قطار اور سفر کی ضرورت نہیں۔ انتخاب جاری ہو تو آپ جہاں ہوں، وہیں سے ووٹ دے سکتے ہیں۔';
-
-  @override
-  String get onboardingTitle2 => 'ایک بار شناخت کی تصدیق کریں';
-
-  @override
-  String get onboardingBody2 =>
-      'اپنا شناختی کارڈ تیار رکھیں۔ آپ کی شناخت اور چہرے کی ایک بار تصدیق کی جاتی ہے تاکہ آپ کا ووٹ محفوظ رہے۔';
-
-  @override
-  String get onboardingTitle3 =>
-      'ووٹ جمع ہونے کے بعد اسے تبدیل نہیں کیا جا سکتا';
-
-  @override
-  String get onboardingBody3 =>
-      'آپ کا ووٹ بلاک چین پر درج ہوتا ہے۔ آپ کو رسید ملتی ہے جس سے آپ خود اس کی تصدیق کر سکتے ہیں۔';
-
-  @override
-  String get onboardingHaveAccount => 'میرا اکاؤنٹ پہلے سے موجود ہے';
-
-  @override
   String get commonCancel => 'منسوخ کریں';
 
   @override
@@ -1525,4 +1500,416 @@ class AppLocalizationsUr extends AppLocalizations {
   @override
   String get scanLongWait =>
       'معمول سے زیادہ وقت لگ رہا ہے۔ براہِ کرم انتظار کریں…';
+
+  @override
+  String get landingBadge => 'بلاک چین سے محفوظ';
+
+  @override
+  String get landingHeadline => 'آپ کا ووٹ، تصدیق شدہ اور مستقل';
+
+  @override
+  String get landingSubtitle =>
+      'تصدیق شدہ ووٹرز کے لیے محفوظ موبائل ووٹنگ۔ اپنے شناختی کارڈ سے رجسٹر کریں، کہیں سے بھی ووٹ دیں، اور اپنا ووٹ بلاک چین پر خود دیکھ لیں۔';
+
+  @override
+  String get landingCreateAccount => 'اکاؤنٹ بنائیں';
+
+  @override
+  String get landingSignIn => 'سائن اِن کریں';
+
+  @override
+  String get landingTrust1 => 'صرف تصدیق شدہ ووٹرز';
+
+  @override
+  String get landingTrust2 => 'ایک شخص، ایک ووٹ';
+
+  @override
+  String get landingTrust3 => 'عوامی رسید';
+
+  @override
+  String get landingReceiptTitle => 'ووٹ کی تصدیق ہو گئی';
+
+  @override
+  String get landingReceiptSub => 'ایتھیریم سیپولیا پر درج';
+
+  @override
+  String get landingHowTitle => 'یہ کیسے کام کرتا ہے';
+
+  @override
+  String get landingStep1Title => 'اپنے شناختی کارڈ سے رجسٹر کریں';
+
+  @override
+  String get landingStep1Body =>
+      'آپ کا شناختی کارڈ نمبر اور نام سرکاری ووٹر لسٹ سے ملایا جاتا ہے۔';
+
+  @override
+  String get landingStep2Title => 'اپنی شناخت کی تصدیق کریں';
+
+  @override
+  String get landingStep2Body =>
+      'اپنا شناختی کارڈ اسکین کریں اور ایک بار فوری لائیو سیلفی لیں۔';
+
+  @override
+  String get landingStep3Title => 'اپنا ووٹ ڈالیں';
+
+  @override
+  String get landingStep3Body =>
+      'انتخاب جاری ہونے پر اپنا امیدوار چنیں۔ ایک ووٹ، حتمی۔';
+
+  @override
+  String get landingStep4Title => 'بلاک چین پر خود دیکھیں';
+
+  @override
+  String get landingStep4Body =>
+      'آپ کی رسید عوامی ریکارڈ سے جڑی ہوتی ہے، تاکہ کوئی بھی تصدیق کر سکے کہ ووٹ گنا گیا۔';
+
+  @override
+  String get landingWhyTitle => 'اعتماد کے لیے بنایا گیا';
+
+  @override
+  String get landingFeature1Title => 'تصدیق شدہ شناخت';
+
+  @override
+  String get landingFeature1Body =>
+      'شناختی کارڈ اسکین اور لائیو چہرے کی جانچ جعلی اکاؤنٹس کو روکتی ہے۔';
+
+  @override
+  String get landingFeature2Title => 'چھیڑ چھاڑ سے محفوظ ریکارڈ';
+
+  @override
+  String get landingFeature2Body =>
+      'ہر ووٹ ایتھیریم پر لکھا جاتا ہے۔ درج ہونے کے بعد اسے بدلا یا مٹایا نہیں جا سکتا۔';
+
+  @override
+  String get landingFeature3Title => 'خفیہ ووٹ';
+
+  @override
+  String get landingFeature3Body =>
+      'بلاک چین پر صرف گمنام کوڈ جاتے ہیں۔ آپ کا نام اور شناختی کارڈ کبھی نہیں۔';
+
+  @override
+  String get landingFeature4Title => 'اردو اور انگریزی';
+
+  @override
+  String get landingFeature4Body =>
+      'پوری ایپ اس زبان میں استعمال کریں جس میں آپ سہولت محسوس کرتے ہیں۔';
+
+  @override
+  String get landingCandidateTitle => 'کیا آپ امیدوار ہیں؟';
+
+  @override
+  String get landingCandidateBody =>
+      'امیدواروں کو الیکشن آفس کی طرف سے اپنا لاگ اِن ملتا ہے، جس سے وہ اپنا پروفائل سنبھال اور نتائج دیکھ سکتے ہیں۔';
+
+  @override
+  String get landingCandidateSignIn => 'امیدوار سائن اِن';
+
+  @override
+  String get landingFinalTitle => 'ووٹ دینے کے لیے تیار ہیں؟';
+
+  @override
+  String get landingFooter => 'VoteChain · فائنل ایئر پراجیکٹ';
+
+  @override
+  String get registerCnicHelp =>
+      'اپنا شناختی کارڈ نمبر اور نام بالکل ویسا لکھیں جیسا کارڈ پر ہے۔ انہیں ووٹر لسٹ سے ملایا جاتا ہے۔';
+
+  @override
+  String get errNotOnVoterList =>
+      'یہ شناختی کارڈ نمبر ووٹر لسٹ میں موجود نہیں۔ نمبر دوبارہ دیکھیں یا الیکشن آفس سے رابطہ کریں۔';
+
+  @override
+  String get errNameNotOnList =>
+      'اس شناختی کارڈ نمبر کے لیے ووٹر لسٹ میں درج نام سے یہ نام نہیں ملتا۔ اپنا نام بالکل ویسا لکھیں جیسا شناختی کارڈ پر ہے۔';
+
+  @override
+  String get errVoterAlreadyRegistered =>
+      'یہ ووٹر پہلے ہی کسی اور اکاؤنٹ کے ساتھ رجسٹر ہے۔';
+
+  @override
+  String get errCnicNotYours =>
+      'اس کارڈ کا شناختی کارڈ نمبر اس نمبر سے نہیں ملتا جس سے آپ نے رجسٹر کیا تھا۔ اپنا ہی شناختی کارڈ اسکین کریں۔';
+
+  @override
+  String get errCurrentPasswordWrong => 'موجودہ پاس ورڈ درست نہیں۔';
+
+  @override
+  String get errCandidateRemoved =>
+      'آپ کا امیدوار پروفائل ہٹا دیا گیا ہے۔ الیکشن آفس سے رابطہ کریں۔';
+
+  @override
+  String get candTabElections => 'میرے انتخابات';
+
+  @override
+  String get candTabProfile => 'پروفائل';
+
+  @override
+  String get candRole => 'امیدوار';
+
+  @override
+  String candHello(String name) {
+    return 'السلام علیکم، $name';
+  }
+
+  @override
+  String get candNoElectionsTitle => 'آپ ابھی کسی بیلٹ پر نہیں ہیں';
+
+  @override
+  String get candNoElectionsBody =>
+      'جب الیکشن آفس آپ کو کسی انتخاب میں شامل کرے گا تو وہ یہاں نظر آئے گا۔';
+
+  @override
+  String candStarts(String date) {
+    return 'ووٹنگ $date کو شروع ہوگی';
+  }
+
+  @override
+  String candEnds(String date) {
+    return 'ووٹنگ $date کو ختم ہوگی';
+  }
+
+  @override
+  String candEnded(String date) {
+    return 'ووٹنگ $date کو ختم ہوئی';
+  }
+
+  @override
+  String get candResultsLater =>
+      'ووٹنگ ختم ہونے پر آپ کے ووٹ یہاں نظر آئیں گے۔';
+
+  @override
+  String get candStatVotes => 'ووٹ';
+
+  @override
+  String get candStatShare => 'ووٹ کا تناسب';
+
+  @override
+  String get candStatPosition => 'پوزیشن';
+
+  @override
+  String candPositionOf(int rank, int total) {
+    return '$total میں سے $rank';
+  }
+
+  @override
+  String get candWon => 'آپ نے یہ انتخاب جیت لیا';
+
+  @override
+  String candTotalVotes(int count) {
+    return 'کل $count ووٹ ڈالے گئے';
+  }
+
+  @override
+  String get candFullResults => 'مکمل نتائج';
+
+  @override
+  String get candProfileTitle => 'آپ کا پروفائل';
+
+  @override
+  String get candParty => 'جماعت';
+
+  @override
+  String get candSymbol => 'انتخابی نشان';
+
+  @override
+  String get candIndependent => 'آزاد';
+
+  @override
+  String get candManifesto => 'منشور';
+
+  @override
+  String get candManifestoHint => 'ووٹرز کو بتائیں کہ آپ کا مقصد کیا ہے';
+
+  @override
+  String get candManifestoNote =>
+      'تبدیلیاں ان بیلٹس پر نظر آتی ہیں جو ابھی کھلے نہیں۔ ووٹنگ شروع ہونے کے بعد بیلٹ تبدیل نہیں ہوتا۔';
+
+  @override
+  String get candSaved => 'پروفائل محفوظ ہو گیا';
+
+  @override
+  String get candNameNote => 'آپ کا نام، جماعت اور نشان الیکشن آفس طے کرتا ہے۔';
+
+  @override
+  String get candChangePassword => 'پاس ورڈ تبدیل کریں';
+
+  @override
+  String get candCurrentPassword => 'موجودہ پاس ورڈ';
+
+  @override
+  String get candNewPassword => 'نیا پاس ورڈ (کم از کم 8 حروف)';
+
+  @override
+  String get candPasswordChanged => 'پاس ورڈ تبدیل ہو گیا';
+
+  @override
+  String get candLoadError =>
+      'آپ کا پروفائل لوڈ نہیں ہو سکا۔ دوبارہ کوشش کے لیے نیچے کھینچیں۔';
+
+  @override
+  String get actionNotEligible => 'آپ اس انتخاب کے اہل نہیں';
+
+  @override
+  String get ballotNotEligibleTitle => 'آپ اس انتخاب میں ووٹ دینے کے اہل نہیں';
+
+  @override
+  String get ballotNotEligibleBody =>
+      'یہ انتخاب صرف مخصوص ووٹر گروپس کے لیے ہے اور آپ ان میں شامل نہیں۔ آپ امیدواروں کو دیکھ سکتے ہیں اور ووٹنگ ختم ہونے کے بعد نتائج بھی۔';
+
+  @override
+  String get candTabConcerns => 'شکایات';
+
+  @override
+  String get concernsIntro =>
+      'اگر آپ کو انتخاب میں کچھ غلط لگے تو یہاں الیکشن آفس کو بتائیں۔ وہ انتخاب دوبارہ چیک کریں گے اور آپ کو آسان الفاظ میں جواب دیں گے۔';
+
+  @override
+  String get concernsRaise => 'شکایت درج کریں';
+
+  @override
+  String get concernsEmptyTitle => 'کوئی شکایت درج نہیں';
+
+  @override
+  String get concernsEmptyBody =>
+      'اگر آپ کو لگے کہ کچھ ٹھیک نہیں تو اوپر والا بٹن دبائیں۔ جواب یہاں نظر آئے گا۔';
+
+  @override
+  String get concernStatusOpen => 'بھیج دی گئی';
+
+  @override
+  String get concernStatusReview => 'جانچ جاری ہے';
+
+  @override
+  String get concernStatusResolved => 'جواب مل گیا';
+
+  @override
+  String get concernStatusRejected => 'بند';
+
+  @override
+  String get concernAnswerTitle => 'الیکشن آفس کا جواب';
+
+  @override
+  String get concernAuditVerified =>
+      'ہم نے یہ انتخاب دوبارہ چیک کیا: سب کچھ درست ہے۔';
+
+  @override
+  String get concernAuditReview =>
+      'ہم نے یہ انتخاب دوبارہ چیک کیا: کوئی دھاندلی نہیں ملی، کچھ نکات ہیں۔';
+
+  @override
+  String get concernAuditDiscrepancy =>
+      'ہم نے یہ انتخاب دوبارہ چیک کیا: مسئلہ ملا ہے اور اس کی تحقیق ہو رہی ہے۔';
+
+  @override
+  String get concernCatResult => 'ووٹوں کی گنتی غلط لگتی ہے';
+
+  @override
+  String get concernCatIneligible => 'جس کو ووٹ نہیں دینا تھا اس نے ووٹ دیا';
+
+  @override
+  String get concernCatBlocked => 'ووٹرز کو ووٹ دینے سے روکا گیا';
+
+  @override
+  String get concernCatMissing => 'ووٹ غائب ہیں';
+
+  @override
+  String get concernCatOther => 'کچھ اور';
+
+  @override
+  String get concernFormTitle => 'شکایت درج کریں';
+
+  @override
+  String get concernWhichElection => 'کون سا انتخاب؟';
+
+  @override
+  String get concernNoElection => 'کسی ایک انتخاب کے بارے میں نہیں';
+
+  @override
+  String get concernAbout => 'یہ کس بارے میں ہے؟';
+
+  @override
+  String get concernSubject => 'مختصر عنوان';
+
+  @override
+  String get concernDescription => 'بتائیں کیا ہوا';
+
+  @override
+  String get concernSend => 'بھیجیں';
+
+  @override
+  String get concernSent => 'آپ کی شکایت بھیج دی گئی۔ جواب یہاں نظر آئے گا۔';
+
+  @override
+  String get concernTooShort => 'براہِ کرم تھوڑا مزید لکھیں تاکہ ہم سمجھ سکیں۔';
+
+  @override
+  String get candCheckResult => 'میرا نتیجہ چیک کریں';
+
+  @override
+  String get auditTitle => 'نتیجہ چیک کریں';
+
+  @override
+  String get auditVerifiedTitle => 'آپ کا نتیجہ تصدیق شدہ ہے';
+
+  @override
+  String get auditVerifiedBody =>
+      'ہر ووٹ کا حساب ہے اور ایپ عوامی ریکارڈ سے مطابقت رکھتی ہے۔';
+
+  @override
+  String get auditReviewTitle => 'تصدیق شدہ، کچھ نکات کے ساتھ';
+
+  @override
+  String get auditReviewBody =>
+      'کوئی دھاندلی نہیں ملی، لیکن کچھ نکات الیکشن آفس کو دیکھنے ہوں گے۔';
+
+  @override
+  String get auditDiscrepancyTitle => 'کچھ ٹھیک نہیں بیٹھ رہا';
+
+  @override
+  String get auditDiscrepancyBody =>
+      'اس نتیجے پر بھروسا کرنے سے پہلے الیکشن آفس کو تحقیق کرنی ہوگی۔';
+
+  @override
+  String get auditChecksTitle => 'ہم نے کیا چیک کیا';
+
+  @override
+  String get auditVotesCast => 'ووٹ ڈالنے والے';
+
+  @override
+  String get auditEligible => 'ووٹ کے اہل';
+
+  @override
+  String get auditTurnout => 'ٹرن آؤٹ';
+
+  @override
+  String get auditResultTitle => 'ووٹ';
+
+  @override
+  String get auditHowTitle => 'میں اس پر بھروسا کیسے کروں؟';
+
+  @override
+  String get auditHowBody =>
+      'ہر ووٹ ایک عوامی ریکارڈ (بلاک چین) میں بھی محفوظ ہوتا ہے جسے ووٹ چین میں کوئی تبدیل نہیں کر سکتا۔ ہم ایپ کا اس ریکارڈ سے موازنہ کرتے ہیں۔ آپ پوری رپورٹ ڈاؤن لوڈ کر کے خود یا کسی ماہر سے چیک کروا سکتے ہیں۔';
+
+  @override
+  String get auditDownloadPdf => 'PDF رپورٹ ڈاؤن لوڈ کریں';
+
+  @override
+  String get auditDownloadCsv => 'ووٹوں کی فہرست (CSV) ڈاؤن لوڈ کریں';
+
+  @override
+  String get auditOpenPublic => 'عوامی ریکارڈ دیکھیں';
+
+  @override
+  String get auditReportCode => 'رپورٹ کوڈ';
+
+  @override
+  String get auditNotHappy => 'اب بھی مطمئن نہیں؟ شکایت درج کریں';
+
+  @override
+  String get auditDownloadFailed =>
+      'فائل ڈاؤن لوڈ نہیں ہو سکی۔ دوبارہ کوشش کریں۔';
+
+  @override
+  String get auditLoadError => 'چیک لوڈ نہیں ہو سکا۔ دوبارہ کوشش کریں۔';
 }

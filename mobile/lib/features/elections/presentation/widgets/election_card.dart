@@ -142,6 +142,11 @@ class ElectionCard extends StatelessWidget {
           ),
           onPressed: null,
         );
+      case ElectionAction.notEligible:
+        return VoteChainSecondaryButton(
+          label: context.l10n.actionNotEligible,
+          onPressed: null,
+        );
       case ElectionAction.viewResults:
         return VoteChainSecondaryButton(
           label: context.l10n.actionViewResults,

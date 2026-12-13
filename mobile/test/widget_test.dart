@@ -8,22 +8,15 @@ import 'package:votechain_mobile/features/authentication/presentation/providers/
 
 /// In-memory stand-in for the secure storage used on a real phone.
 class _FakePreferences extends AppPreferences {
-  _FakePreferences({this.language, this.onboardingSeen = false});
+  _FakePreferences({this.language});
 
   String? language;
-  bool onboardingSeen;
 
   @override
   Future<String?> readLanguageCode() async => language;
 
   @override
   Future<void> saveLanguageCode(String code) async => language = code;
-
-  @override
-  Future<bool> readOnboardingSeen() async => onboardingSeen;
-
-  @override
-  Future<void> saveOnboardingSeen() async => onboardingSeen = true;
 }
 
 Future<void> _launch(WidgetTester tester, _FakePreferences preferences) async {
@@ -66,7 +59,7 @@ void main() {
     await _finishSplash(tester);
   });
 
-  testWidgets('new voter: language, then onboarding, then login',
+  testWidgets('new voter: language, then the landing page, then login',
       (tester) async {
     final preferences = _FakePreferences();
     await _launch(tester, preferences);
@@ -82,47 +75,34 @@ void main() {
     await _settle(tester);
 
     expect(preferences.language, 'en');
-    expect(find.text('Vote safely from your phone'), findsOneWidget);
+    expect(find.text('Your vote, verified and permanent'), findsOneWidget);
+    expect(find.text('Create account'), findsWidgets);
 
-    await tester.tap(find.text('Next'));
-    await _settle(tester);
-    expect(find.text('Verify once. Vote with confidence.'), findsOneWidget);
-
-    await tester.tap(find.text('Next'));
-    await _settle(tester);
-    expect(find.text('Once cast, your vote is final'), findsOneWidget);
-    expect(find.text('Get started'), findsOneWidget);
-    expect(find.text('I already have an account'), findsOneWidget);
-
-    await tester.tap(find.text('I already have an account'));
+    await tester.tap(find.text('Sign in').first);
     await _settle(tester);
 
-    expect(preferences.onboardingSeen, isTrue);
     expect(find.text('Welcome back'), findsOneWidget);
   });
 
-  testWidgets('skip leaves the onboarding for login', (tester) async {
-    final preferences = _FakePreferences(language: 'en');
-    await _launch(tester, preferences);
+  testWidgets('Create account on the landing page opens registration',
+      (tester) async {
+    await _launch(tester, _FakePreferences(language: 'en'));
     await _finishSplash(tester);
 
-    expect(find.text('Vote safely from your phone'), findsOneWidget);
+    expect(find.text('Your vote, verified and permanent'), findsOneWidget);
 
-    await tester.tap(find.text('Skip'));
+    await tester.tap(find.text('Create account').first);
     await _settle(tester);
 
-    expect(preferences.onboardingSeen, isTrue);
-    expect(find.text('Welcome back'), findsOneWidget);
+    expect(find.text('CNIC Number'), findsOneWidget);
   });
 
-  testWidgets('returning voter goes straight to login', (tester) async {
-    await _launch(
-      tester,
-      _FakePreferences(language: 'en', onboardingSeen: true),
-    );
+  testWidgets('a returning visitor also starts on the landing page',
+      (tester) async {
+    await _launch(tester, _FakePreferences(language: 'en'));
     await _finishSplash(tester);
 
-    expect(find.text('Welcome back'), findsOneWidget);
+    expect(find.text('Your vote, verified and permanent'), findsOneWidget);
     expect(find.text('Choose your language'), findsNothing);
   });
 
@@ -130,9 +110,9 @@ void main() {
     await _launch(tester, _FakePreferences(language: 'ur'));
     await _finishSplash(tester);
 
-    expect(find.text('موبائل سے محفوظ طریقے سے ووٹ دیں'), findsOneWidget);
+    expect(find.text('آپ کا ووٹ، تصدیق شدہ اور مستقل'), findsOneWidget);
 
-    final context = tester.element(find.text('موبائل سے محفوظ طریقے سے ووٹ دیں'));
+    final context = tester.element(find.text('آپ کا ووٹ، تصدیق شدہ اور مستقل'));
     expect(Directionality.of(context), TextDirection.rtl);
   });
 }

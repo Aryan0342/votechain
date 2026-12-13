@@ -5,7 +5,6 @@ import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../core/localization/locale_controller.dart';
-import '../../../../core/storage/app_preferences.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../shared/widgets/votechain_background.dart';
 import '../../../../shared/widgets/votechain_fill_scroll.dart';
@@ -46,9 +45,7 @@ class _LanguageSelectionPageState extends ConsumerState<LanguageSelectionPage> {
     await ref.read(localeControllerProvider.notifier).confirm(locale);
     if (!mounted) return;
 
-    final seen = await ref.read(appPreferencesProvider).readOnboardingSeen();
-    if (!mounted) return;
-    context.go(seen ? AuthRoutes.login : AuthRoutes.onboarding);
+    context.go(AuthRoutes.landing);
   }
 
   @override

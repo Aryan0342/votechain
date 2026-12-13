@@ -2,6 +2,7 @@ const crypto = require('crypto');
 const voteRepository = require('../repositories/voteRepository');
 const electionRepository = require('../repositories/electionRepository');
 const authRepository = require('../repositories/authRepository');
+const registryService = require('./registryService');
 const adminRepository = require('../repositories/adminRepository');
 const mongoose = require('mongoose');
 const blockchainService = require('./blockchainService');
@@ -61,6 +62,16 @@ class VoteService {
 
     if (!candidate) {
       throw new AppError('Candidate not found', 404);
+    }
+
+    // Elections limited to some voter-list groups: the voter must be in one.
+    if (
+      !registryService.isEligible(
+        election.eligibleGroups,
+        await registryService.groupsOfEntry(voter.registryId),
+      )
+    ) {
+      throw new AppError('You are not eligible to vote in this election', 403);
     }
 
     if (await voteRepository.findByElectionAndVoter(electionId, voterId)) {
@@ -247,9 +258,34 @@ class VoteService {
             inDatabase,
             missing: onChain - inDatabase,
           });
+        } else if (onChain > 0) {
+          // Same total, but a vote may have been swapped for another candidate
+          // (deleted, then cast again: the blockchain refuses the second one).
+          const perCandidate = new Map(
+            (await voteRepository.countByCandidate(election._id)).map((row) => [String(row._id), row.count]),
+          );
+          const tallies = await blockchainService.getTallies(
+            String(election._id),
+            election.candidates.map((candidate) => String(candidate._id)),
+          );
+          const missing = election.candidates.reduce((sum, candidate) => {
+            const id = String(candidate._id);
+            return sum + Math.max(0, (tallies.byCandidate[id] ?? 0) - (perCandidate.get(id) || 0));
+          }, 0);
+
+          if (tallies.exists && missing > 0) {
+            issues.push({
+              electionId: String(election._id),
+              title: election.title,
+              onChain,
+              inDatabase,
+              missing,
+            });
+          }
         }
       } catch (error) {
         // One unreadable election must not hide the others; it is checked again next time.
+        console.error(`[Integrity] Could not check "${election.title}": ${error.shortMessage || error.message}`);
       }
     }
 

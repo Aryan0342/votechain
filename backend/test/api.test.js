@@ -1,0 +1,687 @@
+/**
+ * End-to-end API tests. Needs a throw-away MongoDB:
+ *
+ *   TEST_MONGODB_URI=mongodb://127.0.0.1:27099/votechain_test npm test
+ *
+ * The database is EMPTIED at the start, so never point this at real data.
+ * Blockchain and backup are switched off here (votes stay off-chain).
+ */
+const { test, before, after, describe } = require('node:test');
+const assert = require('node:assert/strict');
+const http = require('node:http');
+
+const uri = process.env.TEST_MONGODB_URI;
+if (!uri) {
+  console.log('TEST_MONGODB_URI is not set: skipping API tests.');
+  process.exit(0);
+}
+if (!/test|e2e/i.test(uri)) throw new Error('Refusing to run tests on a database whose name does not contain "test"');
+
+Object.assign(process.env, {
+  NODE_ENV: 'production',
+  MONGODB_URI: uri,
+  JWT_SECRET: 'test-secret',
+  JWT_REFRESH_SECRET: 'test-secret-2',
+  BCRYPT_SALT_ROUNDS: '4',
+  BLOCKCHAIN_RPC_URL: '',
+  RELAYER_PRIVATE_KEY: '',
+  VOTING_CONTRACT_ADDRESS: '',
+  BACKUP_MONGODB_URI: '',
+});
+
+const mongoose = require('mongoose');
+const app = require('../src/app');
+const { User } = require('../src/models/User');
+const { Election } = require('../src/models/Election');
+const { Vote } = require('../src/models/Vote');
+const { hashPassword } = require('../src/utils/password');
+
+let server;
+let base;
+const HOUR = 3600 * 1000;
+const NO_ID = '64b64b64b64b64b64b64b64b';
+
+async function call(method, url, body, token) {
+  const response = await fetch(`${base}/api/v1${url}`, {
+    method,
+    headers: { 'content-type': 'application/json', ...(token ? { authorization: `Bearer ${token}` } : {}) },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  return { status: response.status, body: await response.json().catch(() => ({})) };
+}
+
+async function upload(token) {
+  const form = new FormData();
+  for (const name of ['cnicFront', 'cnicBack', 'selfie']) {
+    form.append(name, new Blob([Buffer.from('/9j/4AAQSkZJRgABAQ', 'base64')], { type: 'image/jpeg' }), `${name}.jpg`);
+  }
+  const response = await fetch(`${base}/api/v1/verification/documents`, {
+    method: 'POST',
+    headers: { authorization: `Bearer ${token}` },
+    body: form,
+  });
+  return response.status;
+}
+
+const tokens = {};
+const ids = {};
+
+/** Registers, uploads the documents and submits verification for a listed voter. */
+async function onboard(key, { cnic, name, email }) {
+  const reg = await call('POST', '/auth/register', {
+    fullName: name,
+    email,
+    phoneNumber: '03001234567',
+    password: 'Password1',
+    cnic,
+  });
+  assert.equal(reg.status, 201, JSON.stringify(reg.body));
+  const login = await call('POST', '/auth/login', { email, password: 'Password1' });
+  tokens[key] = login.body.data.token;
+  assert.equal(await upload(tokens[key]), 200);
+  return call('POST', '/verification/submit', { cnicNumber: cnic, cnicFrontImageUrl: 'x', cnicBackImageUrl: 'y' }, tokens[key]);
+}
+
+before(async () => {
+  await mongoose.connect(uri);
+  await mongoose.connection.dropDatabase();
+  await User.create({
+    fullName: 'Admin',
+    email: 'admin@test.com',
+    password: await hashPassword('Admin12345'),
+    phoneNumber: '03000000000',
+    role: 'super_admin',
+    approvalStatus: 'approved',
+    verificationStatus: 'verified',
+  });
+  server = http.createServer(app).listen(0);
+  base = `http://127.0.0.1:${server.address().port}`;
+  tokens.admin = (await call('POST', '/auth/login', { email: 'admin@test.com', password: 'Admin12345' })).body.data.token;
+});
+
+after(async () => {
+  server.close();
+  await mongoose.disconnect();
+});
+
+describe('health and auth basics', () => {
+  test('health is up', async () => {
+    assert.equal((await call('GET', '/health')).status, 200);
+  });
+  test('unknown route is 404', async () => {
+    assert.equal((await call('GET', '/nope')).status, 404);
+  });
+  test('protected routes need a token', async () => {
+    assert.equal((await call('GET', '/elections')).status, 401);
+    assert.equal((await call('GET', '/auth/me')).status, 401);
+    assert.equal((await call('GET', '/auth/me', undefined, 'garbage')).status, 401);
+  });
+  test('wrong password and unknown email are refused', async () => {
+    assert.equal((await call('POST', '/auth/login', { email: 'admin@test.com', password: 'bad' })).status, 401);
+    assert.equal((await call('POST', '/auth/login', { email: 'nobody@test.com', password: 'Password1' })).status, 401);
+  });
+  test('login validation', async () => {
+    assert.equal((await call('POST', '/auth/login', { email: 'not-an-email', password: 'x' })).status, 422);
+    assert.equal((await call('POST', '/auth/login', {})).status, 422);
+  });
+});
+
+describe('voter list (registry)', () => {
+  test('only admins can use it', async () => {
+    assert.equal((await call('GET', '/admin/registry')).status, 401);
+  });
+
+  test('import adds, skips duplicates, reports bad rows, merges groups', async () => {
+    const first = await call(
+      'POST',
+      '/admin/registry/import',
+      {
+        rows: [
+          { cnic: '3520211111111', fullName: 'Ali Raza Khan', fatherName: 'Raza Khan', dateOfBirth: '15 March 1998', gender: 'Male', groups: 'Student Council; Bar Association' },
+          { cnic: '35202-2222222-2', fullName: 'Sara Ahmed', groups: 'Union Council 12' },
+          { cnic: '35202-3333333-3', fullName: 'Bilal Hassan' },
+          { cnic: '35202-4444444-4', fullName: 'Hina Malik', groups: ['Student Council'] },
+          { cnic: 'bad', fullName: 'Nope' },
+          { cnic: '35202-5555555-5', fullName: '' },
+          { cnic: '35202-1111111-1', fullName: 'Ali Raza Khan' },
+        ],
+      },
+      tokens.admin,
+    );
+    assert.equal(first.status, 200);
+    assert.equal(first.body.data.added, 4);
+    assert.equal(first.body.data.invalid.length, 3);
+
+    const again = await call('POST', '/admin/registry/import', { rows: [{ cnic: '35202-3333333-3', fullName: 'Bilal Hassan', groups: 'Student Council' }] }, tokens.admin);
+    assert.equal(again.body.data.added, 0);
+    assert.equal(again.body.data.updated, 1);
+
+    const noop = await call('POST', '/admin/registry/import', { rows: [{ cnic: '35202-3333333-3', fullName: 'Bilal Hassan', groups: 'Student Council' }] }, tokens.admin);
+    assert.equal(noop.body.data.updated, 0);
+    assert.equal(noop.body.data.skipped, 1);
+  });
+
+  test('import rejects empty and oversized input', async () => {
+    assert.equal((await call('POST', '/admin/registry/import', { rows: [] }, tokens.admin)).status, 422);
+    assert.equal((await call('POST', '/admin/registry/import', {}, tokens.admin)).status, 422);
+    const many = Array.from({ length: 5001 }, (_, i) => ({ cnic: `35202-${String(i).padStart(7, '0')}-1`, fullName: 'X Y' }));
+    assert.equal((await call('POST', '/admin/registry/import', { rows: many }, tokens.admin)).status, 422);
+  });
+
+  test('list, search, group filter, group names', async () => {
+    const all = await call('GET', '/admin/registry', undefined, tokens.admin);
+    assert.equal(all.body.data.totalAll, 4);
+    const search = await call('GET', '/admin/registry?search=sara', undefined, tokens.admin);
+    assert.equal(search.body.data.total, 1);
+    const grp = await call('GET', '/admin/registry?group=Student%20Council', undefined, tokens.admin);
+    assert.equal(grp.body.data.total, 3);
+    const names = await call('GET', '/admin/registry/groups', undefined, tokens.admin);
+    assert.deepEqual(names.body.data.groups, ['Bar Association', 'Student Council', 'Union Council 12']);
+  });
+
+  test('add, edit, delete one entry', async () => {
+    const created = await call('POST', '/admin/registry', { cnic: '35202-9999999-9', fullName: 'Temp Person' }, tokens.admin);
+    assert.equal(created.status, 201);
+    const id = created.body.data.entry._id;
+    assert.equal((await call('POST', '/admin/registry', { cnic: '35202-9999999-9', fullName: 'Temp Person' }, tokens.admin)).status, 409);
+    assert.equal((await call('POST', '/admin/registry', { cnic: '123', fullName: 'Bad' }, tokens.admin)).status, 422);
+    const edited = await call('PATCH', `/admin/registry/${id}`, { fullName: 'Temp Person Two', groups: 'G1' }, tokens.admin);
+    assert.equal(edited.status, 200);
+    assert.equal(edited.body.data.entry.fullName, 'Temp Person Two');
+    assert.equal((await call('PATCH', '/admin/registry/not-an-id', {}, tokens.admin)).status, 422);
+    assert.equal((await call('DELETE', `/admin/registry/${id}`, undefined, tokens.admin)).status, 200);
+    assert.equal((await call('DELETE', `/admin/registry/${id}`, undefined, tokens.admin)).status, 404);
+  });
+});
+
+describe('registration against the voter list', () => {
+  const common = { phoneNumber: '03001234567', password: 'Password1' };
+
+  test('CNIC not on the list is refused', async () => {
+    const r = await call('POST', '/auth/register', { ...common, fullName: 'Ghost Person', email: 'ghost@test.com', cnic: '35202-0000000-0' });
+    assert.equal(r.status, 403);
+    assert.match(r.body.message, /not on the voter list/);
+  });
+  test('wrong name for a listed CNIC is refused', async () => {
+    const r = await call('POST', '/auth/register', { ...common, fullName: 'Someone Else', email: 'else@test.com', cnic: '35202-1111111-1' });
+    assert.equal(r.status, 403);
+    assert.match(r.body.message, /name does not match/);
+  });
+  test('CNIC is mandatory and must be well formed', async () => {
+    assert.equal((await call('POST', '/auth/register', { ...common, fullName: 'Ali Raza', email: 'a@test.com' })).status, 422);
+    assert.equal((await call('POST', '/auth/register', { ...common, fullName: 'Ali Raza', email: 'a@test.com', cnic: '12345' })).status, 422);
+  });
+  test('field validation', async () => {
+    const good = { ...common, fullName: 'Ali Raza', email: 'a@test.com', cnic: '35202-1111111-1' };
+    assert.equal((await call('POST', '/auth/register', { ...good, password: 'short' })).status, 422);
+    assert.equal((await call('POST', '/auth/register', { ...good, email: 'nope' })).status, 422);
+    assert.equal((await call('POST', '/auth/register', { ...good, phoneNumber: 'abc' })).status, 422);
+    assert.equal((await call('POST', '/auth/register', { ...good, fullName: '' })).status, 422);
+  });
+  test('a partial name (first + last) and a one-letter typo are accepted', async () => {
+    const r = await onboard('ali', { cnic: '35202-1111111-1', name: 'Ali Raza', email: 'ali@test.com' });
+    assert.equal(r.status, 201, JSON.stringify(r.body));
+    const s = await onboard('sara', { cnic: '35202-2222222-2', name: 'Sarah Ahmed', email: 'sara@test.com' });
+    assert.equal(s.status, 201, JSON.stringify(s.body));
+  });
+  test('the same person cannot register twice, nor reuse an email', async () => {
+    const dup = await call('POST', '/auth/register', { ...common, fullName: 'Ali Raza Khan', email: 'ali2@test.com', cnic: '35202-1111111-1' });
+    assert.equal(dup.status, 409);
+    const mail = await call('POST', '/auth/register', { ...common, fullName: 'Bilal Hassan', email: 'ali@test.com', cnic: '35202-3333333-3' });
+    assert.equal(mail.status, 409);
+  });
+  test('registered entries show as taken, and cannot be deleted', async () => {
+    const claimed = await call('GET', '/admin/registry?claimed=yes', undefined, tokens.admin);
+    assert.equal(claimed.body.data.total, 2);
+    const entry = claimed.body.data.items[0];
+    assert.equal((await call('DELETE', `/admin/registry/${entry._id}`, undefined, tokens.admin)).status, 409);
+  });
+  test('verification: own CNIC is auto-approved, someone else CNIC is refused', async () => {
+    const me = await call('GET', '/auth/me', undefined, tokens.ali);
+    assert.equal(me.body.data.user.approvalStatus, 'approved');
+    assert.equal(me.body.data.user.verificationStatus, 'verified');
+
+    // Bilal registers but scans Hina's card.
+    await call('POST', '/auth/register', { ...common, fullName: 'Bilal Hassan', email: 'bilal@test.com', cnic: '35202-3333333-3' });
+    tokens.bilal = (await call('POST', '/auth/login', { email: 'bilal@test.com', password: 'Password1' })).body.data.token;
+    await upload(tokens.bilal);
+    const wrong = await call('POST', '/verification/submit', { cnicNumber: '35202-4444444-4', cnicFrontImageUrl: 'x', cnicBackImageUrl: 'y' }, tokens.bilal);
+    assert.equal(wrong.status, 422);
+    const right = await call('POST', '/verification/submit', { cnicNumber: '35202-3333333-3', cnicFrontImageUrl: 'x', cnicBackImageUrl: 'y' }, tokens.bilal);
+    assert.equal(right.status, 201);
+    assert.equal(await upload(tokens.bilal), 409, 'documents are locked after submission');
+  });
+  test('a voter who has not uploaded the CNIC images cannot submit', async () => {
+    await call('POST', '/admin/registry', { cnic: '35202-6666666-6', fullName: 'Zed Zaman' }, tokens.admin);
+    await call('POST', '/auth/register', { ...common, fullName: 'Zed Zaman', email: 'zed@test.com', cnic: '35202-6666666-6' });
+    const t = (await call('POST', '/auth/login', { email: 'zed@test.com', password: 'Password1' })).body.data.token;
+    const r = await call('POST', '/verification/submit', { cnicNumber: '35202-6666666-6', cnicFrontImageUrl: 'x', cnicBackImageUrl: 'y' }, t);
+    assert.equal(r.status, 422);
+    const me = await call('GET', '/auth/me', undefined, t);
+    assert.equal(me.body.data.user.verificationStatus, 'not_started');
+    tokens.zed = t;
+  });
+});
+
+describe('admin voter management', () => {
+  test('voters list excludes admins and candidates, supports filters', async () => {
+    const r = await call('GET', '/admin/voters?limit=50', undefined, tokens.admin);
+    assert.equal(r.status, 200);
+    assert.ok(r.body.data.items.every((u) => u.role === 'voter'));
+    const approved = await call('GET', '/admin/voters?approvalStatus=approved', undefined, tokens.admin);
+    assert.ok(approved.body.data.items.length >= 3);
+    assert.equal((await call('GET', '/admin/voters?approvalStatus=bogus', undefined, tokens.admin)).status, 422);
+  });
+  test('voters cannot use admin routes', async () => {
+    assert.equal((await call('GET', '/admin/voters', undefined, tokens.ali)).status, 403);
+    assert.equal((await call('GET', '/admin/registry', undefined, tokens.ali)).status, 403);
+    assert.equal((await call('POST', '/elections', {}, tokens.ali)).status, 403);
+    assert.equal((await call('GET', '/candidates', undefined, tokens.ali)).status, 403);
+  });
+  test('admin can reject and reset a voter', async () => {
+    const list = await call('GET', '/admin/voters?search=zed', undefined, tokens.admin);
+    const id = list.body.data.items[0]._id;
+    assert.equal((await call('GET', `/admin/voters/${id}`, undefined, tokens.admin)).status, 200);
+    const rejected = await call('PATCH', `/admin/voters/${id}/status`, { status: 'rejected', reason: 'Blurry photo' }, tokens.admin);
+    assert.equal(rejected.status, 200);
+    const reset = await call('PATCH', `/admin/voters/${id}/status`, { status: 'not_started' }, tokens.admin);
+    assert.equal(reset.status, 200);
+    assert.equal((await call('GET', '/admin/stats', undefined, tokens.admin)).status, 200);
+  });
+  test('an unapproved voter cannot vote', async () => {
+    const now = Date.now();
+    const e = (await call('POST', '/elections', { title: 'Gate check', startDate: new Date(now - HOUR).toISOString(), endDate: new Date(now + HOUR).toISOString() }, tokens.admin)).body.data.election;
+    for (const n of ['G One', 'G Two']) await call('POST', `/elections/${e._id}/candidates`, { name: n }, tokens.admin);
+    await call('PATCH', `/elections/${e._id}/status`, { status: 'published' }, tokens.admin);
+    const full = (await call('GET', `/elections/${e._id}`, undefined, tokens.zed)).body.data.election;
+    const r = await call('POST', `/elections/${e._id}/votes`, { candidateId: full.candidates[0]._id }, tokens.zed);
+    assert.equal(r.status, 403);
+  });
+});
+
+describe('elections, groups and voting', () => {
+  const now = Date.now();
+  const make = async (title, extra = {}) => {
+    const created = await call('POST', '/elections', { title, startDate: new Date(now - HOUR).toISOString(), endDate: new Date(now + 24 * HOUR).toISOString(), ...extra }, tokens.admin);
+    assert.equal(created.status, 201, JSON.stringify(created.body));
+    const e = created.body.data.election;
+    for (const n of [`${title} A`, `${title} B`, `${title} C`]) {
+      assert.equal((await call('POST', `/elections/${e._id}/candidates`, { name: n, party: 'P' }, tokens.admin)).status, 201);
+    }
+    return e;
+  };
+  const publish = (e) => call('PATCH', `/elections/${e._id}/status`, { status: 'published' }, tokens.admin);
+  const fetchFull = async (e, token = tokens.ali) => (await call('GET', `/elections/${e._id}`, undefined, token)).body.data.election;
+
+  test('election validation', async () => {
+    assert.equal((await call('POST', '/elections', { title: '', startDate: 'x', endDate: 'y' }, tokens.admin)).status, 422);
+    const bad = await call('POST', '/elections', { title: 'T', startDate: new Date(now + HOUR).toISOString(), endDate: new Date(now).toISOString() }, tokens.admin);
+    assert.equal(bad.status, 422);
+  });
+
+  test('needs two candidates to publish; draft is hidden from voters', async () => {
+    const e = (await call('POST', '/elections', { title: 'Draft only', startDate: new Date(now - HOUR).toISOString(), endDate: new Date(now + HOUR).toISOString() }, tokens.admin)).body.data.election;
+    assert.equal((await publish(e)).status, 409);
+    const list = await call('GET', '/elections', undefined, tokens.ali);
+    assert.ok(!list.body.data.elections.some((x) => x._id === e._id));
+    assert.equal((await call('GET', `/elections/${e._id}`, undefined, tokens.ali)).status, 404);
+    assert.equal((await call('DELETE', `/elections/${e._id}`, undefined, tokens.admin)).status, 200);
+  });
+
+  test('duplicate candidate names are refused', async () => {
+    const e = await make('Dupes');
+    assert.equal((await call('POST', `/elections/${e._id}/candidates`, { name: 'dupes a' }, tokens.admin)).status, 409);
+  });
+
+  test('open election: vote once, never twice, receipt works', async () => {
+    const e = await make('Open');
+    assert.equal((await publish(e)).status, 200);
+    const full = await fetchFull(e);
+    assert.equal(full.eligible, true);
+    assert.equal(full.hasVoted, false);
+    assert.equal((await call('POST', `/elections/${e._id}/votes`, { candidateId: NO_ID }, tokens.ali)).status, 404);
+    assert.equal((await call('POST', `/elections/${e._id}/votes`, { candidateId: 'nope' }, tokens.ali)).status, 422);
+    const vote = await call('POST', `/elections/${e._id}/votes`, { candidateId: full.candidates[0]._id }, tokens.ali);
+    assert.equal(vote.status, 201, JSON.stringify(vote.body));
+    const twice = await call('POST', `/elections/${e._id}/votes`, { candidateId: full.candidates[1]._id }, tokens.ali);
+    assert.equal(twice.status, 409);
+    assert.equal((await call('GET', `/elections/${e._id}/votes/me`, undefined, tokens.ali)).status, 200);
+    assert.equal((await call('GET', `/elections/${e._id}/votes/me`, undefined, tokens.sara)).status, 404);
+    assert.equal((await fetchFull(e)).hasVoted, true);
+    // Voters cannot see counts while voting is open; admins can.
+    assert.equal((await call('GET', `/elections/${e._id}/results`, undefined, tokens.ali)).status, 403);
+    const adminResults = await call('GET', `/elections/${e._id}/results`, undefined, tokens.admin);
+    assert.equal(adminResults.status, 200);
+    assert.equal(adminResults.body.data.results.totalVotes, 1);
+    ids.openElection = e._id;
+    ids.openCandidate = full.candidates[0]._id;
+  });
+
+  test('group election: only the right group votes', async () => {
+    const e = await make('Council', { eligibleGroups: ['student council'] });
+    assert.deepEqual(e.eligibleGroups, ['student council']);
+    await publish(e);
+    const aliView = await fetchFull(e, tokens.ali);
+    const saraView = await fetchFull(e, tokens.sara);
+    assert.equal(aliView.eligible, true);
+    assert.equal(saraView.eligible, false);
+    const denied = await call('POST', `/elections/${e._id}/votes`, { candidateId: saraView.candidates[0]._id }, tokens.sara);
+    assert.equal(denied.status, 403);
+    assert.match(denied.body.message, /not eligible/);
+    assert.equal((await call('POST', `/elections/${e._id}/votes`, { candidateId: aliView.candidates[0]._id }, tokens.ali)).status, 201);
+  });
+
+  test('a voter in several groups can vote in any of them', async () => {
+    const e = await make('Bar', { eligibleGroups: ['Bar Association'] });
+    await publish(e);
+    const v = await fetchFull(e, tokens.ali);
+    assert.equal(v.eligible, true);
+    assert.equal((await call('POST', `/elections/${e._id}/votes`, { candidateId: v.candidates[1]._id }, tokens.ali)).status, 201);
+  });
+
+  test('a voter outside the listed groups is not eligible', async () => {
+    const e = await make('Other group', { eligibleGroups: ['Nobody Group'] });
+    await publish(e);
+    assert.equal((await fetchFull(e, tokens.bilal)).eligible, false);
+  });
+
+  test('eligibility is frozen after publishing, editable in draft', async () => {
+    const draft = await make('Draft groups');
+    const ok = await call('PATCH', `/elections/${draft._id}`, { eligibleGroups: ['Union Council 12'] }, tokens.admin);
+    assert.equal(ok.status, 200);
+    assert.deepEqual(ok.body.data.election.eligibleGroups, ['Union Council 12']);
+    await publish(draft);
+    assert.equal((await call('PATCH', `/elections/${draft._id}`, { eligibleGroups: [] }, tokens.admin)).status, 409);
+    const same = await call('PATCH', `/elections/${draft._id}`, { eligibleGroups: ['Union Council 12'], title: 'Draft groups renamed' }, tokens.admin);
+    assert.equal(same.status, 200);
+  });
+
+  test('candidates cannot be changed once voting started', async () => {
+    assert.equal((await call('POST', `/elections/${ids.openElection}/candidates`, { name: 'Late Entry' }, tokens.admin)).status, 409);
+    assert.equal((await call('DELETE', `/elections/${ids.openElection}/candidates/${ids.openCandidate}`, undefined, tokens.admin)).status, 409);
+    assert.equal((await call('DELETE', `/elections/${ids.openElection}`, undefined, tokens.admin)).status, 409);
+  });
+
+  test('results appear after the election ends, with a valid ledger', async () => {
+    const e = await make('Ending');
+    await publish(e);
+    const v = await fetchFull(e);
+    await call('POST', `/elections/${e._id}/votes`, { candidateId: v.candidates[0]._id }, tokens.ali);
+    await call('POST', `/elections/${e._id}/votes`, { candidateId: v.candidates[0]._id }, tokens.sara);
+    await call('POST', `/elections/${e._id}/votes`, { candidateId: v.candidates[1]._id }, tokens.bilal);
+
+    await Election.updateOne({ _id: e._id }, { endDate: new Date(Date.now() - 1000), startDate: new Date(Date.now() - 2 * HOUR) });
+    const late = await call('POST', `/elections/${e._id}/votes`, { candidateId: v.candidates[2]._id }, tokens.zed);
+    assert.ok([403, 409].includes(late.status));
+
+    const results = await call('GET', `/elections/${e._id}/results`, undefined, tokens.ali);
+    assert.equal(results.status, 200);
+    assert.equal(results.body.data.results.totalVotes, 3);
+    assert.equal(results.body.data.results.candidates[0].votes, 2);
+    assert.equal(results.body.data.results.candidates[0].percentage, 66.7);
+    const admin = await call('GET', `/elections/${e._id}/results`, undefined, tokens.admin);
+    assert.equal(admin.body.data.results.ledger.valid, true);
+  });
+});
+
+describe('candidate accounts', () => {
+  test('admin creates a login; duplicates and weak passwords are refused', async () => {
+    const created = await call('POST', '/candidates', { name: 'Ending A', party: 'P', symbol: 'Balla', manifesto: 'Roads' }, tokens.admin);
+    const hamza = created.body.data.candidate;
+    ids.hamza = hamza._id;
+    assert.equal((await call('PUT', `/candidates/${hamza._id}/account`, { email: 'hamza@test.com', password: 'short' }, tokens.admin)).status, 422);
+    assert.equal((await call('PUT', `/candidates/${hamza._id}/account`, { email: 'nope', password: 'Cand12345' }, tokens.admin)).status, 422);
+    assert.equal((await call('PUT', `/candidates/${hamza._id}/account`, { email: 'ali@test.com', password: 'Cand12345' }, tokens.admin)).status, 409);
+    assert.equal((await call('PUT', `/candidates/${hamza._id}/account`, { email: 'hamza@test.com', password: 'Cand12345' }, tokens.admin)).status, 201);
+    assert.equal((await call('PUT', `/candidates/${hamza._id}/account`, { email: 'hamza@test.com', password: 'Cand12346' }, tokens.admin)).status, 200);
+    const list = await call('GET', '/candidates', undefined, tokens.admin);
+    assert.equal(list.body.data.candidates.find((c) => c._id === hamza._id).account.email, 'hamza@test.com');
+  });
+
+  test('candidate signs in, sees the ended election with rank and votes', async () => {
+    const login = await call('POST', '/auth/login', { email: 'hamza@test.com', password: 'Cand12346' });
+    assert.equal(login.status, 200);
+    assert.equal(login.body.data.user.role, 'candidate');
+    tokens.hamza = login.body.data.token;
+    assert.equal((await call('POST', '/auth/login', { email: 'hamza@test.com', password: 'Cand12345' })).status, 401, 'old password no longer works');
+
+    const me = await call('GET', '/candidate/me', undefined, tokens.hamza);
+    assert.equal(me.status, 200);
+    assert.equal(me.body.data.profile.name, 'Ending A');
+    const ending = me.body.data.elections.find((e) => e.title === 'Ending');
+    assert.ok(ending, 'Ending election is listed');
+    assert.equal(ending.resultsVisible, true);
+    assert.equal(ending.votes, 2);
+    assert.equal(ending.rank, 1);
+    assert.equal(ending.won, true);
+    assert.equal(ending.totalVotes, 3);
+    assert.equal(me.body.data.elections.find((e) => e.title === 'Open'), undefined, 'not on the Open ballot');
+  });
+
+  test('candidate sees no numbers while voting is still open', async () => {
+    const c = (await call('POST', '/candidates', { name: 'Open A', party: 'P' }, tokens.admin)).body.data.candidate;
+    await call('PUT', `/candidates/${c._id}/account`, { email: 'open@test.com', password: 'Cand12345' }, tokens.admin);
+    const t = (await call('POST', '/auth/login', { email: 'open@test.com', password: 'Cand12345' })).body.data.token;
+    const entry = (await call('GET', '/candidate/me', undefined, t)).body.data.elections.find((e) => e.title === 'Open');
+    assert.ok(entry);
+    assert.equal(entry.resultsVisible, false);
+    assert.equal(entry.votes, null);
+    assert.equal(entry.rank, null);
+  });
+
+  test('candidate permissions', async () => {
+    assert.equal((await call('GET', '/candidate/me', undefined, tokens.ali)).status, 403, 'voters have no candidate page');
+    assert.equal((await call('GET', '/candidate/me')).status, 401);
+    assert.equal((await call('GET', '/admin/voters', undefined, tokens.hamza)).status, 403);
+    assert.equal((await call('POST', '/elections', { title: 'x' }, tokens.hamza)).status, 403);
+    assert.equal((await call('GET', '/candidates', undefined, tokens.hamza)).status, 403);
+    const real = await call('POST', `/elections/${ids.openElection}/votes`, { candidateId: ids.openCandidate }, tokens.hamza);
+    assert.equal(real.status, 403, 'candidates cannot vote');
+  });
+
+  test('candidate edits manifesto, changes password; name and party stay put', async () => {
+    const edit = await call('PATCH', '/candidate/me', { manifesto: 'Roads and schools', name: 'Hacker', party: 'Evil' }, tokens.hamza);
+    assert.equal(edit.status, 200);
+    assert.equal(edit.body.data.profile.manifesto, 'Roads and schools');
+    assert.equal(edit.body.data.profile.name, 'Ending A');
+    assert.equal(edit.body.data.profile.party, 'P');
+    assert.equal((await call('PATCH', '/candidate/me', { manifesto: 'x'.repeat(2001) }, tokens.hamza)).status, 422);
+
+    assert.equal((await call('PATCH', '/candidate/password', { currentPassword: 'wrong', newPassword: 'NewPass123' }, tokens.hamza)).status, 401);
+    assert.equal((await call('PATCH', '/candidate/password', { currentPassword: 'Cand12346', newPassword: 'short' }, tokens.hamza)).status, 422);
+    assert.equal((await call('PATCH', '/candidate/password', { currentPassword: 'Cand12346', newPassword: 'NewPass123' }, tokens.hamza)).status, 200);
+    assert.equal((await call('POST', '/auth/login', { email: 'hamza@test.com', password: 'NewPass123' })).status, 200);
+  });
+
+  test('removing a login, and deleting a candidate removes its login', async () => {
+    assert.equal((await call('DELETE', `/candidates/${ids.hamza}/account`, undefined, tokens.admin)).status, 200);
+    assert.equal((await call('POST', '/auth/login', { email: 'hamza@test.com', password: 'NewPass123' })).status, 401);
+    const x = (await call('POST', '/candidates', { name: 'Temp Cand', party: 'Q' }, tokens.admin)).body.data.candidate;
+    await call('PUT', `/candidates/${x._id}/account`, { email: 'temp@test.com', password: 'Cand12345' }, tokens.admin);
+    assert.equal((await call('DELETE', `/candidates/${x._id}`, undefined, tokens.admin)).status, 200);
+    assert.equal((await call('POST', '/auth/login', { email: 'temp@test.com', password: 'Cand12345' })).status, 401);
+  });
+});
+
+
+describe('audit report and candidate concerns', () => {
+  const audit = {};
+
+  test('set up a finished election with votes and a candidate login', async () => {
+    const now = Date.now();
+    const e = (await call('POST', '/elections', { title: 'Audit Election', startDate: new Date(now - 3 * HOUR).toISOString(), endDate: new Date(now + 4000).toISOString() }, tokens.admin)).body.data.election;
+    for (const n of ['Aud A', 'Aud B']) await call('POST', `/elections/${e._id}/candidates`, { name: n, party: 'Q' }, tokens.admin);
+    await call('PATCH', `/elections/${e._id}/status`, { status: 'published' }, tokens.admin);
+    const full = (await call('GET', `/elections/${e._id}`, undefined, tokens.ali)).body.data.election;
+    audit.election = e._id;
+    audit.cands = full.candidates.map((c) => c._id);
+    for (const [who, idx] of [['ali', 0], ['sara', 0], ['bilal', 1]]) {
+      assert.equal((await call('POST', `/elections/${e._id}/votes`, { candidateId: audit.cands[idx] }, tokens[who])).status, 201);
+    }
+    const profile = (await call('POST', '/candidates', { name: 'Aud A', party: 'Q' }, tokens.admin)).body.data.candidate;
+    assert.equal((await call('PUT', `/candidates/${profile._id}/account`, { email: 'auda@test.com', password: 'Cand12345' }, tokens.admin)).status, 201);
+    tokens.auda = (await call('POST', '/auth/login', { email: 'auda@test.com', password: 'Cand12345' })).body.data.token;
+
+    // A candidate who is not on this ballot.
+    const other = (await call('POST', '/candidates', { name: 'Elsewhere', party: 'Z' }, tokens.admin)).body.data.candidate;
+    await call('PUT', `/candidates/${other._id}/account`, { email: 'else2@test.com', password: 'Cand12345' }, tokens.admin);
+    tokens.elsewhere = (await call('POST', '/auth/login', { email: 'else2@test.com', password: 'Cand12345' })).body.data.token;
+  });
+
+  test('candidate cannot audit while voting is open, voters cannot audit at all', async () => {
+    assert.equal((await call('GET', `/candidate/elections/${audit.election}/audit`, undefined, tokens.auda)).status, 403);
+    assert.equal((await call('GET', `/candidate/elections/${audit.election}/audit`, undefined, tokens.ali)).status, 403);
+    assert.equal((await call('GET', `/candidate/elections/${audit.election}/audit`)).status, 401);
+    await new Promise((r) => setTimeout(r, 4500));
+  });
+
+  test('admin audit: reconciliation, tally, hash chain, fingerprint', async () => {
+    const r = await call('GET', `/admin/elections/${audit.election}/audit`, undefined, tokens.admin);
+    assert.equal(r.status, 200);
+    const report = r.body.data.report;
+    assert.equal(report.totalVotes, 3);
+    assert.equal(report.reconciliation.votesCast, 3);
+    assert.ok(report.reconciliation.eligibleVoters >= 3);
+    assert.equal(report.reconciliation.duplicateVoters, 0);
+    assert.equal(report.reconciliation.votesOutsideWindow, 0);
+    assert.equal(report.tally[0].name, 'Aud A');
+    assert.equal(report.tally[0].votes, 2);
+    assert.equal(report.tally[0].percentage, 66.7);
+    assert.equal(report.ledger.valid, true);
+    assert.equal(report.ledger.length, 3);
+    assert.match(report.reportHash, /^[0-9a-f]{64}$/);
+    // The blockchain is off in tests: that is a note, never a failure.
+    assert.equal(report.verdict, 'review');
+    assert.ok(report.findings.some((f) => f.title === 'Blockchain' && f.level === 'warn'));
+    const again = (await call('GET', `/admin/elections/${audit.election}/audit`, undefined, tokens.admin)).body.data.report;
+    assert.equal(again.reportHash, report.reportHash, 'same facts give the same fingerprint');
+  });
+
+  test('PDF and CSV downloads', async () => {
+    const pdf = await fetch(`${base}/api/v1/admin/elections/${audit.election}/audit.pdf`, { headers: { authorization: `Bearer ${tokens.admin}` } });
+    assert.equal(pdf.status, 200);
+    assert.match(pdf.headers.get('content-type'), /application\/pdf/);
+    assert.match(pdf.headers.get('content-disposition'), /attachment; filename="audit-audit-election\.pdf"/);
+    const bytes = Buffer.from(await pdf.arrayBuffer());
+    assert.equal(bytes.subarray(0, 5).toString(), '%PDF-');
+    assert.ok(bytes.length > 3000);
+
+    const csv = await fetch(`${base}/api/v1/admin/elections/${audit.election}/audit.csv`, { headers: { authorization: `Bearer ${tokens.admin}` } });
+    assert.equal(csv.status, 200);
+    const text = await csv.text();
+    const lines = text.trim().split(/\r?\n/);
+    assert.equal(lines[0], 'receipt_hash,candidate,blockchain_status,transaction_hash,block_number');
+    assert.equal(lines.length, 4, 'header + 3 votes');
+    assert.ok(!/ali|sara|bilal|@/i.test(lines.slice(1).map((l) => l.split(',')[0]).join('')), 'no voter identity in the list');
+    const sorted = lines.slice(1).map((l) => l.split(',')[0]);
+    assert.deepEqual(sorted, [...sorted].sort(), 'ordered by hash, not by time');
+    assert.equal((await fetch(`${base}/api/v1/admin/elections/${audit.election}/audit.pdf`, { headers: { authorization: `Bearer ${tokens.ali}` } })).status, 403);
+  });
+
+  test('candidate verifies a finished election they stood in', async () => {
+    const r = await call('GET', `/candidate/elections/${audit.election}/audit`, undefined, tokens.auda);
+    assert.equal(r.status, 200);
+    assert.equal(r.body.data.report.totalVotes, 3);
+    const pdf = await fetch(`${base}/api/v1/candidate/elections/${audit.election}/audit.pdf`, { headers: { authorization: `Bearer ${tokens.auda}` } });
+    assert.equal(pdf.status, 200);
+    assert.equal(Buffer.from(await pdf.arrayBuffer()).subarray(0, 5).toString(), '%PDF-');
+    assert.equal((await call('GET', `/candidate/elections/${audit.election}/audit`, undefined, tokens.elsewhere)).status, 403, 'not on this ballot');
+    assert.equal((await call('GET', '/candidate/elections/not-an-id/audit', undefined, tokens.auda)).status, 422);
+  });
+
+  test('tampering with the database turns the verdict into DISCREPANCY', async () => {
+    const votes = await Vote.find({ election: audit.election }).sort({ sequence: 1 }).lean();
+    const raw = mongoose.connection.db.collection('votes');
+    await raw.updateOne({ _id: votes[1]._id }, { $set: { candidateId: new mongoose.Types.ObjectId(audit.cands[1]) } });
+    const bad = (await call('GET', `/admin/elections/${audit.election}/audit`, undefined, tokens.admin)).body.data.report;
+    assert.equal(bad.verdict, 'discrepancy');
+    assert.equal(bad.ledger.valid, false);
+    assert.equal(bad.ledger.brokenAt, 2);
+    assert.ok(bad.findings.some((f) => f.title === 'Hash chain' && f.level === 'fail'));
+    await raw.updateOne({ _id: votes[1]._id }, { $set: { candidateId: votes[1].candidateId } });
+    const good = (await call('GET', `/admin/elections/${audit.election}/audit`, undefined, tokens.admin)).body.data.report;
+    assert.equal(good.ledger.valid, true);
+  });
+
+  test('a vote outside the voting period and a duplicate voter are flagged', async () => {
+    await Election.updateOne({ _id: audit.election }, { endDate: new Date(Date.now() - 2 * HOUR) });
+    const r = (await call('GET', `/admin/elections/${audit.election}/audit`, undefined, tokens.admin)).body.data.report;
+    assert.equal(r.verdict, 'discrepancy');
+    assert.equal(r.reconciliation.votesOutsideWindow, 3);
+    await Election.updateOne({ _id: audit.election }, { endDate: new Date(Date.now() - 1000) });
+  });
+
+  test('candidate raises concerns: validation, ownership, limit', async () => {
+    assert.equal((await call('POST', '/candidate/complaints', { category: 'nope', subject: 'x', description: 'short' }, tokens.auda)).status, 422);
+    assert.equal((await call('POST', '/candidate/complaints', { category: 'other', subject: 'Hello there', description: 'too short' }, tokens.auda)).status, 422);
+    const ok = await call('POST', '/candidate/complaints', { category: 'result_count', subject: 'Count looks wrong', description: 'I think my count is lower than expected.', electionId: audit.election }, tokens.auda);
+    assert.equal(ok.status, 201, JSON.stringify(ok.body));
+    assert.equal(ok.body.data.complaint.status, 'open');
+    assert.equal(ok.body.data.complaint.electionTitle, 'Audit Election');
+    audit.complaint = ok.body.data.complaint.id;
+    // An election they did not stand in
+    const notMine = await call('POST', '/candidate/complaints', { category: 'other', subject: 'Not my election', description: 'This should be refused for sure.', electionId: ids.openElection }, tokens.auda);
+    assert.equal(notMine.status, 403);
+    // Voters and anonymous users cannot use it
+    assert.equal((await call('POST', '/candidate/complaints', { category: 'other', subject: 'Voter here', description: 'A voter cannot raise a concern.' }, tokens.ali)).status, 403);
+    assert.equal((await call('GET', '/candidate/complaints')).status, 401);
+    // Limit of waiting concerns
+    for (let i = 0; i < 4; i += 1) {
+      assert.equal((await call('POST', '/candidate/complaints', { category: 'other', subject: `General ${i}`, description: 'A general concern without an election.' }, tokens.auda)).status, 201);
+    }
+    assert.equal((await call('POST', '/candidate/complaints', { category: 'other', subject: 'One too many', description: 'This one is over the limit.' }, tokens.auda)).status, 429);
+    assert.equal((await call('GET', '/candidate/complaints', undefined, tokens.auda)).body.data.complaints.length, 5);
+    assert.equal((await call('GET', '/candidate/complaints', undefined, tokens.elsewhere)).body.data.complaints.length, 0, 'concerns are private to the candidate');
+  });
+
+  test('admin sees the concerns and answers them with an audit', async () => {
+    const list = await call('GET', '/admin/complaints', undefined, tokens.admin);
+    assert.equal(list.status, 200);
+    assert.equal(list.body.data.counts.open, 5);
+    assert.equal((await call('GET', '/admin/complaints?status=resolved', undefined, tokens.admin)).body.data.items.length, 0);
+    assert.equal((await call('GET', '/admin/complaints', undefined, tokens.auda)).status, 403);
+
+    const review = await call('PATCH', `/admin/complaints/${audit.complaint}`, { status: 'under_review' }, tokens.admin);
+    assert.equal(review.status, 200);
+    assert.equal(review.body.data.complaint.status, 'under_review');
+
+    assert.equal((await call('PATCH', `/admin/complaints/${audit.complaint}`, { status: 'resolved' }, tokens.admin)).status, 422, 'closing needs an answer');
+    assert.equal((await call('PATCH', `/admin/complaints/${audit.complaint}`, { status: 'wrong', response: 'whatever answer text' }, tokens.admin)).status, 422);
+    assert.equal((await call('PATCH', '/admin/complaints/not-an-id', { status: 'resolved' }, tokens.admin)).status, 422);
+
+    const done = await call('PATCH', `/admin/complaints/${audit.complaint}`, { status: 'resolved', response: 'We re-ran the audit: your count of 2 votes is correct.' }, tokens.admin);
+    assert.equal(done.status, 200);
+    const c = done.body.data.complaint;
+    assert.equal(c.status, 'resolved');
+    assert.ok(['verified', 'review', 'discrepancy'].includes(c.auditVerdict));
+    assert.match(c.auditHash, /^[0-9a-f]{64}$/);
+    assert.equal(c.respondedBy, 'Admin');
+    assert.equal(c.history.length, 3);
+
+    const mine = (await call('GET', '/candidate/complaints', undefined, tokens.auda)).body.data.complaints.find((x) => x.id === audit.complaint);
+    assert.equal(mine.status, 'resolved');
+    assert.match(mine.response, /count of 2 votes/);
+    assert.ok(mine.auditVerdict);
+    assert.equal((await call('GET', '/admin/complaints', undefined, tokens.admin)).body.data.counts.resolved, 1);
+  });
+});
+
+describe('robustness', () => {
+  test('malformed JSON does not crash the server', async () => {
+    const r = await fetch(`${base}/api/v1/auth/login`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{bad json' });
+    assert.ok(r.status >= 400 && r.status < 500);
+    assert.equal((await call('GET', '/health')).status, 200);
+  });
+  test('NoSQL-style injection in login is rejected', async () => {
+    const r = await call('POST', '/auth/login', { email: { $ne: '' }, password: { $ne: '' } });
+    assert.ok(r.status === 422 || r.status === 401);
+  });
+  test('an invalid election id is a clean error', async () => {
+    assert.equal((await call('GET', '/elections/not-an-id', undefined, tokens.ali)).status, 422);
+    assert.equal((await call('GET', `/elections/${NO_ID}`, undefined, tokens.ali)).status, 404);
+  });
+  test('blockchain status endpoint works with the chain off', async () => {
+    assert.equal((await call('GET', '/blockchain/status', undefined, tokens.admin)).status, 200);
+    assert.equal((await call('GET', '/blockchain/status', undefined, tokens.ali)).status, 403);
+  });
+});

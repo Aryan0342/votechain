@@ -94,6 +94,19 @@ Map<String, String> _exact(AppLocalizations l) => {
       'unable to reach ocr service': l.errOcrUnavailable,
       'cnic must be in the format 35202-1234567-1': l.errCnicFormat,
       'cnic number is required': l.errCnicRequired,
+      'cnic is required': l.errCnicRequired,
+      'this cnic is not on the voter list. check the number, or contact the election office':
+          l.errNotOnVoterList,
+      'the name does not match the voter list for this cnic. enter your name exactly as on your cnic':
+          l.errNameNotOnList,
+      'this voter is already registered with another account':
+          l.errVoterAlreadyRegistered,
+      'the cnic on this card does not match the cnic you registered with. scan your own cnic':
+          l.errCnicNotYours,
+      'you are not eligible to vote in this election': l.ballotNotEligibleTitle,
+      'current password is incorrect': l.errCurrentPasswordWrong,
+      'your candidate profile was removed. contact the election office':
+          l.errCandidateRemoved,
 
       // Generic / network
       'something went wrong. please try again': l.errUnexpected,

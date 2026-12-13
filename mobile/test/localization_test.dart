@@ -19,12 +19,6 @@ class _Prefs extends AppPreferences {
 
   @override
   Future<void> saveLanguageCode(String code) async {}
-
-  @override
-  Future<bool> readOnboardingSeen() async => true;
-
-  @override
-  Future<void> saveOnboardingSeen() async {}
 }
 
 /// Layout errors seen so far, with the widget that caused each one.
@@ -130,9 +124,23 @@ void main() {
     }
 
     for (final scale in [1.0, 1.4]) {
-      testWidgets('login, register and forgot password fit at text scale $scale',
+      testWidgets(
+          'landing, login, register and forgot password fit at text scale $scale',
           (tester) async {
         await launch(tester, textScale: scale);
+
+        // The landing page is the first screen; read it top to bottom.
+        expect(find.text('آپ کا ووٹ، تصدیق شدہ اور مستقل'), findsOneWidget);
+        expectNoLayoutError(tester);
+        for (var i = 0; i < 8; i++) {
+          await tester.drag(find.byType(ListView).first, const Offset(0, -500));
+          await tester.pump();
+          expectNoLayoutError(tester);
+        }
+        await tester.ensureVisible(find.text('سائن اِن کریں').first);
+        await tester.pump();
+        await tester.tap(find.text('سائن اِن کریں').first);
+        await go(tester);
 
         expect(find.text('دوبارہ خوش آمدید'), findsOneWidget);
         expectNoLayoutError(tester);

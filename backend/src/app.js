@@ -39,20 +39,31 @@ app.use(
   }),
 );
 // Slows down password guessing and sign-up floods. Normal use never gets near it.
-const authLimiter = rateLimit({
+// Only FAILED sign-ins count, so many people signing in from one Wi-Fi (a demo,
+// a campus) are never blocked; sign-ups are counted separately.
+const tooMany = {
+  success: false,
+  message: 'Too many attempts. Please wait a few minutes and try again.',
+  data: null,
+  errors: null,
+};
+const loginLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 30,
+  skipSuccessfulRequests: true,
   standardHeaders: 'draft-7',
   legacyHeaders: false,
-  message: {
-    success: false,
-    message: 'Too many attempts. Please wait a few minutes and try again.',
-    data: null,
-    errors: null,
-  },
+  message: tooMany,
 });
-app.use('/api/v1/auth/login', authLimiter);
-app.use('/api/v1/auth/register', authLimiter);
+const registerLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 60,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  message: tooMany,
+});
+app.use('/api/v1/auth/login', loginLimiter);
+app.use('/api/v1/auth/register', registerLimiter);
 
 // A generous ceiling for everything else (the admin panel refreshes live results).
 app.use(

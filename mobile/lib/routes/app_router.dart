@@ -5,12 +5,16 @@ import '../features/dashboard/presentation/dashboard_routes.dart';
 import '../features/dashboard/presentation/pages/home_dashboard_page.dart';
 import '../features/authentication/presentation/auth_routes.dart';
 import '../features/elections/presentation/elections_route_table.dart';
+import '../features/elections/presentation/pages/election_results_page.dart';
 import '../features/authentication/presentation/pages/forgot_password_page.dart';
 import '../features/authentication/presentation/pages/login_page.dart';
 import '../features/authentication/presentation/pages/register_page.dart';
 import '../features/authentication/presentation/pages/splash_page.dart';
 import '../features/onboarding/presentation/pages/language_selection_page.dart';
-import '../features/onboarding/presentation/pages/onboarding_page.dart';
+import '../features/onboarding/presentation/pages/landing_page.dart';
+import '../features/candidate/presentation/candidate_routes.dart';
+import '../features/candidate/presentation/pages/candidate_home_page.dart';
+import '../features/candidate/presentation/pages/candidate_audit_page.dart';
 import '../features/authentication/presentation/providers/app_bootstrap_provider.dart';
 import '../features/face_registration/presentation/face_registration_routes.dart';
 import '../features/face_registration/presentation/pages/ai_face_processing_page.dart';
@@ -52,9 +56,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const LanguageSelectionPage(),
       ),
       GoRoute(
-        path: AuthRoutes.onboarding,
-        name: AuthRoutes.onboardingName,
-        builder: (context, state) => const OnboardingPage(),
+        path: AuthRoutes.landing,
+        name: AuthRoutes.landingName,
+        builder: (context, state) => const LandingPage(),
       ),
       GoRoute(
         path: AuthRoutes.login,
@@ -76,6 +80,27 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         name: DashboardRoutes.homeName,
         builder: (context, state) => const HomeDashboardPage(),
         routes: [electionsRoute],
+      ),
+      GoRoute(
+        path: CandidateRoutes.home,
+        name: CandidateRoutes.homeName,
+        builder: (context, state) => const CandidateHomePage(),
+        routes: [
+          GoRoute(
+            path: CandidateRoutes.resultsPath,
+            name: CandidateRoutes.resultsName,
+            builder: (context, state) => ElectionResultsPage(
+              electionId: state.pathParameters[CandidateRoutes.electionIdParam]!,
+            ),
+          ),
+          GoRoute(
+            path: CandidateRoutes.auditPath,
+            name: CandidateRoutes.auditName,
+            builder: (context, state) => CandidateAuditPage(
+              electionId: state.pathParameters[CandidateRoutes.electionIdParam]!,
+            ),
+          ),
+        ],
       ),
       GoRoute(
         path: VerificationRoutes.uploadCnic,

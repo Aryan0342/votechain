@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
-import { electionApi } from '../api/endpoints';
+import { registryApi, electionApi } from '../api/endpoints';
+import AuditCard from '../components/AuditCard';
 import BlockchainCard from '../components/BlockchainCard';
 import CandidateDrawer from '../components/CandidateDrawer';
 import DateTimeField, { addDays, inMinutes, toInputValue, tomorrowAt } from '../components/DateTimeField';
@@ -14,6 +15,7 @@ import {
   EmptyState,
   ErrorAlert,
   Field,
+  FilterChips,
   Icon,
   IconButton,
   Loading,
@@ -32,8 +34,19 @@ function ElectionForm({ election, onSaved, submitLabel }) {
       description: election?.description || '',
       startDate: start,
       endDate: toLocalInput(election?.endDate) || (election || !start ? '' : toInputValue(addDays(start, 1))),
+      groups: election?.eligibleGroups || [],
     };
   });
+  const [allGroups, setAllGroups] = useState([]);
+  // Who can vote is fixed once the election is published.
+  const groupsLocked = Boolean(election && election.status !== 'draft');
+
+  useEffect(() => {
+    registryApi
+      .groups()
+      .then(({ groups }) => setAllGroups(groups))
+      .catch(() => setAllGroups([]));
+  }, []);
   const [error, setError] = useState(null);
   const [saving, setSaving] = useState(false);
   const startLocked = election && STARTED_PHASES.includes(election.phase);
@@ -49,6 +62,7 @@ function ElectionForm({ election, onSaved, submitLabel }) {
       title: form.title.trim(),
       description: form.description.trim(),
       endDate: fromLocalInput(form.endDate),
+      ...(groupsLocked ? {} : { eligibleGroups: form.groups }),
       ...(startLocked ? {} : { startDate: fromLocalInput(form.startDate) }),
     };
 
@@ -76,6 +90,52 @@ function ElectionForm({ election, onSaved, submitLabel }) {
         maxLength={2000}
         placeholder="Who can vote, what the election is for…"
       />
+      <div className="field">
+        <span className="field-label">Who can vote</span>
+        <FilterChips
+          label="Who can vote"
+          value={form.groups.length === 0 ? 'all' : 'groups'}
+          onChange={(value) => {
+            if (groupsLocked) return;
+            setForm({ ...form, groups: value === 'all' ? [] : form.groups.length ? form.groups : allGroups.slice(0, 1) });
+          }}
+          options={[
+            { value: 'all', label: 'Everyone on the voter list' },
+            { value: 'groups', label: 'Only selected groups' },
+          ]}
+        />
+        {form.groups.length > 0 && (
+          <div className="chips" role="group" aria-label="Eligible groups" style={{ marginTop: 8 }}>
+            {[...new Set([...allGroups, ...form.groups])].map((group) => {
+              const on = form.groups.includes(group);
+              return (
+                <button
+                  key={group}
+                  type="button"
+                  className={`chip${on ? ' chip-active' : ''}`}
+                  aria-pressed={on}
+                  disabled={groupsLocked}
+                  onClick={() =>
+                    setForm({
+                      ...form,
+                      groups: on ? form.groups.filter((item) => item !== group) : [...form.groups, group],
+                    })
+                  }
+                >
+                  {group}
+                </button>
+              );
+            })}
+          </div>
+        )}
+        <span className="field-hint">
+          {groupsLocked
+            ? 'Locked: who can vote cannot change after the election is published.'
+            : allGroups.length === 0 && form.groups.length === 0
+              ? 'Give people a group in the Voter List to limit an election to them.'
+              : 'Only voters in a selected group can vote. Everyone can still see the results.'}
+        </span>
+      </div>
       <div className="datetime-pair">
         <DateTimeField
           label={startLocked ? 'Starts (locked — voting has started)' : 'Starts'}
@@ -313,6 +373,8 @@ export default function ElectionDetailPage() {
               <dl className="detail-list">
                 <dt>Description</dt>
                 <dd>{election.description || '—'}</dd>
+                <dt>Who can vote</dt>
+                <dd>{election.eligibleGroups?.length ? election.eligibleGroups.join(', ') : 'Everyone on the voter list'}</dd>
                 <dt>Starts</dt>
                 <dd>{formatDateTime(election.startDate)}</dd>
                 <dt>Ends</dt>
@@ -389,6 +451,7 @@ export default function ElectionDetailPage() {
           </Card>
 
           <BlockchainCard key={`${election._id}-${election.updatedAt}`} election={election} />
+          {election.phase !== 'draft' && <AuditCard electionId={election._id} title={election.title} />}
         </div>
 
         <div ref={resultsRef} id="results">

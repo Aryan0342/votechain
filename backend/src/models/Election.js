@@ -74,6 +74,11 @@ const electionSchema = new mongoose.Schema(
       enum: Object.values(ELECTION_STATUSES),
       default: ELECTION_STATUSES.DRAFT,
     },
+    // Only voters in one of these groups may vote. Empty: every registered voter.
+    eligibleGroups: {
+      type: [{ type: String, trim: true, maxlength: 60 }],
+      default: [],
+    },
     candidates: {
       type: [candidateSchema],
       default: [],

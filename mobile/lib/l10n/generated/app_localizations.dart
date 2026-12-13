@@ -3747,6 +3747,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'How it works'**
   String get landingHowTitle2;
+
+  /// No description provided for @errNotCnic.
+  ///
+  /// In en, this message translates to:
+  /// **'This does not look like a CNIC. Place the front of your CNIC flat in good light and take a clear photo.'**
+  String get errNotCnic;
 }
 
 class _AppLocalizationsDelegate

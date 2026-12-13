@@ -938,5 +938,6 @@
   "landingBox5Body": "Votes are counted the moment they are cast.",
   "landingBox6Title": "Verified voters",
   "landingBox6Body": "CNIC and face check keep fake accounts out.",
-  "landingHowTitle2": "How it works"
+  "landingHowTitle2": "How it works",
+  "errNotCnic": "This does not look like a CNIC. Place the front of your CNIC flat in good light and take a clear photo."
 }

@@ -357,9 +357,21 @@ function ImportModal({ onClose, onDone }) {
         </div>
       ) : (
         <div className="stack" style={{ gap: 16 }}>
-          <p className="text-secondary">
-            One person per line: <code>CNIC, name, father name, date of birth, gender, group</code>. Only the CNIC and name are needed. Several groups: separate with a semicolon. Importing someone who is already on the list adds the group to them. A header line is fine. Choose an Excel (.xlsx) or CSV file, or paste the rows.
-          </p>
+          <div className="stack" style={{ gap: 6 }}>
+            <p className="text-secondary" style={{ margin: 0 }}>
+              Upload an Excel or CSV file, or paste the rows below. One person per row.
+            </p>
+            <p style={{ margin: 0 }}>
+              <strong>Required:</strong> <code>CNIC</code>, <code>Name</code>
+              <br />
+              <strong>Optional:</strong> <code>Father name</code>, <code>Date of birth</code>, <code>Gender</code>, <code>Group</code>
+            </p>
+            <ul className="text-secondary" style={{ margin: 0, paddingLeft: 18 }}>
+              <li>A first row with column names is fine.</li>
+              <li>Several groups for one person: separate with <code>;</code></li>
+              <li>Someone already on the list is not duplicated, they just get the new group.</li>
+            </ul>
+          </div>
           <input ref={fileRef} type="file" accept=".xlsx,.csv,.txt,.tsv" onChange={readFile} hidden />
           <div>
             <Button variant="secondary" icon="attach_file" onClick={() => fileRef.current?.click()}>

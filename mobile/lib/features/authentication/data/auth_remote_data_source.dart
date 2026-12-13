@@ -17,6 +17,7 @@ class AuthRemoteDataSource {
     required String email,
     required String phoneNumber,
     required String password,
+    required String cnic,
   }) async {
     final response = await _post(
       ApiEndpoints.authRegister,
@@ -25,6 +26,7 @@ class AuthRemoteDataSource {
         'email': email,
         'phoneNumber': phoneNumber,
         'password': password,
+        'cnic': cnic,
       },
     );
 

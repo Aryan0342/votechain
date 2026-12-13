@@ -39,30 +39,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get languageSheetTitle => 'Choose your language';
 
   @override
-  String get onboardingTitle1 => 'Vote safely from your phone';
-
-  @override
-  String get onboardingBody1 =>
-      'No queues or travel. Vote from wherever you are while the election is open.';
-
-  @override
-  String get onboardingTitle2 => 'Verify once. Vote with confidence.';
-
-  @override
-  String get onboardingBody2 =>
-      'Keep your CNIC ready. We verify your identity and face once to protect your vote.';
-
-  @override
-  String get onboardingTitle3 => 'Once cast, your vote is final';
-
-  @override
-  String get onboardingBody3 =>
-      'Your vote is recorded on blockchain. You receive a receipt so you can verify the transaction yourself.';
-
-  @override
-  String get onboardingHaveAccount => 'I already have an account';
-
-  @override
   String get commonCancel => 'Cancel';
 
   @override
@@ -1518,4 +1494,260 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get scanLongWait => 'This is taking longer than usual. Hold on…';
+
+  @override
+  String get landingBadge => 'Secured by blockchain';
+
+  @override
+  String get landingHeadline => 'Your vote, verified and permanent';
+
+  @override
+  String get landingSubtitle =>
+      'Secure mobile voting for verified voters. Register with your CNIC, vote from anywhere, and check your vote on the blockchain yourself.';
+
+  @override
+  String get landingCreateAccount => 'Create account';
+
+  @override
+  String get landingSignIn => 'Sign in';
+
+  @override
+  String get landingTrust1 => 'Verified voters only';
+
+  @override
+  String get landingTrust2 => 'One person, one vote';
+
+  @override
+  String get landingTrust3 => 'Public receipt';
+
+  @override
+  String get landingReceiptTitle => 'Vote confirmed';
+
+  @override
+  String get landingReceiptSub => 'Recorded on Ethereum Sepolia';
+
+  @override
+  String get landingHowTitle => 'How it works';
+
+  @override
+  String get landingStep1Title => 'Register with your CNIC';
+
+  @override
+  String get landingStep1Body =>
+      'Your CNIC and name are checked against the official voter list.';
+
+  @override
+  String get landingStep2Title => 'Verify your identity';
+
+  @override
+  String get landingStep2Body =>
+      'Scan your CNIC and take a quick live selfie, once.';
+
+  @override
+  String get landingStep3Title => 'Cast your vote';
+
+  @override
+  String get landingStep3Body =>
+      'Pick your candidate while the election is open. One vote, final.';
+
+  @override
+  String get landingStep4Title => 'Check it on the blockchain';
+
+  @override
+  String get landingStep4Body =>
+      'Your receipt links to the public record, so anyone can confirm your vote was counted.';
+
+  @override
+  String get landingWhyTitle => 'Built to be trusted';
+
+  @override
+  String get landingFeature1Title => 'Verified identity';
+
+  @override
+  String get landingFeature1Body =>
+      'A CNIC scan and a live face check keep fake accounts out.';
+
+  @override
+  String get landingFeature2Title => 'Tamper-proof record';
+
+  @override
+  String get landingFeature2Body =>
+      'Every vote is written to Ethereum. Once recorded, it cannot be changed or deleted.';
+
+  @override
+  String get landingFeature3Title => 'Private ballot';
+
+  @override
+  String get landingFeature3Body =>
+      'Only anonymous codes go on the blockchain. Your name and CNIC never do.';
+
+  @override
+  String get landingFeature4Title => 'Urdu and English';
+
+  @override
+  String get landingFeature4Body =>
+      'Use the whole app in the language you are most comfortable with.';
+
+  @override
+  String get landingCandidateTitle => 'Standing as a candidate?';
+
+  @override
+  String get landingCandidateBody =>
+      'Candidates get their own login from the election office to manage their profile and follow the results.';
+
+  @override
+  String get landingCandidateSignIn => 'Candidate sign in';
+
+  @override
+  String get landingFinalTitle => 'Ready to vote?';
+
+  @override
+  String get landingFooter => 'VoteChain · Final Year Project';
+
+  @override
+  String get registerCnicHelp =>
+      'Enter your CNIC and your name exactly as on your card. They are checked against the voter list.';
+
+  @override
+  String get errNotOnVoterList =>
+      'This CNIC is not on the voter list. Check the number, or contact the election office.';
+
+  @override
+  String get errNameNotOnList =>
+      'The name does not match the voter list for this CNIC. Enter your name exactly as on your CNIC.';
+
+  @override
+  String get errVoterAlreadyRegistered =>
+      'This voter is already registered with another account.';
+
+  @override
+  String get errCnicNotYours =>
+      'The CNIC on this card does not match the CNIC you registered with. Scan your own CNIC.';
+
+  @override
+  String get errCurrentPasswordWrong => 'Current password is incorrect.';
+
+  @override
+  String get errCandidateRemoved =>
+      'Your candidate profile was removed. Contact the election office.';
+
+  @override
+  String get candTabElections => 'My elections';
+
+  @override
+  String get candTabProfile => 'Profile';
+
+  @override
+  String get candRole => 'Candidate';
+
+  @override
+  String candHello(String name) {
+    return 'Hello, $name';
+  }
+
+  @override
+  String get candNoElectionsTitle => 'You are not on a ballot yet';
+
+  @override
+  String get candNoElectionsBody =>
+      'When the election office adds you to an election, it will show up here.';
+
+  @override
+  String candStarts(String date) {
+    return 'Voting opens $date';
+  }
+
+  @override
+  String candEnds(String date) {
+    return 'Voting closes $date';
+  }
+
+  @override
+  String candEnded(String date) {
+    return 'Voting ended $date';
+  }
+
+  @override
+  String get candResultsLater => 'Your votes appear here when voting ends.';
+
+  @override
+  String get candStatVotes => 'Votes';
+
+  @override
+  String get candStatShare => 'Vote share';
+
+  @override
+  String get candStatPosition => 'Position';
+
+  @override
+  String candPositionOf(int rank, int total) {
+    return '$rank of $total';
+  }
+
+  @override
+  String get candWon => 'You won this election';
+
+  @override
+  String candTotalVotes(int count) {
+    return '$count votes cast in total';
+  }
+
+  @override
+  String get candFullResults => 'Full results';
+
+  @override
+  String get candProfileTitle => 'Your profile';
+
+  @override
+  String get candParty => 'Party';
+
+  @override
+  String get candSymbol => 'Election symbol';
+
+  @override
+  String get candIndependent => 'Independent';
+
+  @override
+  String get candManifesto => 'Manifesto';
+
+  @override
+  String get candManifestoHint => 'Tell voters what you stand for';
+
+  @override
+  String get candManifestoNote =>
+      'Changes appear on ballots that have not opened yet. Once voting starts, a ballot is fixed.';
+
+  @override
+  String get candSaved => 'Profile saved';
+
+  @override
+  String get candNameNote =>
+      'Your name, party and symbol are set by the election office.';
+
+  @override
+  String get candChangePassword => 'Change password';
+
+  @override
+  String get candCurrentPassword => 'Current password';
+
+  @override
+  String get candNewPassword => 'New password (at least 8 characters)';
+
+  @override
+  String get candPasswordChanged => 'Password changed';
+
+  @override
+  String get candLoadError =>
+      'Could not load your profile. Pull down to try again.';
+
+  @override
+  String get actionNotEligible => 'Not eligible for this election';
+
+  @override
+  String get ballotNotEligibleTitle =>
+      'You are not eligible to vote in this election';
+
+  @override
+  String get ballotNotEligibleBody =>
+      'This election is only for certain voter groups, and you are not in one of them. You can still see the candidates and, after voting ends, the results.';
 }

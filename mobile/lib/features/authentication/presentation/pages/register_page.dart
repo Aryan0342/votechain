@@ -1,6 +1,7 @@
 // Stitch: VoteChain Registration - Step 1 (04ad90aa)
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -24,14 +25,22 @@ import '../widgets/phone_field.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../l10n/error_messages.dart';
 
-enum _RegisterField { name, email, phone, password, confirm }
+enum _RegisterField { name, cnic, email, phone, password, confirm }
 
 /// Works out which field a validation or server message is about, so the
 /// message can be shown right under that field.
 _RegisterField? _fieldFor(String? message) {
   if (message == null) return null;
   final text = message.toLowerCase();
-  if (text.contains('full name')) return _RegisterField.name;
+  if (text.contains('full name') || text.contains('name does not match')) {
+    return _RegisterField.name;
+  }
+  if (text.contains('cnic') || text.contains('voter list')) {
+    return _RegisterField.cnic;
+  }
+  if (text.contains('already registered with another account')) {
+    return _RegisterField.cnic;
+  }
   if (text.contains('email')) return _RegisterField.email;
   if (text.contains('phone')) return _RegisterField.phone;
   if (text.contains('do not match')) return _RegisterField.confirm;
@@ -57,6 +66,9 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
   late final _name = TextEditingController(
     text: ref.read(registerControllerProvider).fullName,
   );
+  late final _cnic = TextEditingController(
+    text: ref.read(registerControllerProvider).cnic,
+  );
   late final _email = TextEditingController(
     text: ref.read(registerControllerProvider).email,
   );
@@ -73,6 +85,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
       node.dispose();
     }
     _name.dispose();
+    _cnic.dispose();
     _email.dispose();
     _password.dispose();
     _confirm.dispose();
@@ -144,6 +157,29 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                     errorText: errorFor(_RegisterField.name),
                     onChanged: controller.setFullName,
                     textInputAction: TextInputAction.next,
+                  ),
+                  const SizedBox(height: AppSpacing.lg),
+                  VoteChainTextField(
+                    label: context.l10n.fieldCnic,
+                    hint: '35202-1234567-1',
+                    icon: AppIcons.badge,
+                    controller: _cnic,
+                    focusNode: _nodes[_RegisterField.cnic],
+                    errorText: errorFor(_RegisterField.cnic),
+                    keyboardType: TextInputType.number,
+                    latinInput: true,
+                    inputFormatters: [_CnicFormatter()],
+                    onChanged: controller.setCnic,
+                    textInputAction: TextInputAction.next,
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.only(top: AppSpacing.xs + 2),
+                    child: Text(
+                      context.l10n.registerCnicHelp,
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                            color: AppColors.onSurfaceVariant,
+                          ),
+                    ),
                   ),
                   const SizedBox(height: AppSpacing.lg),
                   VoteChainTextField(
@@ -231,6 +267,28 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Types the CNIC as 35202-1234567-1: digits only, dashes added as you type.
+class _CnicFormatter extends TextInputFormatter {
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    final digits = newValue.text.replaceAll(RegExp(r'\D'), '');
+    final capped = digits.length > 13 ? digits.substring(0, 13) : digits;
+    final buffer = StringBuffer();
+    for (var i = 0; i < capped.length; i++) {
+      if (i == 5 || i == 12) buffer.write('-');
+      buffer.write(capped[i]);
+    }
+    final text = buffer.toString();
+    return TextEditingValue(
+      text: text,
+      selection: TextSelection.collapsed(offset: text.length),
     );
   }
 }

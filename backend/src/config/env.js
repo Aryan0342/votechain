@@ -19,6 +19,12 @@ const env = {
   mongodbUri: process.env.MONGODB_URI || '',
   // Optional second database kept equal to the main one (see mirrorService).
   backupMongodbUri: process.env.BACKUP_MONGODB_URI || '',
+  // Voters must be on the voter list (VoterRegistry) to register; a registered
+  // voter whose scanned CNIC matches the list is approved automatically.
+  registry: {
+    required: process.env.REQUIRE_VOTER_REGISTRY !== 'false',
+    autoApprove: process.env.AUTO_APPROVE_REGISTRY_MATCH !== 'false',
+  },
   jwt: {
     secret: process.env.JWT_SECRET || '',
     expiresIn: process.env.JWT_EXPIRES_IN || '15m',

@@ -25,7 +25,7 @@ import '../providers/auth_controllers.dart';
 const _minimumSplash = Duration(milliseconds: 1500);
 
 /// Splash screen: the animated logo while the app restores the saved language
-/// and session, then routes to language, onboarding, login or the home screen.
+/// and session, then routes to language, the landing page or the home screen.
 class SplashPage extends ConsumerStatefulWidget {
   const SplashPage({super.key});
 
@@ -78,8 +78,8 @@ class _SplashPageState extends ConsumerState<SplashPage> {
         context.go(AuthRoutes.login);
       case SplashStatus.navigateLanguage:
         context.go(AuthRoutes.language);
-      case SplashStatus.navigateOnboarding:
-        context.go(AuthRoutes.onboarding);
+      case SplashStatus.navigateLanding:
+        context.go(AuthRoutes.landing);
       case SplashStatus.navigateLogin:
       case SplashStatus.loading:
         context.go(AuthRoutes.login);

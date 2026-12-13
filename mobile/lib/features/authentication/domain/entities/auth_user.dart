@@ -38,6 +38,7 @@ enum VerificationStatus {
 /// User role returned by the backend.
 enum UserRole {
   voter('voter'),
+  candidate('candidate'),
   admin('admin'),
   superAdmin('super_admin');
 
@@ -78,6 +79,8 @@ class AuthUser {
   final String? cnic;
 
   bool get isApproved => approvalStatus == ApprovalStatus.approved;
+
+  bool get isCandidate => role == UserRole.candidate;
 
   /// Parses a user object from the API `data.user` payload.
   factory AuthUser.fromJson(Map<String, dynamic> json) {

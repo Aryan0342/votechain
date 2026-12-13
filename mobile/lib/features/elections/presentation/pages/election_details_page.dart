@@ -256,6 +256,14 @@ class _DetailsAction extends StatelessWidget {
             onPressed: null,
           ),
         ];
+      case ElectionAction.notEligible:
+        actions = [
+          VoteChainSecondaryButton(
+            label: context.l10n.actionNotEligible,
+            icon: AppIcons.verifiedUser,
+            onPressed: null,
+          ),
+        ];
       case ElectionAction.viewResults:
         actions = [
           VoteChainSecondaryButton(

@@ -56,6 +56,7 @@ ProviderContainer _container(_FakeAuth auth) => ProviderContainer(
 void _fill(RegisterController c) {
   c
     ..setFullName('Test User')
+    ..setCnic('35202-1234567-1')
     ..setEmail('test@example.com')
     ..setPhone('+923001234567')
     ..setPassword('password123')

@@ -2,6 +2,7 @@ const mongoose = require('mongoose');
 const CandidateProfile = require('../models/CandidateProfile');
 const mirrorService = require('./mirrorService');
 const AppError = require('../utils/AppError');
+const accounts = require('./candidateAccountService');
 
 const FIELDS = ['name', 'party', 'symbol', 'symbolImage', 'manifesto'];
 
@@ -18,7 +19,11 @@ const same = (a, b) => String(a || '').trim().toLowerCase() === String(b || '').
 /** Candidates that are not (yet) on any election. */
 class CandidateService {
   async list() {
-    return CandidateProfile.find().sort({ name: 1 });
+    const [profiles, logins] = await Promise.all([CandidateProfile.find().sort({ name: 1 }), accounts.accountsByProfile()]);
+    return profiles.map((profile) => ({
+      ...profile.toJSON(),
+      account: logins.has(String(profile._id)) ? { email: logins.get(String(profile._id)).email } : null,
+    }));
   }
 
   async assertNotDuplicate(fields, exceptId) {
@@ -52,6 +57,7 @@ class CandidateService {
     const profile = await CandidateProfile.findById(id);
     if (!profile) throw new AppError('Candidate not found', 404);
     await mirrorService.forget('candidateprofiles', { _id: new mongoose.Types.ObjectId(String(id)) });
+    await accounts.removeAccount(id);
     await profile.deleteOne();
   }
 }

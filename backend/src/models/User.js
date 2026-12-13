@@ -2,6 +2,7 @@ const mongoose = require('mongoose');
 
 const ROLES = Object.freeze({
   VOTER: 'voter',
+  CANDIDATE: 'candidate',
   ADMIN: 'admin',
   SUPER_ADMIN: 'super_admin',
 });
@@ -82,6 +83,16 @@ const userSchema = new mongoose.Schema(
       type: String,
       trim: true,
       maxlength: 500,
+    },
+    // The voter-list entry this account was registered against.
+    registryId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'VoterRegistry',
+    },
+    // Candidate accounts: the candidate profile this login belongs to.
+    candidateProfileId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'CandidateProfile',
     },
     verificationSubmittedAt: {
       type: Date,

@@ -45,6 +45,7 @@ class AuthRepositoryImpl implements AuthRepository {
         email: request.email.trim(),
         phoneNumber: request.phone.trim(),
         password: request.password,
+        cnic: request.cnic.trim(),
       );
 
       final loginResult = await _remoteDataSource.login(

@@ -12,6 +12,7 @@ const DOCUMENT_PATHS = Object.freeze({
   selfie: DOCUMENT_KINDS.SELFIE,
 });
 const AppError = require('../utils/AppError');
+const registryService = require('./registryService');
 const voteRepository = require('../repositories/voteRepository');
 const {
   APPROVAL_STATUSES,
@@ -212,6 +213,7 @@ class AdminService {
 
     await documentRepository.deleteForUser(voterId);
     await adminRepository.deleteVoter(voterId);
+    await registryService.release(voter.registryId);
   }
 
   /**

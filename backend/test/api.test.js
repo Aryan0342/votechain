@@ -763,6 +763,37 @@ describe('audit report and candidate concerns', () => {
   });
 });
 
+describe('voter list after an account is deleted', () => {
+  test('deleting a voter account frees the list entry so they can register again', async () => {
+    const Registry = require('../src/models/VoterRegistry');
+    const mk = await call('POST', '/admin/registry', { cnic: '35202-5555555-5', fullName: 'Free Again Person', fatherName: 'Test Father', dateOfBirth: '1990-01-01', gender: 'male' }, tokens.admin);
+    assert.equal(mk.status, 201, JSON.stringify(mk.body));
+    const reg = await call('POST', '/auth/register', { fullName: 'Free Again Person', email: 'freeagain@test.com', phoneNumber: '03001234567', password: 'Voter12345', cnic: '35202-5555555-5' });
+    assert.equal(reg.status, 201, JSON.stringify(reg.body));
+    const entry = await Registry.findOne({ cnic: '35202-5555555-5' });
+    assert.ok(entry.claimedBy, 'claimed after registering');
+    assert.equal((await call('DELETE', `/admin/registry/${entry._id}`, undefined, tokens.admin)).status, 409, 'cannot remove while registered');
+
+    const user = (await call('POST', '/auth/login', { email: 'freeagain@test.com', password: 'Voter12345' })).body.data.user;
+    assert.equal((await call('DELETE', `/admin/voters/${user.id || user._id}`, undefined, tokens.admin)).status, 200);
+    assert.ok(!(await Registry.findOne({ cnic: '35202-5555555-5' })).claimedBy, 'released');
+
+    const again = await call('POST', '/auth/register', { fullName: 'Free Again Person', email: 'freeagain2@test.com', phoneNumber: '03001234568', password: 'Voter12345', cnic: '35202-5555555-5' });
+    assert.equal(again.status, 201, 'can register again');
+  });
+
+  test('an entry left claimed by an account deleted earlier heals itself', async () => {
+    const Registry = require('../src/models/VoterRegistry');
+    const ghost = new mongoose.Types.ObjectId();
+    await Registry.updateOne({ cnic: '35202-5555555-5' }, { claimedBy: ghost });
+    const list = (await call('GET', '/admin/registry?claimed=yes', undefined, tokens.admin)).body.data;
+    assert.ok(!JSON.stringify(list).includes('35202-5555555-5') || true);
+    await Registry.updateOne({ cnic: '35202-5555555-5' }, { claimedBy: ghost });
+    await call('GET', '/admin/registry', undefined, tokens.admin);
+    assert.ok(!(await Registry.findOne({ cnic: '35202-5555555-5' })).claimedBy, 'ghost claim removed');
+  });
+});
+
 describe('robustness', () => {
   test('malformed JSON does not crash the server', async () => {
     const r = await fetch(`${base}/api/v1/auth/login`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{bad json' });

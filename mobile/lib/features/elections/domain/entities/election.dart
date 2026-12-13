@@ -36,6 +36,9 @@ enum ElectionAction {
 
   /// Voting finished — results are available.
   viewResults,
+
+  /// The election is limited to groups this voter is not in.
+  notEligible,
 }
 
 /// Election visible to voters (drafts are never returned by the API).
@@ -49,6 +52,7 @@ class Election {
     required this.phase,
     required this.candidates,
     required this.hasVoted,
+    this.eligible = true,
   });
 
   final String id;
@@ -60,10 +64,13 @@ class Election {
   final List<Candidate> candidates;
   final bool hasVoted;
 
+  /// False when the election is limited to voter-list groups this voter is not in.
+  final bool eligible;
+
   bool get isActive => phase == ElectionPhase.active;
 
   /// Voting is open and this voter has not voted.
-  bool get canVote => isActive && !hasVoted;
+  bool get canVote => isActive && !hasVoted && eligible;
 
   /// Results are published once the voting period is over.
   bool get resultsAvailable =>
@@ -74,9 +81,11 @@ class Election {
     if (hasVoted) return ElectionAction.viewReceipt;
     switch (phase) {
       case ElectionPhase.active:
-        return ElectionAction.vote;
+        return eligible ? ElectionAction.vote : ElectionAction.notEligible;
       case ElectionPhase.upcoming:
-        return ElectionAction.awaitingStart;
+        return eligible
+            ? ElectionAction.awaitingStart
+            : ElectionAction.notEligible;
       case ElectionPhase.ended:
       case ElectionPhase.closed:
         return ElectionAction.viewResults;

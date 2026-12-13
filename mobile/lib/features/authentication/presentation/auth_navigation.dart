@@ -1,5 +1,6 @@
 import 'package:go_router/go_router.dart';
 
+import '../../candidate/presentation/candidate_routes.dart';
 import '../../dashboard/presentation/dashboard_routes.dart';
 import '../../face_registration/presentation/face_registration_routes.dart';
 import '../../verification/data/verification_progress_storage.dart';
@@ -24,6 +25,9 @@ String resolvePostAuthRoute(
   AuthUser user, {
   VerificationSavedProgress? savedProgress,
 }) {
+  // Candidates have their own home and never go through voter verification.
+  if (user.isCandidate) return CandidateRoutes.home;
+
   if (user.approvalStatus == ApprovalStatus.approved &&
       user.verificationStatus == VerificationStatus.verified) {
     return DashboardRoutes.home;

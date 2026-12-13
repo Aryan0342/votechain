@@ -10,13 +10,6 @@
   "commonContinue": "Continue",
   "commonLanguage": "Language",
   "languageSheetTitle": "Choose your language",
-  "onboardingTitle1": "Vote safely from your phone",
-  "onboardingBody1": "No queues or travel. Vote from wherever you are while the election is open.",
-  "onboardingTitle2": "Verify once. Vote with confidence.",
-  "onboardingBody2": "Keep your CNIC ready. We verify your identity and face once to protect your vote.",
-  "onboardingTitle3": "Once cast, your vote is final",
-  "onboardingBody3": "Your vote is recorded on blockchain. You receive a receipt so you can verify the transaction yourself.",
-  "onboardingHaveAccount": "I already have an account",
   "commonCancel": "Cancel",
   "commonSave": "Save",
   "commonBack": "Back",
@@ -697,5 +690,173 @@
   "scanTipFrame": "Fit all four corners of the card inside the frame",
   "scanRetakeFront": "Retake the front photo",
   "scanTryAgain": "Try again",
-  "scanLongWait": "This is taking longer than usual. Hold on…"
+  "scanLongWait": "This is taking longer than usual. Hold on…",
+  "landingBadge": "Secured by blockchain",
+  "landingHeadline": "Your vote, verified and permanent",
+  "landingSubtitle": "Secure mobile voting for verified voters. Register with your CNIC, vote from anywhere, and check your vote on the blockchain yourself.",
+  "landingCreateAccount": "Create account",
+  "landingSignIn": "Sign in",
+  "landingTrust1": "Verified voters only",
+  "landingTrust2": "One person, one vote",
+  "landingTrust3": "Public receipt",
+  "landingReceiptTitle": "Vote confirmed",
+  "landingReceiptSub": "Recorded on Ethereum Sepolia",
+  "landingHowTitle": "How it works",
+  "landingStep1Title": "Register with your CNIC",
+  "landingStep1Body": "Your CNIC and name are checked against the official voter list.",
+  "landingStep2Title": "Verify your identity",
+  "landingStep2Body": "Scan your CNIC and take a quick live selfie, once.",
+  "landingStep3Title": "Cast your vote",
+  "landingStep3Body": "Pick your candidate while the election is open. One vote, final.",
+  "landingStep4Title": "Check it on the blockchain",
+  "landingStep4Body": "Your receipt links to the public record, so anyone can confirm your vote was counted.",
+  "landingWhyTitle": "Built to be trusted",
+  "landingFeature1Title": "Verified identity",
+  "landingFeature1Body": "A CNIC scan and a live face check keep fake accounts out.",
+  "landingFeature2Title": "Tamper-proof record",
+  "landingFeature2Body": "Every vote is written to Ethereum. Once recorded, it cannot be changed or deleted.",
+  "landingFeature3Title": "Private ballot",
+  "landingFeature3Body": "Only anonymous codes go on the blockchain. Your name and CNIC never do.",
+  "landingFeature4Title": "Urdu and English",
+  "landingFeature4Body": "Use the whole app in the language you are most comfortable with.",
+  "landingCandidateTitle": "Standing as a candidate?",
+  "landingCandidateBody": "Candidates get their own login from the election office to manage their profile and follow the results.",
+  "landingCandidateSignIn": "Candidate sign in",
+  "landingFinalTitle": "Ready to vote?",
+  "landingFooter": "VoteChain · Final Year Project",
+  "registerCnicHelp": "Enter your CNIC and your name exactly as on your card. They are checked against the voter list.",
+  "errNotOnVoterList": "This CNIC is not on the voter list. Check the number, or contact the election office.",
+  "errNameNotOnList": "The name does not match the voter list for this CNIC. Enter your name exactly as on your CNIC.",
+  "errVoterAlreadyRegistered": "This voter is already registered with another account.",
+  "errCnicNotYours": "The CNIC on this card does not match the CNIC you registered with. Scan your own CNIC.",
+  "errCurrentPasswordWrong": "Current password is incorrect.",
+  "errCandidateRemoved": "Your candidate profile was removed. Contact the election office.",
+  "candTabElections": "My elections",
+  "candTabProfile": "Profile",
+  "candRole": "Candidate",
+  "candHello": "Hello, {name}",
+  "@candHello": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "candNoElectionsTitle": "You are not on a ballot yet",
+  "candNoElectionsBody": "When the election office adds you to an election, it will show up here.",
+  "candStarts": "Voting opens {date}",
+  "@candStarts": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "candEnds": "Voting closes {date}",
+  "@candEnds": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "candEnded": "Voting ended {date}",
+  "@candEnded": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "candResultsLater": "Your votes appear here when voting ends.",
+  "candStatVotes": "Votes",
+  "candStatShare": "Vote share",
+  "candStatPosition": "Position",
+  "candPositionOf": "{rank} of {total}",
+  "@candPositionOf": {
+    "placeholders": {
+      "rank": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "candWon": "You won this election",
+  "candTotalVotes": "{count} votes cast in total",
+  "@candTotalVotes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "candFullResults": "Full results",
+  "candProfileTitle": "Your profile",
+  "candParty": "Party",
+  "candSymbol": "Election symbol",
+  "candIndependent": "Independent",
+  "candManifesto": "Manifesto",
+  "candManifestoHint": "Tell voters what you stand for",
+  "candManifestoNote": "Changes appear on ballots that have not opened yet. Once voting starts, a ballot is fixed.",
+  "candSaved": "Profile saved",
+  "candNameNote": "Your name, party and symbol are set by the election office.",
+  "candChangePassword": "Change password",
+  "candCurrentPassword": "Current password",
+  "candNewPassword": "New password (at least 8 characters)",
+  "candPasswordChanged": "Password changed",
+  "candLoadError": "Could not load your profile. Pull down to try again.",
+  "actionNotEligible": "Not eligible for this election",
+  "ballotNotEligibleTitle": "You are not eligible to vote in this election",
+  "ballotNotEligibleBody": "This election is only for certain voter groups, and you are not in one of them. You can still see the candidates and, after voting ends, the results.",
+  "candTabConcerns": "Concerns",
+  "concernsIntro": "If something about an election looks wrong to you, tell the election office here. They will check the election again and answer you in simple words.",
+  "concernsRaise": "Raise a concern",
+  "concernsEmptyTitle": "No concerns raised",
+  "concernsEmptyBody": "If you think something is not right, press the button above. You will see the answer here.",
+  "concernStatusOpen": "Sent",
+  "concernStatusReview": "Being checked",
+  "concernStatusResolved": "Answered",
+  "concernStatusRejected": "Closed",
+  "concernAnswerTitle": "Answer from the election office",
+  "concernAuditVerified": "We re-checked this election: everything matches.",
+  "concernAuditReview": "We re-checked this election: no cheating was found, with a few notes.",
+  "concernAuditDiscrepancy": "We re-checked this election: a problem was found and is being investigated.",
+  "concernCatResult": "The vote count looks wrong",
+  "concernCatIneligible": "Someone who should not vote, voted",
+  "concernCatBlocked": "Voters were stopped from voting",
+  "concernCatMissing": "Votes are missing",
+  "concernCatOther": "Something else",
+  "concernFormTitle": "Raise a concern",
+  "concernWhichElection": "Which election?",
+  "concernNoElection": "Not about one election",
+  "concernAbout": "What is it about?",
+  "concernSubject": "Short title",
+  "concernDescription": "Tell us what happened",
+  "concernSend": "Send",
+  "concernSent": "Your concern was sent. The answer will appear here.",
+  "concernTooShort": "Please write a little more so we can understand.",
+  "candCheckResult": "Check my result",
+  "auditTitle": "Check the result",
+  "auditVerifiedTitle": "Your result is verified",
+  "auditVerifiedBody": "Every vote is accounted for and the app agrees with the public record.",
+  "auditReviewTitle": "Verified, with notes",
+  "auditReviewBody": "No cheating was found, but a few points need a look by the election office.",
+  "auditDiscrepancyTitle": "Something does not add up",
+  "auditDiscrepancyBody": "The election office must investigate before this result is trusted.",
+  "auditChecksTitle": "What we checked",
+  "auditVotesCast": "People voted",
+  "auditEligible": "Allowed to vote",
+  "auditTurnout": "Turnout",
+  "auditResultTitle": "Votes",
+  "auditHowTitle": "How can I trust this?",
+  "auditHowBody": "Every vote is also saved on a public record (a blockchain) that nobody at VoteChain can change. We compare the app with that record. You can download the full report for yourself or for an expert to check.",
+  "auditDownloadPdf": "Download PDF report",
+  "auditDownloadCsv": "Download vote list (CSV)",
+  "auditOpenPublic": "See the public record",
+  "auditReportCode": "Report code",
+  "auditNotHappy": "Still not satisfied? Raise a concern",
+  "auditDownloadFailed": "Could not download the file. Please try again.",
+  "auditLoadError": "Could not load the check. Please try again."
 }

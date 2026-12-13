@@ -158,48 +158,6 @@ abstract class AppLocalizations {
   /// **'Choose your language'**
   String get languageSheetTitle;
 
-  /// No description provided for @onboardingTitle1.
-  ///
-  /// In en, this message translates to:
-  /// **'Vote safely from your phone'**
-  String get onboardingTitle1;
-
-  /// No description provided for @onboardingBody1.
-  ///
-  /// In en, this message translates to:
-  /// **'No queues or travel. Vote from wherever you are while the election is open.'**
-  String get onboardingBody1;
-
-  /// No description provided for @onboardingTitle2.
-  ///
-  /// In en, this message translates to:
-  /// **'Verify once. Vote with confidence.'**
-  String get onboardingTitle2;
-
-  /// No description provided for @onboardingBody2.
-  ///
-  /// In en, this message translates to:
-  /// **'Keep your CNIC ready. We verify your identity and face once to protect your vote.'**
-  String get onboardingBody2;
-
-  /// No description provided for @onboardingTitle3.
-  ///
-  /// In en, this message translates to:
-  /// **'Once cast, your vote is final'**
-  String get onboardingTitle3;
-
-  /// No description provided for @onboardingBody3.
-  ///
-  /// In en, this message translates to:
-  /// **'Your vote is recorded on blockchain. You receive a receipt so you can verify the transaction yourself.'**
-  String get onboardingBody3;
-
-  /// No description provided for @onboardingHaveAccount.
-  ///
-  /// In en, this message translates to:
-  /// **'I already have an account'**
-  String get onboardingHaveAccount;
-
   /// No description provided for @commonCancel.
   ///
   /// In en, this message translates to:
@@ -2817,6 +2775,744 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This is taking longer than usual. Hold on…'**
   String get scanLongWait;
+
+  /// No description provided for @landingBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Secured by blockchain'**
+  String get landingBadge;
+
+  /// No description provided for @landingHeadline.
+  ///
+  /// In en, this message translates to:
+  /// **'Your vote, verified and permanent'**
+  String get landingHeadline;
+
+  /// No description provided for @landingSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Secure mobile voting for verified voters. Register with your CNIC, vote from anywhere, and check your vote on the blockchain yourself.'**
+  String get landingSubtitle;
+
+  /// No description provided for @landingCreateAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Create account'**
+  String get landingCreateAccount;
+
+  /// No description provided for @landingSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get landingSignIn;
+
+  /// No description provided for @landingTrust1.
+  ///
+  /// In en, this message translates to:
+  /// **'Verified voters only'**
+  String get landingTrust1;
+
+  /// No description provided for @landingTrust2.
+  ///
+  /// In en, this message translates to:
+  /// **'One person, one vote'**
+  String get landingTrust2;
+
+  /// No description provided for @landingTrust3.
+  ///
+  /// In en, this message translates to:
+  /// **'Public receipt'**
+  String get landingTrust3;
+
+  /// No description provided for @landingReceiptTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Vote confirmed'**
+  String get landingReceiptTitle;
+
+  /// No description provided for @landingReceiptSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded on Ethereum Sepolia'**
+  String get landingReceiptSub;
+
+  /// No description provided for @landingHowTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How it works'**
+  String get landingHowTitle;
+
+  /// No description provided for @landingStep1Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Register with your CNIC'**
+  String get landingStep1Title;
+
+  /// No description provided for @landingStep1Body.
+  ///
+  /// In en, this message translates to:
+  /// **'Your CNIC and name are checked against the official voter list.'**
+  String get landingStep1Body;
+
+  /// No description provided for @landingStep2Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify your identity'**
+  String get landingStep2Title;
+
+  /// No description provided for @landingStep2Body.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan your CNIC and take a quick live selfie, once.'**
+  String get landingStep2Body;
+
+  /// No description provided for @landingStep3Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Cast your vote'**
+  String get landingStep3Title;
+
+  /// No description provided for @landingStep3Body.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick your candidate while the election is open. One vote, final.'**
+  String get landingStep3Body;
+
+  /// No description provided for @landingStep4Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Check it on the blockchain'**
+  String get landingStep4Title;
+
+  /// No description provided for @landingStep4Body.
+  ///
+  /// In en, this message translates to:
+  /// **'Your receipt links to the public record, so anyone can confirm your vote was counted.'**
+  String get landingStep4Body;
+
+  /// No description provided for @landingWhyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Built to be trusted'**
+  String get landingWhyTitle;
+
+  /// No description provided for @landingFeature1Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Verified identity'**
+  String get landingFeature1Title;
+
+  /// No description provided for @landingFeature1Body.
+  ///
+  /// In en, this message translates to:
+  /// **'A CNIC scan and a live face check keep fake accounts out.'**
+  String get landingFeature1Body;
+
+  /// No description provided for @landingFeature2Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Tamper-proof record'**
+  String get landingFeature2Title;
+
+  /// No description provided for @landingFeature2Body.
+  ///
+  /// In en, this message translates to:
+  /// **'Every vote is written to Ethereum. Once recorded, it cannot be changed or deleted.'**
+  String get landingFeature2Body;
+
+  /// No description provided for @landingFeature3Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Private ballot'**
+  String get landingFeature3Title;
+
+  /// No description provided for @landingFeature3Body.
+  ///
+  /// In en, this message translates to:
+  /// **'Only anonymous codes go on the blockchain. Your name and CNIC never do.'**
+  String get landingFeature3Body;
+
+  /// No description provided for @landingFeature4Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Urdu and English'**
+  String get landingFeature4Title;
+
+  /// No description provided for @landingFeature4Body.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the whole app in the language you are most comfortable with.'**
+  String get landingFeature4Body;
+
+  /// No description provided for @landingCandidateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Standing as a candidate?'**
+  String get landingCandidateTitle;
+
+  /// No description provided for @landingCandidateBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Candidates get their own login from the election office to manage their profile and follow the results.'**
+  String get landingCandidateBody;
+
+  /// No description provided for @landingCandidateSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Candidate sign in'**
+  String get landingCandidateSignIn;
+
+  /// No description provided for @landingFinalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready to vote?'**
+  String get landingFinalTitle;
+
+  /// No description provided for @landingFooter.
+  ///
+  /// In en, this message translates to:
+  /// **'VoteChain · Final Year Project'**
+  String get landingFooter;
+
+  /// No description provided for @registerCnicHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your CNIC and your name exactly as on your card. They are checked against the voter list.'**
+  String get registerCnicHelp;
+
+  /// No description provided for @errNotOnVoterList.
+  ///
+  /// In en, this message translates to:
+  /// **'This CNIC is not on the voter list. Check the number, or contact the election office.'**
+  String get errNotOnVoterList;
+
+  /// No description provided for @errNameNotOnList.
+  ///
+  /// In en, this message translates to:
+  /// **'The name does not match the voter list for this CNIC. Enter your name exactly as on your CNIC.'**
+  String get errNameNotOnList;
+
+  /// No description provided for @errVoterAlreadyRegistered.
+  ///
+  /// In en, this message translates to:
+  /// **'This voter is already registered with another account.'**
+  String get errVoterAlreadyRegistered;
+
+  /// No description provided for @errCnicNotYours.
+  ///
+  /// In en, this message translates to:
+  /// **'The CNIC on this card does not match the CNIC you registered with. Scan your own CNIC.'**
+  String get errCnicNotYours;
+
+  /// No description provided for @errCurrentPasswordWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Current password is incorrect.'**
+  String get errCurrentPasswordWrong;
+
+  /// No description provided for @errCandidateRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Your candidate profile was removed. Contact the election office.'**
+  String get errCandidateRemoved;
+
+  /// No description provided for @candTabElections.
+  ///
+  /// In en, this message translates to:
+  /// **'My elections'**
+  String get candTabElections;
+
+  /// No description provided for @candTabProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile'**
+  String get candTabProfile;
+
+  /// No description provided for @candRole.
+  ///
+  /// In en, this message translates to:
+  /// **'Candidate'**
+  String get candRole;
+
+  /// No description provided for @candHello.
+  ///
+  /// In en, this message translates to:
+  /// **'Hello, {name}'**
+  String candHello(String name);
+
+  /// No description provided for @candNoElectionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You are not on a ballot yet'**
+  String get candNoElectionsTitle;
+
+  /// No description provided for @candNoElectionsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'When the election office adds you to an election, it will show up here.'**
+  String get candNoElectionsBody;
+
+  /// No description provided for @candStarts.
+  ///
+  /// In en, this message translates to:
+  /// **'Voting opens {date}'**
+  String candStarts(String date);
+
+  /// No description provided for @candEnds.
+  ///
+  /// In en, this message translates to:
+  /// **'Voting closes {date}'**
+  String candEnds(String date);
+
+  /// No description provided for @candEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'Voting ended {date}'**
+  String candEnded(String date);
+
+  /// No description provided for @candResultsLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Your votes appear here when voting ends.'**
+  String get candResultsLater;
+
+  /// No description provided for @candStatVotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Votes'**
+  String get candStatVotes;
+
+  /// No description provided for @candStatShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Vote share'**
+  String get candStatShare;
+
+  /// No description provided for @candStatPosition.
+  ///
+  /// In en, this message translates to:
+  /// **'Position'**
+  String get candStatPosition;
+
+  /// No description provided for @candPositionOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{rank} of {total}'**
+  String candPositionOf(int rank, int total);
+
+  /// No description provided for @candWon.
+  ///
+  /// In en, this message translates to:
+  /// **'You won this election'**
+  String get candWon;
+
+  /// No description provided for @candTotalVotes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} votes cast in total'**
+  String candTotalVotes(int count);
+
+  /// No description provided for @candFullResults.
+  ///
+  /// In en, this message translates to:
+  /// **'Full results'**
+  String get candFullResults;
+
+  /// No description provided for @candProfileTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your profile'**
+  String get candProfileTitle;
+
+  /// No description provided for @candParty.
+  ///
+  /// In en, this message translates to:
+  /// **'Party'**
+  String get candParty;
+
+  /// No description provided for @candSymbol.
+  ///
+  /// In en, this message translates to:
+  /// **'Election symbol'**
+  String get candSymbol;
+
+  /// No description provided for @candIndependent.
+  ///
+  /// In en, this message translates to:
+  /// **'Independent'**
+  String get candIndependent;
+
+  /// No description provided for @candManifesto.
+  ///
+  /// In en, this message translates to:
+  /// **'Manifesto'**
+  String get candManifesto;
+
+  /// No description provided for @candManifestoHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell voters what you stand for'**
+  String get candManifestoHint;
+
+  /// No description provided for @candManifestoNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes appear on ballots that have not opened yet. Once voting starts, a ballot is fixed.'**
+  String get candManifestoNote;
+
+  /// No description provided for @candSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile saved'**
+  String get candSaved;
+
+  /// No description provided for @candNameNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Your name, party and symbol are set by the election office.'**
+  String get candNameNote;
+
+  /// No description provided for @candChangePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Change password'**
+  String get candChangePassword;
+
+  /// No description provided for @candCurrentPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Current password'**
+  String get candCurrentPassword;
+
+  /// No description provided for @candNewPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'New password (at least 8 characters)'**
+  String get candNewPassword;
+
+  /// No description provided for @candPasswordChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Password changed'**
+  String get candPasswordChanged;
+
+  /// No description provided for @candLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load your profile. Pull down to try again.'**
+  String get candLoadError;
+
+  /// No description provided for @actionNotEligible.
+  ///
+  /// In en, this message translates to:
+  /// **'Not eligible for this election'**
+  String get actionNotEligible;
+
+  /// No description provided for @ballotNotEligibleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You are not eligible to vote in this election'**
+  String get ballotNotEligibleTitle;
+
+  /// No description provided for @ballotNotEligibleBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This election is only for certain voter groups, and you are not in one of them. You can still see the candidates and, after voting ends, the results.'**
+  String get ballotNotEligibleBody;
+
+  /// No description provided for @candTabConcerns.
+  ///
+  /// In en, this message translates to:
+  /// **'Concerns'**
+  String get candTabConcerns;
+
+  /// No description provided for @concernsIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'If something about an election looks wrong to you, tell the election office here. They will check the election again and answer you in simple words.'**
+  String get concernsIntro;
+
+  /// No description provided for @concernsRaise.
+  ///
+  /// In en, this message translates to:
+  /// **'Raise a concern'**
+  String get concernsRaise;
+
+  /// No description provided for @concernsEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No concerns raised'**
+  String get concernsEmptyTitle;
+
+  /// No description provided for @concernsEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'If you think something is not right, press the button above. You will see the answer here.'**
+  String get concernsEmptyBody;
+
+  /// No description provided for @concernStatusOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent'**
+  String get concernStatusOpen;
+
+  /// No description provided for @concernStatusReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Being checked'**
+  String get concernStatusReview;
+
+  /// No description provided for @concernStatusResolved.
+  ///
+  /// In en, this message translates to:
+  /// **'Answered'**
+  String get concernStatusResolved;
+
+  /// No description provided for @concernStatusRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed'**
+  String get concernStatusRejected;
+
+  /// No description provided for @concernAnswerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer from the election office'**
+  String get concernAnswerTitle;
+
+  /// No description provided for @concernAuditVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'We re-checked this election: everything matches.'**
+  String get concernAuditVerified;
+
+  /// No description provided for @concernAuditReview.
+  ///
+  /// In en, this message translates to:
+  /// **'We re-checked this election: no cheating was found, with a few notes.'**
+  String get concernAuditReview;
+
+  /// No description provided for @concernAuditDiscrepancy.
+  ///
+  /// In en, this message translates to:
+  /// **'We re-checked this election: a problem was found and is being investigated.'**
+  String get concernAuditDiscrepancy;
+
+  /// No description provided for @concernCatResult.
+  ///
+  /// In en, this message translates to:
+  /// **'The vote count looks wrong'**
+  String get concernCatResult;
+
+  /// No description provided for @concernCatIneligible.
+  ///
+  /// In en, this message translates to:
+  /// **'Someone who should not vote, voted'**
+  String get concernCatIneligible;
+
+  /// No description provided for @concernCatBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Voters were stopped from voting'**
+  String get concernCatBlocked;
+
+  /// No description provided for @concernCatMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Votes are missing'**
+  String get concernCatMissing;
+
+  /// No description provided for @concernCatOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Something else'**
+  String get concernCatOther;
+
+  /// No description provided for @concernFormTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Raise a concern'**
+  String get concernFormTitle;
+
+  /// No description provided for @concernWhichElection.
+  ///
+  /// In en, this message translates to:
+  /// **'Which election?'**
+  String get concernWhichElection;
+
+  /// No description provided for @concernNoElection.
+  ///
+  /// In en, this message translates to:
+  /// **'Not about one election'**
+  String get concernNoElection;
+
+  /// No description provided for @concernAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'What is it about?'**
+  String get concernAbout;
+
+  /// No description provided for @concernSubject.
+  ///
+  /// In en, this message translates to:
+  /// **'Short title'**
+  String get concernSubject;
+
+  /// No description provided for @concernDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell us what happened'**
+  String get concernDescription;
+
+  /// No description provided for @concernSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get concernSend;
+
+  /// No description provided for @concernSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Your concern was sent. The answer will appear here.'**
+  String get concernSent;
+
+  /// No description provided for @concernTooShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Please write a little more so we can understand.'**
+  String get concernTooShort;
+
+  /// No description provided for @candCheckResult.
+  ///
+  /// In en, this message translates to:
+  /// **'Check my result'**
+  String get candCheckResult;
+
+  /// No description provided for @auditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the result'**
+  String get auditTitle;
+
+  /// No description provided for @auditVerifiedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your result is verified'**
+  String get auditVerifiedTitle;
+
+  /// No description provided for @auditVerifiedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Every vote is accounted for and the app agrees with the public record.'**
+  String get auditVerifiedBody;
+
+  /// No description provided for @auditReviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Verified, with notes'**
+  String get auditReviewTitle;
+
+  /// No description provided for @auditReviewBody.
+  ///
+  /// In en, this message translates to:
+  /// **'No cheating was found, but a few points need a look by the election office.'**
+  String get auditReviewBody;
+
+  /// No description provided for @auditDiscrepancyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Something does not add up'**
+  String get auditDiscrepancyTitle;
+
+  /// No description provided for @auditDiscrepancyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The election office must investigate before this result is trusted.'**
+  String get auditDiscrepancyBody;
+
+  /// No description provided for @auditChecksTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What we checked'**
+  String get auditChecksTitle;
+
+  /// No description provided for @auditVotesCast.
+  ///
+  /// In en, this message translates to:
+  /// **'People voted'**
+  String get auditVotesCast;
+
+  /// No description provided for @auditEligible.
+  ///
+  /// In en, this message translates to:
+  /// **'Allowed to vote'**
+  String get auditEligible;
+
+  /// No description provided for @auditTurnout.
+  ///
+  /// In en, this message translates to:
+  /// **'Turnout'**
+  String get auditTurnout;
+
+  /// No description provided for @auditResultTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Votes'**
+  String get auditResultTitle;
+
+  /// No description provided for @auditHowTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How can I trust this?'**
+  String get auditHowTitle;
+
+  /// No description provided for @auditHowBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Every vote is also saved on a public record (a blockchain) that nobody at VoteChain can change. We compare the app with that record. You can download the full report for yourself or for an expert to check.'**
+  String get auditHowBody;
+
+  /// No description provided for @auditDownloadPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Download PDF report'**
+  String get auditDownloadPdf;
+
+  /// No description provided for @auditDownloadCsv.
+  ///
+  /// In en, this message translates to:
+  /// **'Download vote list (CSV)'**
+  String get auditDownloadCsv;
+
+  /// No description provided for @auditOpenPublic.
+  ///
+  /// In en, this message translates to:
+  /// **'See the public record'**
+  String get auditOpenPublic;
+
+  /// No description provided for @auditReportCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Report code'**
+  String get auditReportCode;
+
+  /// No description provided for @auditNotHappy.
+  ///
+  /// In en, this message translates to:
+  /// **'Still not satisfied? Raise a concern'**
+  String get auditNotHappy;
+
+  /// No description provided for @auditDownloadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not download the file. Please try again.'**
+  String get auditDownloadFailed;
+
+  /// No description provided for @auditLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the check. Please try again.'**
+  String get auditLoadError;
 }
 
 class _AppLocalizationsDelegate

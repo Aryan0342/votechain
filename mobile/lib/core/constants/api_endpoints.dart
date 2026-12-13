@@ -12,6 +12,11 @@ abstract final class ApiEndpoints {
   static const String verificationCnicCheck = '/api/v1/verification/cnic/check';
   static const String verificationDocuments =
       '/api/v1/verification/documents';
+  static const String candidateMe = '/api/v1/candidate/me';
+  static const String candidatePassword = '/api/v1/candidate/password';
+  static const String candidateComplaints = '/api/v1/candidate/complaints';
+  static String candidateAudit(String electionId, [String extension = '']) =>
+      '/api/v1/candidate/elections/$electionId/audit${extension.isEmpty ? '' : '.$extension'}';
   static const String elections = '/api/v1/elections';
   static const String votes = '/api/v1/votes';
 

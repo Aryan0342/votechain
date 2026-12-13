@@ -128,6 +128,16 @@ class BallotUnavailableView extends StatelessWidget {
         onAction: () => context.go(ElectionsRoutes.receipt(election.id)),
       );
     }
+    if (!election.eligible) {
+      return VoteChainMessageView(
+        title: context.l10n.ballotNotEligibleTitle,
+        message: context.l10n.ballotNotEligibleBody,
+        icon: AppIcons.verifiedUser,
+        iconColor: AppColors.warning,
+        actionLabel: context.l10n.ballotBackToElection,
+        onAction: () => context.go(ElectionsRoutes.details(election.id)),
+      );
+    }
     return VoteChainMessageView(
       title: context.l10n.ballotNotOpenTitle,
       message: context.l10n.ballotNotOpenBody,

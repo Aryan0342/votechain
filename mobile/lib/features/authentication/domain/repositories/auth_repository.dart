@@ -8,6 +8,7 @@ class RegisterRequest {
     required this.phone,
     required this.password,
     required this.confirmPassword,
+    this.cnic = '',
   });
 
   final String fullName;
@@ -15,6 +16,9 @@ class RegisterRequest {
   final String phone;
   final String password;
   final String confirmPassword;
+
+  /// `35202-1234567-1`; checked against the voter list by the server.
+  final String cnic;
 }
 
 /// Contract for authentication data access.

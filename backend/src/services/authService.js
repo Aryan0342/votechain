@@ -3,6 +3,8 @@ const { hashPassword, comparePassword } = require('../utils/password');
 const { signAccessToken } = require('../config/jwt');
 const AppError = require('../utils/AppError');
 const { ROLES } = require('../models/User');
+const { env } = require('../config/env');
+const registryService = require('./registryService');
 
 /**
  * Business logic for voter authentication.
@@ -14,7 +16,8 @@ class AuthService {
    * @returns {Promise<object>}
    */
   async register(input) {
-    const { fullName, email, phoneNumber, password, cnic } = input;
+    const { fullName, email, phoneNumber, password } = input;
+    const cnic = input.cnic ? registryService.normalizeCnic(input.cnic) : undefined;
 
     if (await authRepository.emailExists(email)) {
       throw new AppError('Email is already registered', 409);
@@ -22,6 +25,13 @@ class AuthService {
 
     if (cnic && (await authRepository.cnicExists(cnic))) {
       throw new AppError('CNIC is already registered', 409);
+    }
+
+    // Only people on the voter list can register, and only once.
+    let entry = null;
+    if (env.registry.required) {
+      if (!cnic) throw new AppError('CNIC is required', 422);
+      entry = await registryService.assertEligible({ cnic, fullName });
     }
 
     const passwordHash = await hashPassword(password);
@@ -32,8 +42,14 @@ class AuthService {
       phoneNumber,
       password: passwordHash,
       cnic: cnic || undefined,
+      registryId: entry?._id,
       role: ROLES.VOTER,
     });
+
+    if (entry && !(await registryService.claim(entry._id, user._id))) {
+      await user.deleteOne();
+      throw new AppError('This voter is already registered with another account', 409);
+    }
 
     return this.toPublicUser(user);
   }

@@ -52,6 +52,7 @@ class ElectionModel {
     required this.phase,
     required this.candidates,
     required this.hasVoted,
+    this.eligible = true,
   });
 
   factory ElectionModel.fromJson(Map<String, dynamic> json) {
@@ -70,6 +71,8 @@ class ElectionModel {
               .toList(growable: false)
           : const [],
       hasVoted: json['hasVoted'] == true,
+      // Absent for older servers: then everyone may vote.
+      eligible: json['eligible'] != false,
     );
   }
 
@@ -81,6 +84,7 @@ class ElectionModel {
   final ElectionPhase phase;
   final List<CandidateModel> candidates;
   final bool hasVoted;
+  final bool eligible;
 
   Election toEntity() => Election(
         id: id,
@@ -93,5 +97,6 @@ class ElectionModel {
             .map((candidate) => candidate.toEntity())
             .toList(growable: false),
         hasVoted: hasVoted,
+        eligible: eligible,
       );
 }

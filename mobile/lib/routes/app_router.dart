@@ -14,6 +14,7 @@ import '../features/onboarding/presentation/pages/language_selection_page.dart';
 import '../features/onboarding/presentation/pages/landing_page.dart';
 import '../features/candidate/presentation/candidate_routes.dart';
 import '../features/candidate/presentation/pages/candidate_home_page.dart';
+import '../features/candidate/presentation/pages/candidate_audit_page.dart';
 import '../features/authentication/presentation/providers/app_bootstrap_provider.dart';
 import '../features/face_registration/presentation/face_registration_routes.dart';
 import '../features/face_registration/presentation/pages/ai_face_processing_page.dart';
@@ -89,6 +90,13 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             path: CandidateRoutes.resultsPath,
             name: CandidateRoutes.resultsName,
             builder: (context, state) => ElectionResultsPage(
+              electionId: state.pathParameters[CandidateRoutes.electionIdParam]!,
+            ),
+          ),
+          GoRoute(
+            path: CandidateRoutes.auditPath,
+            name: CandidateRoutes.auditName,
+            builder: (context, state) => CandidateAuditPage(
               electionId: state.pathParameters[CandidateRoutes.electionIdParam]!,
             ),
           ),

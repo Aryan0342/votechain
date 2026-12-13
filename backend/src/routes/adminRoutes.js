@@ -12,6 +12,7 @@ const {
 } = require('../validators/adminValidator');
 
 const registryController = require('../controllers/registryController');
+const audit = require('../controllers/auditController');
 const { param } = require('express-validator');
 
 const router = express.Router();
@@ -19,6 +20,15 @@ const router = express.Router();
 router.use(authenticate, authorize(ROLES.ADMIN, ROLES.SUPER_ADMIN));
 
 router.get('/stats', adminController.getStats);
+
+// Candidate concerns and election audits.
+router.get('/complaints', audit.adminList);
+router.get('/complaints/:id', validate([param('id').isMongoId().withMessage('Invalid id')]), audit.adminGet);
+router.patch('/complaints/:id', validate([param('id').isMongoId().withMessage('Invalid id')]), audit.adminRespond);
+const auditId = validate([param('id').isMongoId().withMessage('Invalid election id')]);
+router.get('/elections/:id/audit', auditId, audit.adminAudit.json);
+router.get('/elections/:id/audit.pdf', auditId, audit.adminAudit.pdf);
+router.get('/elections/:id/audit.csv', auditId, audit.adminAudit.csv);
 
 // The voter list new registrations are checked against.
 router.get('/registry', registryController.list);

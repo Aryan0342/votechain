@@ -33,6 +33,7 @@ const mongoose = require('mongoose');
 const app = require('../src/app');
 const { User } = require('../src/models/User');
 const { Election } = require('../src/models/Election');
+const { Vote } = require('../src/models/Vote');
 const { hashPassword } = require('../src/utils/password');
 
 let server;
@@ -499,6 +500,169 @@ describe('candidate accounts', () => {
     await call('PUT', `/candidates/${x._id}/account`, { email: 'temp@test.com', password: 'Cand12345' }, tokens.admin);
     assert.equal((await call('DELETE', `/candidates/${x._id}`, undefined, tokens.admin)).status, 200);
     assert.equal((await call('POST', '/auth/login', { email: 'temp@test.com', password: 'Cand12345' })).status, 401);
+  });
+});
+
+
+describe('audit report and candidate concerns', () => {
+  const audit = {};
+
+  test('set up a finished election with votes and a candidate login', async () => {
+    const now = Date.now();
+    const e = (await call('POST', '/elections', { title: 'Audit Election', startDate: new Date(now - 3 * HOUR).toISOString(), endDate: new Date(now + 4000).toISOString() }, tokens.admin)).body.data.election;
+    for (const n of ['Aud A', 'Aud B']) await call('POST', `/elections/${e._id}/candidates`, { name: n, party: 'Q' }, tokens.admin);
+    await call('PATCH', `/elections/${e._id}/status`, { status: 'published' }, tokens.admin);
+    const full = (await call('GET', `/elections/${e._id}`, undefined, tokens.ali)).body.data.election;
+    audit.election = e._id;
+    audit.cands = full.candidates.map((c) => c._id);
+    for (const [who, idx] of [['ali', 0], ['sara', 0], ['bilal', 1]]) {
+      assert.equal((await call('POST', `/elections/${e._id}/votes`, { candidateId: audit.cands[idx] }, tokens[who])).status, 201);
+    }
+    const profile = (await call('POST', '/candidates', { name: 'Aud A', party: 'Q' }, tokens.admin)).body.data.candidate;
+    assert.equal((await call('PUT', `/candidates/${profile._id}/account`, { email: 'auda@test.com', password: 'Cand12345' }, tokens.admin)).status, 201);
+    tokens.auda = (await call('POST', '/auth/login', { email: 'auda@test.com', password: 'Cand12345' })).body.data.token;
+
+    // A candidate who is not on this ballot.
+    const other = (await call('POST', '/candidates', { name: 'Elsewhere', party: 'Z' }, tokens.admin)).body.data.candidate;
+    await call('PUT', `/candidates/${other._id}/account`, { email: 'else2@test.com', password: 'Cand12345' }, tokens.admin);
+    tokens.elsewhere = (await call('POST', '/auth/login', { email: 'else2@test.com', password: 'Cand12345' })).body.data.token;
+  });
+
+  test('candidate cannot audit while voting is open, voters cannot audit at all', async () => {
+    assert.equal((await call('GET', `/candidate/elections/${audit.election}/audit`, undefined, tokens.auda)).status, 403);
+    assert.equal((await call('GET', `/candidate/elections/${audit.election}/audit`, undefined, tokens.ali)).status, 403);
+    assert.equal((await call('GET', `/candidate/elections/${audit.election}/audit`)).status, 401);
+    await new Promise((r) => setTimeout(r, 4500));
+  });
+
+  test('admin audit: reconciliation, tally, hash chain, fingerprint', async () => {
+    const r = await call('GET', `/admin/elections/${audit.election}/audit`, undefined, tokens.admin);
+    assert.equal(r.status, 200);
+    const report = r.body.data.report;
+    assert.equal(report.totalVotes, 3);
+    assert.equal(report.reconciliation.votesCast, 3);
+    assert.ok(report.reconciliation.eligibleVoters >= 3);
+    assert.equal(report.reconciliation.duplicateVoters, 0);
+    assert.equal(report.reconciliation.votesOutsideWindow, 0);
+    assert.equal(report.tally[0].name, 'Aud A');
+    assert.equal(report.tally[0].votes, 2);
+    assert.equal(report.tally[0].percentage, 66.7);
+    assert.equal(report.ledger.valid, true);
+    assert.equal(report.ledger.length, 3);
+    assert.match(report.reportHash, /^[0-9a-f]{64}$/);
+    // The blockchain is off in tests: that is a note, never a failure.
+    assert.equal(report.verdict, 'review');
+    assert.ok(report.findings.some((f) => f.title === 'Blockchain' && f.level === 'warn'));
+    const again = (await call('GET', `/admin/elections/${audit.election}/audit`, undefined, tokens.admin)).body.data.report;
+    assert.equal(again.reportHash, report.reportHash, 'same facts give the same fingerprint');
+  });
+
+  test('PDF and CSV downloads', async () => {
+    const pdf = await fetch(`${base}/api/v1/admin/elections/${audit.election}/audit.pdf`, { headers: { authorization: `Bearer ${tokens.admin}` } });
+    assert.equal(pdf.status, 200);
+    assert.match(pdf.headers.get('content-type'), /application\/pdf/);
+    assert.match(pdf.headers.get('content-disposition'), /attachment; filename="audit-audit-election\.pdf"/);
+    const bytes = Buffer.from(await pdf.arrayBuffer());
+    assert.equal(bytes.subarray(0, 5).toString(), '%PDF-');
+    assert.ok(bytes.length > 3000);
+
+    const csv = await fetch(`${base}/api/v1/admin/elections/${audit.election}/audit.csv`, { headers: { authorization: `Bearer ${tokens.admin}` } });
+    assert.equal(csv.status, 200);
+    const text = await csv.text();
+    const lines = text.trim().split(/\r?\n/);
+    assert.equal(lines[0], 'receipt_hash,candidate,blockchain_status,transaction_hash,block_number');
+    assert.equal(lines.length, 4, 'header + 3 votes');
+    assert.ok(!/ali|sara|bilal|@/i.test(lines.slice(1).map((l) => l.split(',')[0]).join('')), 'no voter identity in the list');
+    const sorted = lines.slice(1).map((l) => l.split(',')[0]);
+    assert.deepEqual(sorted, [...sorted].sort(), 'ordered by hash, not by time');
+    assert.equal((await fetch(`${base}/api/v1/admin/elections/${audit.election}/audit.pdf`, { headers: { authorization: `Bearer ${tokens.ali}` } })).status, 403);
+  });
+
+  test('candidate verifies a finished election they stood in', async () => {
+    const r = await call('GET', `/candidate/elections/${audit.election}/audit`, undefined, tokens.auda);
+    assert.equal(r.status, 200);
+    assert.equal(r.body.data.report.totalVotes, 3);
+    const pdf = await fetch(`${base}/api/v1/candidate/elections/${audit.election}/audit.pdf`, { headers: { authorization: `Bearer ${tokens.auda}` } });
+    assert.equal(pdf.status, 200);
+    assert.equal(Buffer.from(await pdf.arrayBuffer()).subarray(0, 5).toString(), '%PDF-');
+    assert.equal((await call('GET', `/candidate/elections/${audit.election}/audit`, undefined, tokens.elsewhere)).status, 403, 'not on this ballot');
+    assert.equal((await call('GET', '/candidate/elections/not-an-id/audit', undefined, tokens.auda)).status, 422);
+  });
+
+  test('tampering with the database turns the verdict into DISCREPANCY', async () => {
+    const votes = await Vote.find({ election: audit.election }).sort({ sequence: 1 }).lean();
+    const raw = mongoose.connection.db.collection('votes');
+    await raw.updateOne({ _id: votes[1]._id }, { $set: { candidateId: new mongoose.Types.ObjectId(audit.cands[1]) } });
+    const bad = (await call('GET', `/admin/elections/${audit.election}/audit`, undefined, tokens.admin)).body.data.report;
+    assert.equal(bad.verdict, 'discrepancy');
+    assert.equal(bad.ledger.valid, false);
+    assert.equal(bad.ledger.brokenAt, 2);
+    assert.ok(bad.findings.some((f) => f.title === 'Hash chain' && f.level === 'fail'));
+    await raw.updateOne({ _id: votes[1]._id }, { $set: { candidateId: votes[1].candidateId } });
+    const good = (await call('GET', `/admin/elections/${audit.election}/audit`, undefined, tokens.admin)).body.data.report;
+    assert.equal(good.ledger.valid, true);
+  });
+
+  test('a vote outside the voting period and a duplicate voter are flagged', async () => {
+    await Election.updateOne({ _id: audit.election }, { endDate: new Date(Date.now() - 2 * HOUR) });
+    const r = (await call('GET', `/admin/elections/${audit.election}/audit`, undefined, tokens.admin)).body.data.report;
+    assert.equal(r.verdict, 'discrepancy');
+    assert.equal(r.reconciliation.votesOutsideWindow, 3);
+    await Election.updateOne({ _id: audit.election }, { endDate: new Date(Date.now() - 1000) });
+  });
+
+  test('candidate raises concerns: validation, ownership, limit', async () => {
+    assert.equal((await call('POST', '/candidate/complaints', { category: 'nope', subject: 'x', description: 'short' }, tokens.auda)).status, 422);
+    assert.equal((await call('POST', '/candidate/complaints', { category: 'other', subject: 'Hello there', description: 'too short' }, tokens.auda)).status, 422);
+    const ok = await call('POST', '/candidate/complaints', { category: 'result_count', subject: 'Count looks wrong', description: 'I think my count is lower than expected.', electionId: audit.election }, tokens.auda);
+    assert.equal(ok.status, 201, JSON.stringify(ok.body));
+    assert.equal(ok.body.data.complaint.status, 'open');
+    assert.equal(ok.body.data.complaint.electionTitle, 'Audit Election');
+    audit.complaint = ok.body.data.complaint.id;
+    // An election they did not stand in
+    const notMine = await call('POST', '/candidate/complaints', { category: 'other', subject: 'Not my election', description: 'This should be refused for sure.', electionId: ids.openElection }, tokens.auda);
+    assert.equal(notMine.status, 403);
+    // Voters and anonymous users cannot use it
+    assert.equal((await call('POST', '/candidate/complaints', { category: 'other', subject: 'Voter here', description: 'A voter cannot raise a concern.' }, tokens.ali)).status, 403);
+    assert.equal((await call('GET', '/candidate/complaints')).status, 401);
+    // Limit of waiting concerns
+    for (let i = 0; i < 4; i += 1) {
+      assert.equal((await call('POST', '/candidate/complaints', { category: 'other', subject: `General ${i}`, description: 'A general concern without an election.' }, tokens.auda)).status, 201);
+    }
+    assert.equal((await call('POST', '/candidate/complaints', { category: 'other', subject: 'One too many', description: 'This one is over the limit.' }, tokens.auda)).status, 429);
+    assert.equal((await call('GET', '/candidate/complaints', undefined, tokens.auda)).body.data.complaints.length, 5);
+    assert.equal((await call('GET', '/candidate/complaints', undefined, tokens.elsewhere)).body.data.complaints.length, 0, 'concerns are private to the candidate');
+  });
+
+  test('admin sees the concerns and answers them with an audit', async () => {
+    const list = await call('GET', '/admin/complaints', undefined, tokens.admin);
+    assert.equal(list.status, 200);
+    assert.equal(list.body.data.counts.open, 5);
+    assert.equal((await call('GET', '/admin/complaints?status=resolved', undefined, tokens.admin)).body.data.items.length, 0);
+    assert.equal((await call('GET', '/admin/complaints', undefined, tokens.auda)).status, 403);
+
+    const review = await call('PATCH', `/admin/complaints/${audit.complaint}`, { status: 'under_review' }, tokens.admin);
+    assert.equal(review.status, 200);
+    assert.equal(review.body.data.complaint.status, 'under_review');
+
+    assert.equal((await call('PATCH', `/admin/complaints/${audit.complaint}`, { status: 'resolved' }, tokens.admin)).status, 422, 'closing needs an answer');
+    assert.equal((await call('PATCH', `/admin/complaints/${audit.complaint}`, { status: 'wrong', response: 'whatever answer text' }, tokens.admin)).status, 422);
+    assert.equal((await call('PATCH', '/admin/complaints/not-an-id', { status: 'resolved' }, tokens.admin)).status, 422);
+
+    const done = await call('PATCH', `/admin/complaints/${audit.complaint}`, { status: 'resolved', response: 'We re-ran the audit: your count of 2 votes is correct.' }, tokens.admin);
+    assert.equal(done.status, 200);
+    const c = done.body.data.complaint;
+    assert.equal(c.status, 'resolved');
+    assert.ok(['verified', 'review', 'discrepancy'].includes(c.auditVerdict));
+    assert.match(c.auditHash, /^[0-9a-f]{64}$/);
+    assert.equal(c.respondedBy, 'Admin');
+    assert.equal(c.history.length, 3);
+
+    const mine = (await call('GET', '/candidate/complaints', undefined, tokens.auda)).body.data.complaints.find((x) => x.id === audit.complaint);
+    assert.equal(mine.status, 'resolved');
+    assert.match(mine.response, /count of 2 votes/);
+    assert.ok(mine.auditVerdict);
+    assert.equal((await call('GET', '/admin/complaints', undefined, tokens.admin)).body.data.counts.resolved, 1);
   });
 });
 

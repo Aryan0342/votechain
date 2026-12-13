@@ -7,6 +7,12 @@ abstract final class CandidateRoutes {
   static const String resultsPath = 'results/:$electionIdParam';
   static const String resultsName = 'candidate-election-results';
 
+  static const String auditPath = 'audit/:$electionIdParam';
+  static const String auditName = 'candidate-election-audit';
+
+  /// `/candidate/audit/:electionId`
+  static String audit(String electionId) => '$home/audit/$electionId';
+
   /// `/candidate/results/:electionId`
   static String results(String electionId) => '$home/results/$electionId';
 }

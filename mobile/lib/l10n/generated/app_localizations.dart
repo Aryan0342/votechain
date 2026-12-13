@@ -3645,6 +3645,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Back to voter login'**
   String get candLoginBack;
+
+  /// No description provided for @landingSubtitleShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Vote from your phone in elections you are eligible for. Safe, private, and checked on a public blockchain.'**
+  String get landingSubtitleShort;
+
+  /// No description provided for @landingStepsShort.
+  ///
+  /// In en, this message translates to:
+  /// **'3 simple steps'**
+  String get landingStepsShort;
 }
 
 class _AppLocalizationsDelegate

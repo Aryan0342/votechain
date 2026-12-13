@@ -1990,4 +1990,11 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get candLoginBack => 'ووٹر لاگ ان پر واپس';
+
+  @override
+  String get landingSubtitleShort =>
+      'اپنے فون سے ان انتخابات میں ووٹ دیں جن کے آپ اہل ہیں۔ محفوظ، خفیہ، اور عوامی بلاک چین پر چیک کیا گیا۔';
+
+  @override
+  String get landingStepsShort => 'صرف 3 آسان مرحلے';
 }

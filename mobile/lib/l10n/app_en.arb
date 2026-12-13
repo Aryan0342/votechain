@@ -921,5 +921,7 @@
   "candLoginTitle": "Candidate login",
   "candLoginSubtitle": "Sign in with the email and password the election office gave you.",
   "candLoginNotCandidate": "This is not a candidate account. Use the normal login instead.",
-  "candLoginBack": "Back to voter login"
+  "candLoginBack": "Back to voter login",
+  "landingSubtitleShort": "Vote from your phone in elections you are eligible for. Safe, private, and checked on a public blockchain.",
+  "landingStepsShort": "3 simple steps"
 }

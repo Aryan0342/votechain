@@ -13,6 +13,7 @@ const DOCUMENT_PATHS = Object.freeze({
 });
 const AppError = require('../utils/AppError');
 const registryService = require('./registryService');
+const VoterRegistry = require('../models/VoterRegistry');
 const voteRepository = require('../repositories/voteRepository');
 const {
   APPROVAL_STATUSES,
@@ -65,7 +66,8 @@ class AdminService {
     }
 
     const documents = await verificationService.listDocuments(voterId);
-    return { ...voter.toJSON(), documents };
+    const entry = voter.registryId ? await VoterRegistry.findById(voter.registryId, { hasPortrait: 1 }).lean() : null;
+    return { ...voter.toJSON(), documents, registryHasPortrait: Boolean(entry && entry.hasPortrait) };
   }
 
   /**

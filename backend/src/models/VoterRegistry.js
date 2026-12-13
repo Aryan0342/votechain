@@ -23,6 +23,8 @@ const voterRegistrySchema = new mongoose.Schema(
     groups: { type: [{ type: String, trim: true, maxlength: 60 }], default: [] },
     city: { type: String, trim: true, maxlength: 80 },
     constituency: { type: String, trim: true, maxlength: 80 },
+    // True when a portrait photo is stored for this person (see RegistryPortrait).
+    hasPortrait: { type: Boolean, default: false },
     // Set when someone has registered with this entry: one entry, one account.
     claimedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
     claimedAt: { type: Date },

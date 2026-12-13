@@ -3513,6 +3513,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not load the check. Please try again.'**
   String get auditLoadError;
+
+  /// No description provided for @concernAutoBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-checked'**
+  String get concernAutoBadge;
+
+  /// No description provided for @concernEscalatedBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent to the office'**
+  String get concernEscalatedBadge;
+
+  /// No description provided for @concernProofTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Proof'**
+  String get concernProofTitle;
+
+  /// No description provided for @concernProofChecked.
+  ///
+  /// In en, this message translates to:
+  /// **'Checked on {time}'**
+  String concernProofChecked(String time);
+
+  /// No description provided for @concernProofChain.
+  ///
+  /// In en, this message translates to:
+  /// **'The blockchain holds {chain} votes. The app holds {app} votes.'**
+  String concernProofChain(String chain, String app);
+
+  /// No description provided for @concernProofMine.
+  ///
+  /// In en, this message translates to:
+  /// **'Your votes: app {app}, blockchain {chain}'**
+  String concernProofMine(String app, String chain);
+
+  /// No description provided for @concernProofTx.
+  ///
+  /// In en, this message translates to:
+  /// **'Your votes on the blockchain'**
+  String get concernProofTx;
+
+  /// No description provided for @concernProofBlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Block {block}'**
+  String concernProofBlock(String block);
+
+  /// No description provided for @concernProofOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get concernProofOpen;
+
+  /// No description provided for @concernProofContract.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the public contract'**
+  String get concernProofContract;
+
+  /// No description provided for @concernProofCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Report code: {code}'**
+  String concernProofCode(String code);
+
+  /// No description provided for @concernNotSatisfied.
+  ///
+  /// In en, this message translates to:
+  /// **'I am not satisfied'**
+  String get concernNotSatisfied;
+
+  /// No description provided for @concernReopened.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent to the election office for a manual review.'**
+  String get concernReopened;
 }
 
 class _AppLocalizationsDelegate

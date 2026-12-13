@@ -568,5 +568,18 @@
   "auditReportCode": "رپورٹ کوڈ",
   "auditNotHappy": "اب بھی مطمئن نہیں؟ شکایت درج کریں",
   "auditDownloadFailed": "فائل ڈاؤن لوڈ نہیں ہو سکی۔ دوبارہ کوشش کریں۔",
-  "auditLoadError": "چیک لوڈ نہیں ہو سکا۔ دوبارہ کوشش کریں۔"
+  "auditLoadError": "چیک لوڈ نہیں ہو سکا۔ دوبارہ کوشش کریں۔",
+  "concernAutoBadge": "خودکار جانچ",
+  "concernEscalatedBadge": "آفس کو بھیجی گئی",
+  "concernProofTitle": "ثبوت",
+  "concernProofChecked": "جانچ کا وقت: {time}",
+  "concernProofChain": "بلاک چین میں {chain} ووٹ ہیں۔ ایپ میں {app} ووٹ ہیں۔",
+  "concernProofMine": "آپ کے ووٹ: ایپ {app}، بلاک چین {chain}",
+  "concernProofTx": "بلاک چین پر آپ کے ووٹ",
+  "concernProofBlock": "بلاک {block}",
+  "concernProofOpen": "کھولیں",
+  "concernProofContract": "عوامی کنٹریکٹ کھولیں",
+  "concernProofCode": "رپورٹ کوڈ: {code}",
+  "concernNotSatisfied": "میں مطمئن نہیں ہوں",
+  "concernReopened": "دستی جائزے کے لیے الیکشن آفس کو بھیج دیا گیا۔"
 }

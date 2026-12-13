@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../l10n/error_messages.dart';
 import '../../../../l10n/l10n.dart';
@@ -110,7 +111,7 @@ class CandidateConcernsTab extends ConsumerWidget {
   }
 }
 
-class _ConcernCard extends StatelessWidget {
+class _ConcernCard extends ConsumerWidget {
   const _ConcernCard({required this.concern});
 
   final Concern concern;
@@ -141,8 +142,24 @@ class _ConcernCard extends StatelessWidget {
         _ => null,
       };
 
+  Future<void> _reopen(BuildContext context, WidgetRef ref) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final done = context.l10n.concernReopened;
+    try {
+      await ref.read(candidateRemoteDataSourceProvider).reopenConcern(concern.id);
+      ref.invalidate(candidateConcernsProvider);
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(done)));
+    } on AuthFailure catch (error) {
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(error.message)));
+    }
+  }
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final textTheme = Theme.of(context).textTheme;
     final (label, color) = _status(context);
     final audit = _auditText(context);
@@ -159,6 +176,19 @@ class _ConcernCard extends StatelessWidget {
               VoteChainStatusBadge(label: label, color: color),
             ],
           ),
+          if (concern.autoResolved || concern.escalated) ...[
+            const SizedBox(height: 6),
+            Wrap(spacing: 6, children: [
+              if (concern.autoResolved)
+                VoteChainStatusBadge(
+                    label: context.l10n.concernAutoBadge,
+                    color: AppColors.primaryDisplay),
+              if (concern.escalated)
+                VoteChainStatusBadge(
+                    label: context.l10n.concernEscalatedBadge,
+                    color: const Color(0xFFB45309)),
+            ]),
+          ],
           const SizedBox(height: 4),
           Text(
             [
@@ -203,6 +233,122 @@ class _ConcernCard extends StatelessWidget {
               ),
             ),
           ],
+          if (concern.evidence != null) ...[
+            const SizedBox(height: AppSpacing.md),
+            _ProofPanel(evidence: concern.evidence!),
+          ],
+          if (concern.status == ConcernStatus.resolved ||
+              concern.status == ConcernStatus.rejected) ...[
+            const SizedBox(height: AppSpacing.sm),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TextButton.icon(
+                onPressed: () => _reopen(context, ref),
+                icon: const Icon(Icons.undo_rounded),
+                label: Text(context.l10n.concernNotSatisfied),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// The blockchain proof of an automatic answer: totals on both sides and a
+/// link to each of the candidate's own votes on the public blockchain.
+class _ProofPanel extends StatelessWidget {
+  const _ProofPanel({required this.evidence});
+
+  final ConcernEvidence evidence;
+
+  Future<void> _open(BuildContext context, String url) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final failed = context.l10n.receiptOpenFailed;
+    final opened =
+        await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
+    if (!opened) {
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(failed)));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final textTheme = Theme.of(context).textTheme;
+    final e = evidence;
+    final matches = e.onChainTotal != null && e.onChainTotal == e.databaseTotal;
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(AppSpacing.md),
+      decoration: BoxDecoration(
+        color: AppColors.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: (matches ? AppColors.primaryDisplay : AppColors.outlineVariant)
+              .withValues(alpha: 0.5),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(children: [
+            Icon(matches ? Icons.verified_rounded : Icons.link_rounded,
+                color: AppColors.primaryDisplay, size: 20),
+            const SizedBox(width: 6),
+            Text(l10n.concernProofTitle, style: textTheme.titleSmall),
+          ]),
+          const SizedBox(height: 6),
+          Text(l10n.concernProofChecked(ElectionFormatters.dateTime(e.checkedAt)),
+              style: textTheme.bodySmall
+                  ?.copyWith(color: AppColors.textSecondary)),
+          if (e.onChainTotal != null) ...[
+            const SizedBox(height: 4),
+            Text(l10n.concernProofChain('${e.onChainTotal}', '${e.databaseTotal ?? 0}'),
+                style: textTheme.bodyMedium),
+          ],
+          if (e.myChainVotes != null) ...[
+            const SizedBox(height: 2),
+            Text(l10n.concernProofMine('${e.myDatabaseVotes ?? 0}', '${e.myChainVotes}'),
+                style: textTheme.bodyMedium),
+          ],
+          if (e.proofs.isNotEmpty) ...[
+            const SizedBox(height: AppSpacing.sm),
+            Text(l10n.concernProofTx, style: textTheme.labelLarge),
+            for (final proof in e.proofs)
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Row(children: [
+                  Expanded(
+                    child: Text(
+                      '${ElectionFormatters.truncateHash(proof.txHash)}'
+                      '${proof.blockNumber != null ? '  •  ${l10n.concernProofBlock('${proof.blockNumber}')}' : ''}',
+                      style: textTheme.bodySmall,
+                    ),
+                  ),
+                  if (proof.txUrl != null)
+                    TextButton(
+                      onPressed: () => _open(context, proof.txUrl!),
+                      child: Text(l10n.concernProofOpen),
+                    ),
+                ]),
+              ),
+          ],
+          if (e.contractUrl != null)
+            TextButton.icon(
+              onPressed: () => _open(context, e.contractUrl!),
+              icon: const Icon(Icons.open_in_new_rounded, size: 18),
+              label: Text(l10n.concernProofContract),
+            ),
+          if (e.reportHash.isNotEmpty)
+            Text(
+              l10n.concernProofCode(e.reportHash.substring(0, 16)),
+              style: textTheme.bodySmall
+                  ?.copyWith(color: AppColors.textSecondary),
+            ),
         ],
       ),
     );

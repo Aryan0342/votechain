@@ -858,5 +858,59 @@
   "auditReportCode": "Report code",
   "auditNotHappy": "Still not satisfied? Raise a concern",
   "auditDownloadFailed": "Could not download the file. Please try again.",
-  "auditLoadError": "Could not load the check. Please try again."
+  "auditLoadError": "Could not load the check. Please try again.",
+  "concernAutoBadge": "Auto-checked",
+  "concernEscalatedBadge": "Sent to the office",
+  "concernProofTitle": "Proof",
+  "concernProofChecked": "Checked on {time}",
+  "@concernProofChecked": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "concernProofChain": "The blockchain holds {chain} votes. The app holds {app} votes.",
+  "@concernProofChain": {
+    "placeholders": {
+      "chain": {
+        "type": "String"
+      },
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "concernProofMine": "Your votes: app {app}, blockchain {chain}",
+  "@concernProofMine": {
+    "placeholders": {
+      "app": {
+        "type": "String"
+      },
+      "chain": {
+        "type": "String"
+      }
+    }
+  },
+  "concernProofTx": "Your votes on the blockchain",
+  "concernProofBlock": "Block {block}",
+  "@concernProofBlock": {
+    "placeholders": {
+      "block": {
+        "type": "String"
+      }
+    }
+  },
+  "concernProofOpen": "Open",
+  "concernProofContract": "Open the public contract",
+  "concernProofCode": "Report code: {code}",
+  "@concernProofCode": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "concernNotSatisfied": "I am not satisfied",
+  "concernReopened": "Sent to the election office for a manual review."
 }

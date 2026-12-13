@@ -616,7 +616,7 @@ describe('audit report and candidate concerns', () => {
     assert.equal((await call('POST', '/candidate/complaints', { category: 'other', subject: 'Hello there', description: 'too short' }, tokens.auda)).status, 422);
     const ok = await call('POST', '/candidate/complaints', { category: 'result_count', subject: 'Count looks wrong', description: 'I think my count is lower than expected.', electionId: audit.election }, tokens.auda);
     assert.equal(ok.status, 201, JSON.stringify(ok.body));
-    assert.equal(ok.body.data.complaint.status, 'open');
+    assert.equal(ok.body.data.complaint.status, 'under_review', 'blockchain is off in tests, so no automatic answer');
     assert.equal(ok.body.data.complaint.electionTitle, 'Audit Election');
     audit.complaint = ok.body.data.complaint.id;
     // An election they did not stand in
@@ -637,7 +637,8 @@ describe('audit report and candidate concerns', () => {
   test('admin sees the concerns and answers them with an audit', async () => {
     const list = await call('GET', '/admin/complaints', undefined, tokens.admin);
     assert.equal(list.status, 200);
-    assert.equal(list.body.data.counts.open, 5);
+    assert.equal(list.body.data.counts.open, 4);
+    assert.equal(list.body.data.counts.under_review, 1);
     assert.equal((await call('GET', '/admin/complaints?status=resolved', undefined, tokens.admin)).body.data.items.length, 0);
     assert.equal((await call('GET', '/admin/complaints', undefined, tokens.auda)).status, 403);
 
@@ -656,13 +657,109 @@ describe('audit report and candidate concerns', () => {
     assert.ok(['verified', 'review', 'discrepancy'].includes(c.auditVerdict));
     assert.match(c.auditHash, /^[0-9a-f]{64}$/);
     assert.equal(c.respondedBy, 'Admin');
-    assert.equal(c.history.length, 3);
+    assert.equal(c.history.length, 4, 'raised, auto-checked, reviewed, answered');
 
     const mine = (await call('GET', '/candidate/complaints', undefined, tokens.auda)).body.data.complaints.find((x) => x.id === audit.complaint);
     assert.equal(mine.status, 'resolved');
     assert.match(mine.response, /count of 2 votes/);
     assert.ok(mine.auditVerdict);
     assert.equal((await call('GET', '/admin/complaints', undefined, tokens.admin)).body.data.counts.resolved, 1);
+  });
+
+  describe('automatic check of a concern', () => {
+    const blockchainService = require('../src/services/blockchainService');
+    const voteService = require('../src/services/voteService');
+    const original = {};
+    let chainMode = 'match';
+
+    test('simulate a healthy blockchain', async () => {
+      original.getConfig = blockchainService.getConfig;
+      original.compare = voteService.compareWithBlockchain;
+      blockchainService.getConfig = () => ({ enabled: true, contractAddress: '0xabc', explorerUrl: 'https://scan.test', chainId: 1 });
+      voteService.compareWithBlockchain = async (_election, counts) => {
+        const rows = [...counts.entries()].map(([candidateId, n]) => ({ candidateId, onChain: chainMode === 'match' ? n : n + 1 }));
+        const total = rows.reduce((sum, row) => sum + row.onChain, 0);
+        return { unavailable: false, recorded: true, onChainTotal: total, matches: chainMode === 'match', candidates: rows };
+      };
+      // Make room: close the waiting concerns.
+      await mongoose.connection.db.collection('complaints').updateMany({ status: { $in: ['open', 'under_review'] } }, { $set: { status: 'rejected' } });
+    });
+
+    test('a clean audit answers the candidate immediately', async () => {
+      const r = await call('POST', '/candidate/complaints', { category: 'result_count', subject: 'Is my count right', description: 'Please double check my vote count.', electionId: audit.election }, tokens.auda);
+      assert.equal(r.status, 201);
+      const c = r.body.data.complaint;
+      assert.equal(c.status, 'resolved');
+      assert.equal(c.autoResolved, true);
+      assert.equal(c.auditVerdict, 'verified');
+      assert.match(c.response, /You received 2 vote\(s\)/);
+      assert.match(c.response, /position 1 of 2/);
+      assert.equal(c.unread, false, 'the candidate already saw it');
+      assert.equal(c.evidence.contractAddress, '0xabc');
+      assert.equal(c.evidence.onChainTotal, 3);
+      assert.equal(c.evidence.databaseTotal, 3);
+      assert.match(c.evidence.reportHash, /^[0-9a-f]{64}$/);
+      assert.deepEqual(c.evidence.myVotes, { database: 2, onChain: 2 });
+      assert.deepEqual(c.evidence.tally.map((t) => [t.name, t.votes, t.onChain]), [['Aud A', 2, 2], ['Aud B', 1, 1]]);
+      assert.ok(Array.isArray(c.evidence.proofs));
+      audit.autoComplaint = c.id;
+
+      const missing = await call('POST', '/candidate/complaints', { category: 'votes_missing', subject: 'Votes missing', description: 'I think some votes are missing.', electionId: audit.election }, tokens.auda);
+      assert.equal(missing.body.data.complaint.status, 'resolved');
+      assert.match(missing.body.data.complaint.response, /exactly 3 votes/);
+      const inel = await call('POST', '/candidate/complaints', { category: 'ineligible_voter', subject: 'Ineligible voters', description: 'Somebody not allowed has voted.', electionId: audit.election }, tokens.auda);
+      assert.equal(inel.body.data.complaint.status, 'resolved');
+    });
+
+    test('a concern that cannot be checked by machine goes to the office', async () => {
+      const r = await call('POST', '/candidate/complaints', { category: 'voters_blocked', subject: 'Blocked voters', description: 'My supporters could not vote.', electionId: audit.election }, tokens.auda);
+      assert.equal(r.body.data.complaint.status, 'under_review');
+      assert.equal(r.body.data.complaint.autoResolved, false);
+      assert.equal(r.body.data.complaint.response, null);
+    });
+
+    test('candidate who is not satisfied reopens it for a person', async () => {
+      const r = await call('POST', `/candidate/complaints/${audit.autoComplaint}/reopen`, { note: 'I still do not believe it' }, tokens.auda);
+      assert.equal(r.status, 200);
+      assert.equal(r.body.data.complaint.status, 'under_review');
+      assert.equal(r.body.data.complaint.reopened, true);
+      assert.equal((await call('POST', `/candidate/complaints/${audit.autoComplaint}/reopen`, {}, tokens.auda)).status, 409, 'cannot reopen one that is not closed');
+      assert.equal((await call('POST', `/candidate/complaints/${audit.autoComplaint}/reopen`, {}, tokens.elsewhere)).status, 404, 'not their concern');
+      const admin = (await call('GET', '/admin/complaints', undefined, tokens.admin)).body.data;
+      assert.ok(admin.counts.escalated >= 1);
+      assert.ok(admin.items.find((i) => i.id === audit.autoComplaint || i._id === audit.autoComplaint).escalated);
+    });
+
+    test('a problem found by the automatic check alerts the office', async () => {
+      await mongoose.connection.db.collection('complaints').updateMany({ status: 'under_review' }, { $set: { status: 'rejected' } });
+      chainMode = 'mismatch';
+      const r = await call('POST', '/candidate/complaints', { category: 'result_count', subject: 'Count is wrong', description: 'The count does not look right to me.', electionId: audit.election }, tokens.auda);
+      const c = r.body.data.complaint;
+      assert.equal(c.status, 'under_review');
+      assert.equal(c.escalated, true);
+      assert.equal(c.autoResolved, false);
+      assert.equal(c.auditVerdict, 'discrepancy');
+      assert.match(c.response, /office has been alerted/);
+      chainMode = 'match';
+    });
+
+    test('an admin answer shows as unread until the candidate opens the tab', async () => {
+      const mine = (await call('GET', '/candidate/complaints', undefined, tokens.auda)).body.data.complaints;
+      const target = mine.find((x) => x.escalated && x.auditVerdict === 'discrepancy');
+      const done = await call('PATCH', `/admin/complaints/${target.id}`, { status: 'resolved', response: 'We investigated and fixed the mismatch.' }, tokens.admin);
+      assert.equal(done.status, 200);
+      assert.equal(done.body.data.complaint.escalated, false);
+      let list = (await call('GET', '/candidate/complaints', undefined, tokens.auda)).body.data.complaints;
+      assert.ok(list.some((x) => x.unread));
+      assert.equal((await call('POST', '/candidate/complaints/read', {}, tokens.auda)).status, 200);
+      list = (await call('GET', '/candidate/complaints', undefined, tokens.auda)).body.data.complaints;
+      assert.ok(!list.some((x) => x.unread));
+    });
+
+    test('restore the real blockchain service', async () => {
+      blockchainService.getConfig = original.getConfig;
+      voteService.compareWithBlockchain = original.compare;
+    });
   });
 });
 

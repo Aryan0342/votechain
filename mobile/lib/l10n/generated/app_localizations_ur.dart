@@ -1912,4 +1912,53 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get auditLoadError => 'چیک لوڈ نہیں ہو سکا۔ دوبارہ کوشش کریں۔';
+
+  @override
+  String get concernAutoBadge => 'خودکار جانچ';
+
+  @override
+  String get concernEscalatedBadge => 'آفس کو بھیجی گئی';
+
+  @override
+  String get concernProofTitle => 'ثبوت';
+
+  @override
+  String concernProofChecked(String time) {
+    return 'جانچ کا وقت: $time';
+  }
+
+  @override
+  String concernProofChain(String chain, String app) {
+    return 'بلاک چین میں $chain ووٹ ہیں۔ ایپ میں $app ووٹ ہیں۔';
+  }
+
+  @override
+  String concernProofMine(String app, String chain) {
+    return 'آپ کے ووٹ: ایپ $app، بلاک چین $chain';
+  }
+
+  @override
+  String get concernProofTx => 'بلاک چین پر آپ کے ووٹ';
+
+  @override
+  String concernProofBlock(String block) {
+    return 'بلاک $block';
+  }
+
+  @override
+  String get concernProofOpen => 'کھولیں';
+
+  @override
+  String get concernProofContract => 'عوامی کنٹریکٹ کھولیں';
+
+  @override
+  String concernProofCode(String code) {
+    return 'رپورٹ کوڈ: $code';
+  }
+
+  @override
+  String get concernNotSatisfied => 'میں مطمئن نہیں ہوں';
+
+  @override
+  String get concernReopened => 'دستی جائزے کے لیے الیکشن آفس کو بھیج دیا گیا۔';
 }

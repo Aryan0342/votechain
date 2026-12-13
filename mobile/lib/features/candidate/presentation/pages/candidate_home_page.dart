@@ -37,6 +37,7 @@ class CandidateHomePage extends ConsumerStatefulWidget {
 
 class _CandidateHomePageState extends ConsumerState<CandidateHomePage> {
   int _tab = 0;
+  bool _badgeCleared = false;
 
   Future<void> _signOut() async {
     final confirmed = await showDialog<bool>(
@@ -65,6 +66,10 @@ class _CandidateHomePageState extends ConsumerState<CandidateHomePage> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final concerns = ref.watch(candidateConcernsProvider).valueOrNull;
+    final unread = _badgeCleared || concerns == null
+        ? 0
+        : concerns.where((c) => c.unread).length;
 
     return Scaffold(
       backgroundColor: AppColors.surfaceContainerLowest,
@@ -82,7 +87,15 @@ class _CandidateHomePageState extends ConsumerState<CandidateHomePage> {
         backgroundColor: AppColors.surfaceContainerLow,
         indicatorColor: AppColors.primaryDisplay.withValues(alpha: 0.18),
         selectedIndex: _tab,
-        onDestinationSelected: (value) => setState(() => _tab = value),
+        onDestinationSelected: (value) {
+          setState(() {
+            _tab = value;
+            if (value == 1) _badgeCleared = true;
+          });
+          if (value == 1) {
+            ref.read(candidateRemoteDataSourceProvider).markConcernsRead();
+          }
+        },
         destinations: [
           NavigationDestination(
             icon: const Icon(Icons.how_to_vote_outlined),
@@ -90,7 +103,11 @@ class _CandidateHomePageState extends ConsumerState<CandidateHomePage> {
             label: l10n.candTabElections,
           ),
           NavigationDestination(
-            icon: const Icon(Icons.support_agent_outlined),
+            icon: Badge(
+              isLabelVisible: unread > 0,
+              label: Text('$unread'),
+              child: const Icon(Icons.support_agent_outlined),
+            ),
             selectedIcon: const Icon(Icons.support_agent_rounded),
             label: l10n.candTabConcerns,
           ),

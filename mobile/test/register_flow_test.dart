@@ -100,37 +100,43 @@ void main() {
     expect(state.fullName, isEmpty);
   });
 
-  testWidgets('the form shows what was typed before when it is reopened',
+  testWidgets('leaving the form clears it: nothing typed comes back',
       (tester) async {
     final auth = _FakeAuth();
     final container = _container(auth);
     addTearDown(container.dispose);
+
+    Widget app(Widget home) => UncontrolledProviderScope(
+          container: container,
+          child: MaterialApp(
+            theme: AppTheme.dark,
+            locale: const Locale('en'),
+            supportedLocales: AppLocalizations.supportedLocales,
+            localizationsDelegates: const [
+              AppLocalizations.delegate,
+              GlobalMaterialLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+            ],
+            home: home,
+          ),
+        );
+
+    await tester.pumpWidget(app(const RegisterPage()));
+    await tester.pump();
     final controller = container.read(registerControllerProvider.notifier);
     _fill(controller);
+    await tester.pump();
+    expect(container.read(registerControllerProvider).email, 'test@example.com');
 
-    await tester.pumpWidget(
-      UncontrolledProviderScope(
-        container: container,
-        child: MaterialApp(
-          theme: AppTheme.dark,
-          locale: const Locale('en'),
-          supportedLocales: AppLocalizations.supportedLocales,
-          localizationsDelegates: const [
-            AppLocalizations.delegate,
-            GlobalMaterialLocalizations.delegate,
-            GlobalWidgetsLocalizations.delegate,
-            GlobalCupertinoLocalizations.delegate,
-          ],
-          home: const RegisterPage(),
-        ),
-      ),
-    );
+    // Leave the page, then come back.
+    await tester.pumpWidget(app(const SizedBox()));
+    await tester.pump();
+    await tester.pumpWidget(app(const RegisterPage()));
     await tester.pump();
 
-    expect(find.text('Test User'), findsOneWidget);
-    expect(find.text('test@example.com'), findsOneWidget);
-    // The phone field shows the national digits and its country code.
-    expect(find.text('3001234567'), findsOneWidget);
-    expect(find.text('+92'), findsOneWidget);
+    expect(find.text('Test User'), findsNothing);
+    expect(find.text('test@example.com'), findsNothing);
+    expect(container.read(registerControllerProvider).email, isEmpty);
   });
 }

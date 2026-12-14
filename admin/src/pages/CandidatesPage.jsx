@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { candidateApi, electionApi } from '../api/endpoints';
 import CandidateDrawer from '../components/CandidateDrawer';
@@ -120,6 +120,7 @@ export default function CandidatesPage() {
     .filter(Boolean);
   const totalPages = Math.max(1, Math.ceil(visible.length / PAGE_SIZE));
   const pageRows = visible.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  const hasLoose = pageRows.some((person) => person.entries.length === 0);
 
   const setElectionFilter = (value) => {
     const next = new URLSearchParams(params);
@@ -241,7 +242,7 @@ export default function CandidatesPage() {
                     <th>Elections</th>
                     <th>Political Party</th>
                     <th>App login</th>
-                    <th className="actions">Actions</th>
+                    {hasLoose && <th className="actions">Actions</th>}
                   </tr>
                 </thead>
                 <tbody>
@@ -258,16 +259,24 @@ export default function CandidatesPage() {
                           </div>
                         </div>
                       </td>
-                      <td style={{ minWidth: 280 }}>
+                      <td style={{ minWidth: 380 }}>
                         {entries.length === 0 ? (
                           <span className="cell-sub">Not on any election yet</span>
                         ) : (
-                          <div className="stack" style={{ gap: 6 }}>
+                          <div
+                            style={{
+                              display: 'grid',
+                              gridTemplateColumns: 'minmax(0, 1fr) auto auto auto',
+                              columnGap: 8,
+                              rowGap: 4,
+                              alignItems: 'center',
+                            }}
+                          >
                             {entries.map(({ election, candidate: entry }) => {
                               const lockReason = candidateLockReason(election);
                               const removeReason = candidateRemoveReason(election);
                               return (
-                                <div key={election._id} className="row" style={{ gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+                                <Fragment key={election._id}>
                                   <Link to={`/elections/${election._id}`} className="cell-title">
                                     {election.title}
                                   </Link>
@@ -292,7 +301,7 @@ export default function CandidatesPage() {
                                     disabled={Boolean(removeReason)}
                                     onClick={() => setRemoving({ election, candidate: entry })}
                                   />
-                                </div>
+                                </Fragment>
                               );
                             })}
                           </div>
@@ -324,6 +333,7 @@ export default function CandidatesPage() {
                           </Button>
                         )}
                       </td>
+                      {hasLoose && (
                       <td className="actions">
                         {entries.length === 0 && (
                           <>
@@ -341,6 +351,7 @@ export default function CandidatesPage() {
                           </>
                         )}
                       </td>
+                      )}
                     </tr>
                   ))}
                 </tbody>

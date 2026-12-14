@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { candidateApi, electionApi } from '../api/endpoints';
 import CandidateDrawer from '../components/CandidateDrawer';
@@ -20,7 +20,7 @@ import {
   SearchField,
   StatCard,
 } from '../components/ui';
-import { candidateLockReason, candidateRemoveReason } from '../utils/electionRules';
+import { candidateLockReason } from '../utils/electionRules';
 import { formatNumber } from '../utils/format';
 
 const PAGE_SIZE = 10;
@@ -120,7 +120,6 @@ export default function CandidatesPage() {
     .filter(Boolean);
   const totalPages = Math.max(1, Math.ceil(visible.length / PAGE_SIZE));
   const pageRows = visible.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
-  const hasLoose = pageRows.some((person) => person.entries.length === 0);
 
   const setElectionFilter = (value) => {
     const next = new URLSearchParams(params);
@@ -239,10 +238,10 @@ export default function CandidatesPage() {
                 <thead>
                   <tr>
                     <th>Candidate</th>
-                    <th>Elections</th>
+                    <th style={{ textAlign: 'center' }}>Elections</th>
                     <th>Political Party</th>
                     <th>App login</th>
-                    {hasLoose && <th className="actions">Actions</th>}
+                    <th className="actions">Actions</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -259,53 +258,13 @@ export default function CandidatesPage() {
                           </div>
                         </div>
                       </td>
-                      <td style={{ minWidth: 380 }}>
-                        {entries.length === 0 ? (
-                          <span className="cell-sub">Not on any election yet</span>
-                        ) : (
-                          <div
-                            style={{
-                              display: 'grid',
-                              gridTemplateColumns: 'minmax(0, 1fr) auto auto auto',
-                              columnGap: 8,
-                              rowGap: 4,
-                              alignItems: 'center',
-                            }}
-                          >
-                            {entries.map(({ election, candidate: entry }) => {
-                              const lockReason = candidateLockReason(election);
-                              const removeReason = candidateRemoveReason(election);
-                              return (
-                                <Fragment key={election._id}>
-                                  <Link to={`/elections/${election._id}`} className="cell-title">
-                                    {election.title}
-                                  </Link>
-                                  <span
-                                    className={`badge badge-${lockReason ? 'muted' : 'success'}`}
-                                    title={lockReason ? `${lockReason}. Candidate details cannot be edited.` : 'Can still be edited'}
-                                  >
-                                    {lockReason ? 'Locked' : 'Editable'}
-                                  </span>
-                                  <IconButton
-                                    icon="edit"
-                                    label={`Edit ${candidate.name} in ${election.title}`}
-                                    title={lockReason || `Edit in ${election.title}`}
-                                    disabled={Boolean(lockReason)}
-                                    onClick={() => setDrawer({ election, candidate: entry })}
-                                  />
-                                  <IconButton
-                                    icon="delete"
-                                    tone="danger"
-                                    label={`Remove ${candidate.name} from ${election.title}`}
-                                    title={removeReason || `Remove from ${election.title}`}
-                                    disabled={Boolean(removeReason)}
-                                    onClick={() => setRemoving({ election, candidate: entry })}
-                                  />
-                                </Fragment>
-                              );
-                            })}
-                          </div>
-                        )}
+                      <td style={{ textAlign: 'center', width: 90 }}>
+                        <span
+                          className={`badge badge-${entries.length ? 'success' : 'muted'}`}
+                          title={entries.length ? entries.map(({ election }) => election.title).join('\n') : 'Not on any election yet'}
+                        >
+                          {entries.length}
+                        </span>
                       </td>
                       <td className="nowrap">
                         <span className={`party${candidate.party ? '' : ' party-independent'}`}>
@@ -333,25 +292,30 @@ export default function CandidatesPage() {
                           </Button>
                         )}
                       </td>
-                      {hasLoose && (
                       <td className="actions">
-                        {entries.length === 0 && (
+                        {profileOf(candidate) && (
                           <>
                             <IconButton
                               icon="edit"
                               label={`Edit ${candidate.name}`}
-                              onClick={() => setDrawer({ profile: candidate })}
+                              title={`Edit ${candidate.name}`}
+                              onClick={() => setDrawer({ profile: profileOf(candidate) })}
                             />
                             <IconButton
                               icon="delete"
                               tone="danger"
-                              label={`Remove ${candidate.name}`}
-                              onClick={() => setRemoving({ election: null, candidate })}
+                              label={`Delete ${candidate.name}`}
+                              title={
+                                entries.length
+                                  ? 'On an election: remove from the election first (open the election)'
+                                  : `Delete ${candidate.name}`
+                              }
+                              disabled={entries.length > 0}
+                              onClick={() => setRemoving({ election: null, candidate: profileOf(candidate) })}
                             />
                           </>
                         )}
                       </td>
-                      )}
                     </tr>
                   ))}
                 </tbody>

@@ -870,7 +870,7 @@
       }
     }
   },
-  "concernProofChain": "The blockchain holds {chain} votes. The app holds {app} votes.",
+  "concernProofChain": "Total votes: blockchain {chain}, app {app}",
   "@concernProofChain": {
     "placeholders": {
       "chain": {

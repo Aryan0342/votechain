@@ -297,58 +297,110 @@ class _ProofPanel extends StatelessWidget {
         children: [
           Row(children: [
             Icon(matches ? Icons.verified_rounded : Icons.link_rounded,
-                color: AppColors.primaryDisplay, size: 20),
-            const SizedBox(width: 6),
-            Text(l10n.concernProofTitle, style: textTheme.titleSmall),
+                color: AppColors.primaryDisplay, size: 22),
+            const SizedBox(width: 8),
+            Text(l10n.concernProofTitle, style: textTheme.titleMedium),
           ]),
-          const SizedBox(height: 6),
+          const SizedBox(height: 4),
           Text(l10n.concernProofChecked(ElectionFormatters.dateTime(e.checkedAt)),
               style: textTheme.bodySmall
                   ?.copyWith(color: AppColors.textSecondary)),
-          if (e.onChainTotal != null) ...[
-            const SizedBox(height: 4),
-            Text(l10n.concernProofChain('${e.onChainTotal}', '${e.databaseTotal ?? 0}'),
-                style: textTheme.bodyMedium),
-          ],
-          if (e.myChainVotes != null) ...[
-            const SizedBox(height: 2),
-            Text(l10n.concernProofMine('${e.myDatabaseVotes ?? 0}', '${e.myChainVotes}'),
-                style: textTheme.bodyMedium),
+          if (e.onChainTotal != null || e.myChainVotes != null) ...[
+            const SizedBox(height: AppSpacing.sm),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(AppSpacing.sm),
+              decoration: BoxDecoration(
+                color: AppColors.surfaceContainerHigh,
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (e.onChainTotal != null)
+                    Text(
+                        l10n.concernProofChain(
+                            '${e.onChainTotal}', '${e.databaseTotal ?? 0}'),
+                        style: textTheme.bodyMedium),
+                  if (e.onChainTotal != null && e.myChainVotes != null)
+                    const SizedBox(height: 4),
+                  if (e.myChainVotes != null)
+                    Text(
+                        l10n.concernProofMine(
+                            '${e.myDatabaseVotes ?? 0}', '${e.myChainVotes}'),
+                        style: textTheme.bodyMedium),
+                ],
+              ),
+            ),
           ],
           if (e.proofs.isNotEmpty) ...[
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.md),
             Text(l10n.concernProofTx, style: textTheme.labelLarge),
             for (final proof in e.proofs)
-              Padding(
-                padding: const EdgeInsets.only(top: 4),
+              Container(
+                width: double.infinity,
+                margin: const EdgeInsets.only(top: 8),
+                padding: const EdgeInsets.fromLTRB(12, 8, 8, 8),
+                decoration: BoxDecoration(
+                  border: Border.all(
+                      color: AppColors.outlineVariant.withValues(alpha: 0.6)),
+                  borderRadius: BorderRadius.circular(10),
+                ),
                 child: Row(children: [
                   Expanded(
-                    child: Text(
-                      '${ElectionFormatters.truncateHash(proof.txHash)}'
-                      '${proof.blockNumber != null ? '  •  ${l10n.concernProofBlock('${proof.blockNumber}')}' : ''}',
-                      style: textTheme.bodySmall,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          ElectionFormatters.truncateHash(proof.txHash),
+                          style: textTheme.bodyMedium
+                              ?.copyWith(fontFamily: 'monospace'),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        if (proof.blockNumber != null)
+                          Text(
+                            l10n.concernProofBlock('${proof.blockNumber}'),
+                            style: textTheme.bodySmall
+                                ?.copyWith(color: AppColors.textSecondary),
+                          ),
+                      ],
                     ),
                   ),
-                  if (proof.txUrl != null)
-                    TextButton(
+                  if (proof.txUrl != null) ...[
+                    const SizedBox(width: 8),
+                    OutlinedButton(
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size(0, 36),
+                        padding: const EdgeInsets.symmetric(horizontal: 14),
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      ),
                       onPressed: () => _open(context, proof.txUrl!),
                       child: Text(l10n.concernProofOpen),
                     ),
+                  ],
                 ]),
               ),
           ],
-          if (e.contractUrl != null)
-            TextButton.icon(
+          if (e.contractUrl != null) ...[
+            const SizedBox(height: AppSpacing.sm),
+            OutlinedButton.icon(
+              style: OutlinedButton.styleFrom(
+                minimumSize: const Size(0, 40),
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              ),
               onPressed: () => _open(context, e.contractUrl!),
               icon: const Icon(Icons.open_in_new_rounded, size: 18),
               label: Text(l10n.concernProofContract),
             ),
-          if (e.reportHash.isNotEmpty)
+          ],
+          if (e.reportHash.isNotEmpty) ...[
+            const SizedBox(height: AppSpacing.sm),
             Text(
               l10n.concernProofCode(e.reportHash.substring(0, 16)),
               style: textTheme.bodySmall
                   ?.copyWith(color: AppColors.textSecondary),
             ),
+          ],
         ],
       ),
     );

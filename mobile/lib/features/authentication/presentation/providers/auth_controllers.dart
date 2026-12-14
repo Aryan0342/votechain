@@ -173,7 +173,7 @@ class LoginController extends StateNotifier<LoginState> {
 }
 
 final loginControllerProvider =
-    StateNotifierProvider<LoginController, LoginState>((ref) {
+    StateNotifierProvider.autoDispose<LoginController, LoginState>((ref) {
   return LoginController(
     ref.watch(loginUseCaseProvider),
     ref.read(authSessionProvider.notifier),
@@ -302,7 +302,7 @@ class RegisterController extends StateNotifier<RegisterState> {
 }
 
 final registerControllerProvider =
-    StateNotifierProvider<RegisterController, RegisterState>((ref) {
+    StateNotifierProvider.autoDispose<RegisterController, RegisterState>((ref) {
   return RegisterController(
     ref.watch(registerUseCaseProvider),
     ref.read(authSessionProvider.notifier),

@@ -46,7 +46,26 @@ const loginValidator = [
   body('password').notEmpty().withMessage('Password is required'),
 ];
 
+const emailCodeValidator = [
+  body('code')
+    .isString()
+    .trim()
+    .matches(/^\d{6}$/)
+    .withMessage('Enter the 6-digit code'),
+];
+
+const changeEmailValidator = [
+  body('email')
+    .isString()
+    .trim()
+    .isEmail()
+    .withMessage('A valid email address is required')
+    .normalizeEmail(),
+];
+
 module.exports = {
+  emailCodeValidator,
+  changeEmailValidator,
   registerValidator,
   loginValidator,
 };

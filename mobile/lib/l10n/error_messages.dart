@@ -46,6 +46,24 @@ Map<String, String> _exact(AppLocalizations l) => {
       'email is required': l.errEmailRequired,
       'enter a valid email address': l.errEmailInvalid,
       'a valid email address is required': l.errEmailInvalid,
+      'email address cannot contain spaces':
+          l.errEmailSpace,
+      'email address must contain @, for example name@gmail.com':
+          l.errEmailMissingAt,
+      'email address can contain only one @':
+          l.errEmailExtraAt,
+      'email address needs a name before the @':
+          l.errEmailMissingName,
+      'email address needs a domain after the @, for example gmail.com':
+          l.errEmailMissingDomain,
+      'email address is incomplete. it must end like gmail.com or yahoo.com':
+          l.errEmailIncomplete,
+      'email address has a dot in the wrong place':
+          l.errEmailDots,
+      'email address contains a character that is not allowed':
+          l.errEmailCharacters,
+      'email address is too long':
+          l.errEmailTooLong,
       'phone number is required': l.errPhoneRequired,
       'a valid phone number is required': l.errPhoneInvalid,
       'phone number is too short. check the digits after the country code':
@@ -62,6 +80,22 @@ Map<String, String> _exact(AppLocalizations l) => {
           l.errSignInWithEmail,
       'invalid email or password': l.errInvalidCredentials,
       'email is already registered': l.errEmailTaken,
+      'enter the 6-digit code':
+          l.errCodeFormat,
+      'the code is wrong. please check it and try again':
+          l.errCodeWrong,
+      'this code has expired. request a new one':
+          l.errCodeExpired,
+      'too many wrong codes. request a new one':
+          l.errCodeAttempts,
+      'too many codes requested today. please try again tomorrow':
+          l.errCodeDailyLimit,
+      'we could not send the email. please try again in a few minutes':
+          l.errEmailNotSent,
+      'please verify your email address first':
+          l.errEmailUnverified,
+      'this email address is already verified':
+          l.errEmailAlreadyVerified,
       'cnic is already registered': l.errCnicTaken,
       'cnic is already registered to another account': l.errCnicTaken,
       'authentication required': l.errSessionExpired,

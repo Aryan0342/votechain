@@ -1,3 +1,4 @@
+import '../email_address.dart';
 import '../entities/auth_user.dart';
 import '../phone_numbers.dart';
 import '../failures/auth_failure.dart';
@@ -13,11 +14,9 @@ class RegisterUseCase {
     if (request.fullName.trim().isEmpty) {
       throw const AuthFailure('Full name is required.');
     }
-    if (request.email.trim().isEmpty) {
-      throw const AuthFailure('Email address is required.');
-    }
-    if (!request.email.contains('@')) {
-      throw const AuthFailure('Enter a valid email address.');
+    final emailIssue = EmailAddresses.check(request.email);
+    if (emailIssue != null) {
+      throw AuthFailure(EmailAddresses.message(emailIssue));
     }
     if (!RegExp(r'^\d{5}-\d{7}-\d$').hasMatch(request.cnic.trim())) {
       throw const AuthFailure('CNIC must be in the format 35202-1234567-1.');

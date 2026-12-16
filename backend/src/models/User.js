@@ -36,6 +36,25 @@ const userSchema = new mongoose.Schema(
       trim: true,
       maxlength: 255,
     },
+    // false: must still verify. Missing (older accounts): counts as verified.
+    emailVerified: {
+      type: Boolean,
+    },
+    // The current verification code (see emailVerificationService).
+    emailCode: {
+      type: new mongoose.Schema(
+        {
+          hash: String,
+          expiresAt: Date,
+          attempts: Number,
+          sentAt: Date,
+          sends: Number,
+          dayStartedAt: Date,
+        },
+        { _id: false },
+      ),
+      select: false,
+    },
     password: {
       type: String,
       required: [true, 'Password is required'],
@@ -115,6 +134,7 @@ const userSchema = new mongoose.Schema(
     toJSON: {
       transform(_doc, ret) {
         delete ret.password;
+        delete ret.emailCode;
         delete ret.__v;
         return ret;
       },

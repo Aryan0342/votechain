@@ -18,6 +18,7 @@ import '../../../../theme/app_colors.dart';
 import '../../../../theme/app_icons.dart';
 import '../../../../theme/app_spacing.dart';
 import '../../../verification/presentation/verification_restore_navigation.dart';
+import '../../domain/email_address.dart';
 import '../auth_routes.dart';
 import '../providers/auth_controllers.dart';
 import '../providers/auth_providers.dart';
@@ -78,6 +79,18 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
   late final _confirm = TextEditingController(
     text: ref.read(registerControllerProvider).confirmPassword,
   );
+
+  /// True once the email field was edited, so an untouched form shows no error.
+  bool _emailEdited = false;
+
+  /// What is wrong with the email typed so far, shown while typing.
+  String? _emailError(String email) {
+    if (!_emailEdited && email.isEmpty) return null;
+    final issue = EmailAddresses.check(email);
+    return issue == null
+        ? null
+        : context.localize(EmailAddresses.message(issue));
+  }
 
   @override
   void dispose() {
@@ -188,9 +201,13 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                     icon: AppIcons.mail,
                     controller: _email,
                     focusNode: _nodes[_RegisterField.email],
-                    errorText: errorFor(_RegisterField.email),
+                    errorText: errorFor(_RegisterField.email) ??
+                        _emailError(state.email),
                     keyboardType: TextInputType.emailAddress,
-                    onChanged: controller.setEmail,
+                    onChanged: (value) {
+                      _emailEdited = true;
+                      controller.setEmail(value);
+                    },
                     textInputAction: TextInputAction.next,
                   ),
                   const SizedBox(height: AppSpacing.lg),

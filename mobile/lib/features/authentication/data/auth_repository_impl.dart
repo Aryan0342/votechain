@@ -88,6 +88,33 @@ class AuthRepositoryImpl implements AuthRepository {
   Future<void> clearSession() => _tokenStorage.clearAccessToken();
 
   @override
+  Future<int> sendEmailCode() async {
+    try {
+      return await _remoteDataSource.sendEmailCode();
+    } catch (error, stackTrace) {
+      throw AuthRemoteDataSource.mapException(error, stackTrace);
+    }
+  }
+
+  @override
+  Future<AuthUser> verifyEmail(String code) async {
+    try {
+      return await _remoteDataSource.verifyEmail(code);
+    } catch (error, stackTrace) {
+      throw AuthRemoteDataSource.mapException(error, stackTrace);
+    }
+  }
+
+  @override
+  Future<AuthUser> changeEmail(String email) async {
+    try {
+      return await _remoteDataSource.changeEmail(email);
+    } catch (error, stackTrace) {
+      throw AuthRemoteDataSource.mapException(error, stackTrace);
+    }
+  }
+
+  @override
   Future<void> requestPasswordReset({required String identifier}) async {
     if (identifier.trim().isEmpty) {
       throw const AuthFailure('Email or CNIC is required.');

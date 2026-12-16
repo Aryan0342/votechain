@@ -7,6 +7,9 @@ abstract final class ApiEndpoints {
   static const String authRegister = '/api/v1/auth/register';
   static const String authLogin = '/api/v1/auth/login';
   static const String authMe = '/api/v1/auth/me';
+  static const String authEmailSendCode = '/api/v1/auth/email/send-code';
+  static const String authEmailVerify = '/api/v1/auth/email/verify';
+  static const String authEmailChange = '/api/v1/auth/email/change';
   static const String verificationSubmit = '/api/v1/verification/submit';
   static const String verificationStatus = '/api/v1/verification/status';
   static const String verificationCnicCheck = '/api/v1/verification/cnic/check';

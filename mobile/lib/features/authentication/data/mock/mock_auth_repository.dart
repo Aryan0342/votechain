@@ -70,6 +70,18 @@ class MockAuthRepository implements AuthRepository {
   }
 
   @override
+  Future<int> sendEmailCode() async => 60;
+
+  @override
+  Future<AuthUser> verifyEmail(String code) => getCurrentUser();
+
+  @override
+  Future<AuthUser> changeEmail(String email) async {
+    _sessionUser = (await getCurrentUser()).copyWithIdentifier(email);
+    return _sessionUser!;
+  }
+
+  @override
   Future<void> requestPasswordReset({required String identifier}) async {
     await Future<void>.delayed(const Duration(milliseconds: 900));
 

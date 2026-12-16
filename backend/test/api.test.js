@@ -886,3 +886,109 @@ describe('robustness', () => {
     assert.equal((await call('GET', '/blockchain/status', undefined, tokens.ali)).status, 403);
   });
 });
+
+describe('email verification', () => {
+  const { env } = require('../src/config/env');
+  const emailService = require('../src/services/emailService');
+  const original = emailService.sendVerificationCode;
+  const account = { fullName: 'Email Person', email: 'emailperson@test.com', phoneNumber: '03001234567', password: 'Voter12345', cnic: '35202-9191919-1' };
+  const sent = [];
+  let token;
+  const wrong = (code) => (code === '000000' ? '111111' : '000000');
+  const allowResend = () => User.updateOne({ email: account.email }, { $set: { 'emailCode.sentAt': new Date(Date.now() - 61000) } });
+
+  before(async () => {
+    env.email.brevoApiKey = 'test';
+    env.email.fromAddress = 'from@test.com';
+    emailService.sendVerificationCode = async (mail) => sent.push(mail);
+    await call('POST', '/admin/registry/import', { rows: [{ cnic: account.cnic, fullName: account.fullName }] }, tokens.admin);
+  });
+  after(() => {
+    env.email.brevoApiKey = '';
+    env.email.fromAddress = '';
+    emailService.sendVerificationCode = original;
+  });
+
+  test('a new voter is unverified and cannot start the CNIC step', async () => {
+    const reg = await call('POST', '/auth/register', account);
+    assert.equal(reg.status, 201, JSON.stringify(reg.body));
+    assert.equal(reg.body.data.user.emailVerified, false);
+    token = (await call('POST', '/auth/login', account)).body.data.token;
+    assert.equal(await upload(token), 403);
+    assert.equal((await call('POST', '/verification/submit', { cnicNumber: account.cnic }, token)).status, 403);
+  });
+
+  test('older accounts count as verified', async () => {
+    assert.equal((await call('GET', '/auth/me', undefined, tokens.admin)).body.data.user.emailVerified, true);
+  });
+
+  test('a code is sent once a minute and never leaves the server', async () => {
+    assert.equal((await call('POST', '/auth/email/send-code')).status, 401);
+    const both = await Promise.all([1, 2].map(() => call('POST', '/auth/email/send-code', {}, token)));
+    assert.equal(both.filter((r) => r.body.data.sent).length, 1);
+    assert.equal(sent.length, 1);
+    assert.match(sent[0].code, /^\d{6}$/);
+    const me = await call('GET', '/auth/me', undefined, token);
+    assert.equal(me.body.data.user.emailCode, undefined);
+    assert.ok(!JSON.stringify([both, me]).includes(sent[0].code));
+  });
+
+  test('five wrong codes block even the right one', async () => {
+    const { code } = sent.at(-1);
+    assert.equal((await call('POST', '/auth/email/verify', { code: 'abc' }, token)).status, 422);
+    for (let i = 0; i < 5; i++) {
+      assert.equal((await call('POST', '/auth/email/verify', { code: wrong(code) }, token)).status, 400);
+    }
+    assert.equal((await call('POST', '/auth/email/verify', { code }, token)).status, 429);
+  });
+
+  test('an expired code is refused', async () => {
+    await allowResend();
+    assert.equal((await call('POST', '/auth/email/send-code', {}, token)).body.data.sent, true);
+    await User.updateOne({ email: account.email }, { $set: { 'emailCode.expiresAt': new Date(0) } });
+    assert.equal((await call('POST', '/auth/email/verify', { code: sent.at(-1).code }, token)).status, 400);
+  });
+
+  test('a failed email can be retried at once', async () => {
+    await allowResend();
+    const working = emailService.sendVerificationCode;
+    const fetchBefore = global.fetch;
+    emailService.sendVerificationCode = original;
+    global.fetch = (url, options) =>
+      String(url).includes('brevo.com') ? Promise.resolve(new Response('no', { status: 401 })) : fetchBefore(url, options);
+    const failed = await call('POST', '/auth/email/send-code', {}, token);
+    global.fetch = fetchBefore;
+    emailService.sendVerificationCode = working;
+    assert.equal(failed.status, 502);
+    assert.equal((await call('POST', '/auth/email/send-code', {}, token)).body.data.sent, true);
+  });
+
+  test('a mistyped address can be changed, and the old code stops working', async () => {
+    const old = sent.at(-1).code;
+    assert.equal((await call('POST', '/auth/email/change', { email: 'admin@test.com' }, token)).status, 409);
+    assert.equal((await call('POST', '/auth/email/change', { email: 'nope' }, token)).status, 422);
+    account.email = 'emailperson2@test.com';
+    assert.equal((await call('POST', '/auth/email/change', { email: account.email }, token)).body.data.user.email, account.email);
+    assert.equal((await call('POST', '/auth/email/verify', { code: old }, token)).status, 400);
+    assert.equal((await call('POST', '/auth/email/send-code', {}, token)).body.data.sent, true);
+    assert.equal(sent.at(-1).to, account.email);
+  });
+
+  test('the right code verifies, and the voter can go on', async () => {
+    const done = await call('POST', '/auth/email/verify', { code: sent.at(-1).code }, token);
+    assert.equal(done.status, 200);
+    assert.equal(done.body.data.user.emailVerified, true);
+    assert.equal(await upload(token), 200);
+    assert.equal((await call('POST', '/auth/email/change', { email: 'x@test.com' }, token)).status, 409);
+    assert.equal((await call('POST', '/auth/email/send-code', {}, token)).body.data.sent, false);
+  });
+
+  test('the number of codes per day is limited', async () => {
+    await User.updateOne(
+      { email: account.email },
+      { $set: { emailVerified: false, emailCode: { sends: 10, dayStartedAt: new Date(), sentAt: null } } },
+    );
+    assert.equal((await call('POST', '/auth/email/send-code', {}, token)).status, 429);
+    await User.updateOne({ email: account.email }, { $set: { emailVerified: true } });
+  });
+});

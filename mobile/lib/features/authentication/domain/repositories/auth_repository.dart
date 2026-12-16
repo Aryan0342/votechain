@@ -37,5 +37,14 @@ abstract interface class AuthRepository {
 
   Future<void> clearSession();
 
+  /// Emails a new code to the signed-in voter (the server skips it when one was
+  /// sent less than a minute ago). Returns the seconds until the next resend.
+  Future<int> sendEmailCode();
+
+  Future<AuthUser> verifyEmail(String code);
+
+  /// Corrects the address of an account that is not verified yet.
+  Future<AuthUser> changeEmail(String email);
+
   Future<void> requestPasswordReset({required String identifier});
 }

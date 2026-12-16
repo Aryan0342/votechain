@@ -7,6 +7,7 @@ import '../../verification/data/verification_progress_storage.dart';
 import '../../verification/domain/entities/verification_local_step.dart';
 import '../../verification/presentation/verification_routes.dart';
 import '../domain/entities/auth_user.dart';
+import 'auth_routes.dart';
 
 /// Routes the user after authentication based on verification and approval status.
 void navigateAfterAuthentication(
@@ -27,6 +28,9 @@ String resolvePostAuthRoute(
 }) {
   // Candidates have their own home and never go through voter verification.
   if (user.isCandidate) return CandidateRoutes.home;
+
+  // The server refuses the CNIC step until the email address is verified.
+  if (!user.emailVerified) return AuthRoutes.verifyEmail;
 
   if (user.approvalStatus == ApprovalStatus.approved &&
       user.verificationStatus == VerificationStatus.verified) {

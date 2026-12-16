@@ -3,10 +3,10 @@ import 'package:image_picker/image_picker.dart';
 
 import '../domain/entities/cnic_extraction.dart';
 import '../domain/failures/verification_failure.dart';
-import '../domain/ocr_result.dart';
 import '../domain/repositories/ocr_repository.dart';
 import 'cnic_parser.dart';
 import 'mlkit_ocr_service.dart';
+import 'ocr_consensus.dart';
 import 'ocr_result_mapper.dart';
 
 /// On-device CNIC OCR using Google ML Kit and deterministic parsing.
@@ -61,34 +61,29 @@ class LocalOcrRepositoryImpl implements OcrRepository {
   @override
   Future<CnicExtraction> extractFromImage(XFile image) async {
     try {
-      final document = await _ocrService
-          .recognize(image)
+      final documents = await _ocrService
+          .recognizePasses(image)
           .timeout(const Duration(seconds: 40));
-      if (document.normalizedLines.isEmpty && document.rawLines.isEmpty) {
+      final readings = [
+        for (final document in documents)
+          if (document.rawLines.isNotEmpty)
+            _mapper.toCnicExtraction(_parser.parseDocument(document)),
+      ];
+      if (readings.isEmpty) {
         throw const VerificationFailure(ocrReadFailureMessage);
       }
+      final extraction = combineReadings(readings);
 
-      final OcrResult ocrResult = _parser.parseDocument(document);
-      final extraction = _mapper.toCnicExtraction(ocrResult);
-
-      final hasAnyField = extraction.fullName.isNotEmpty ||
-          extraction.cnicNumber.isNotEmpty ||
-          extraction.dateOfBirth.isNotEmpty ||
-          extraction.gender.isNotEmpty ||
-          extraction.fatherName.isNotEmpty ||
-          extraction.issueDate.isNotEmpty ||
-          extraction.expiryDate.isNotEmpty;
-
-      // A blurry photo or something that is not a CNIC yields scraps: with no
-      // CNIC number, at least two fields must have been read.
+      // Gender counts only when it was read, not when the number suggested it.
       final fieldCount = [
         extraction.fullName,
         extraction.fatherName,
         extraction.dateOfBirth,
-        extraction.gender,
+        if (readings.any((r) => r.gender.isNotEmpty)) extraction.gender,
         extraction.issueDate,
         extraction.expiryDate,
       ].where((value) => value.isNotEmpty).length;
+      final hasAnyField = fieldCount > 0 || extraction.cnicNumber.isNotEmpty;
 
       if (!hasAnyField) {
         throw const VerificationFailure(ocrReadFailureMessage);

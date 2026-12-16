@@ -943,6 +943,9 @@ class AppLocalizationsUr extends AppLocalizations {
       'اگر کوئی معلومات غلط ہو تو آگے بڑھنے سے پہلے اسے درست کریں۔ یہ ڈیٹا کرپٹوگرافک ہیش میں تبدیل ہو کر آپ کی بایومیٹرک شناخت سے جوڑا جائے گا۔';
 
   @override
+  String get reviewCheckField => 'براہِ کرم اسے اپنے کارڈ سے ملا کر دیکھیں';
+
+  @override
   String get reviewContinue => 'تصدیق کی طرف بڑھیں';
 
   @override

@@ -188,6 +188,7 @@ abstract final class CnicExtractionCodec {
       extraction.issueDate,
       extraction.expiryDate,
       extraction.ocrConfidence.toString(),
+      extraction.uncertainFields.join(','),
     ].join('\u001f');
   }
 
@@ -205,6 +206,9 @@ abstract final class CnicExtractionCodec {
       issueDate: parts[6],
       expiryDate: parts[7],
       ocrConfidence: double.tryParse(parts[8]) ?? 0,
+      uncertainFields: parts.length > 9 && parts[9].isNotEmpty
+          ? parts[9].split(',').toSet()
+          : const {},
     );
   }
 }

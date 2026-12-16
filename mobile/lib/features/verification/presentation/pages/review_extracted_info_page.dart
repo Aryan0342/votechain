@@ -1,5 +1,7 @@
 // Stitch: Review Extracted Information (724d6430)
 
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -76,6 +78,28 @@ class ReviewExtractedInfoPage extends ConsumerWidget {
                     ),
                   ),
                   const SizedBox(height: AppSpacing.lg),
+                  // The card itself, to compare with; pinch to zoom.
+                  if (state.cnicFrontImagePath != null) ...[
+                    ClipRRect(
+                      borderRadius: AppRadius.cardBorder,
+                      child: AspectRatio(
+                        aspectRatio: 1.586,
+                        child: ColoredBox(
+                          color: Colors.black,
+                          child: InteractiveViewer(
+                            maxScale: 5,
+                            child: Image.file(
+                              File(state.cnicFrontImagePath!),
+                              fit: BoxFit.contain,
+                              cacheWidth: 1600,
+                              errorBuilder: (_, __, ___) => const SizedBox(),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.lg),
+                  ],
                   VoteChainSurfaceCard(
                     padding: EdgeInsets.zero,
                     child: Column(
@@ -150,26 +174,34 @@ class ReviewExtractedInfoPage extends ConsumerWidget {
                               VoteChainReadOnlyField(
                                 label: context.l10n.fullNameLabel,
                                 value: extraction.fullName,
+                                warning:
+                                    _warning(context, extraction, 'fullName'),
                                 onEdit: () => _showEditDialog(
                                   context,
                                   ref,
                                   extraction,
                                   context.l10n.fullNameLabel,
                                   extraction.fullName,
-                                  (v) => extraction.copyWith(fullName: v),
+                                  (v) => extraction
+                                      .copyWith(fullName: v)
+                                      .confirmed('fullName'),
                                 ),
                               ),
                               const SizedBox(height: AppSpacing.lg),
                               VoteChainReadOnlyField(
                                 label: context.l10n.fieldCnic,
                                 value: extraction.cnicNumber,
+                                warning:
+                                    _warning(context, extraction, 'cnicNumber'),
                                 onEdit: () => _showEditDialog(
                                   context,
                                   ref,
                                   extraction,
                                   context.l10n.fieldCnic,
                                   extraction.cnicNumber,
-                                  (v) => extraction.copyWith(cnicNumber: v),
+                                  (v) => extraction
+                                      .copyWith(cnicNumber: v)
+                                      .confirmed('cnicNumber'),
                                 ),
                               ),
                               const SizedBox(height: AppSpacing.lg),
@@ -179,14 +211,17 @@ class ReviewExtractedInfoPage extends ConsumerWidget {
                                     child: VoteChainReadOnlyField(
                                       label: context.l10n.fieldDob,
                                       value: extraction.dateOfBirth,
+                                      warning: _warning(
+                                          context, extraction, 'dateOfBirth'),
                                       onEdit: () => _showEditDialog(
                                         context,
                                         ref,
                                         extraction,
                                         context.l10n.fieldDob,
                                         extraction.dateOfBirth,
-                                        (v) =>
-                                            extraction.copyWith(dateOfBirth: v),
+                                        (v) => extraction
+                                            .copyWith(dateOfBirth: v)
+                                            .confirmed('dateOfBirth'),
                                       ),
                                     ),
                                   ),
@@ -195,13 +230,17 @@ class ReviewExtractedInfoPage extends ConsumerWidget {
                                     child: VoteChainReadOnlyField(
                                       label: context.l10n.fieldGender,
                                       value: extraction.gender,
+                                      warning: _warning(
+                                          context, extraction, 'gender'),
                                       onEdit: () => _showEditDialog(
                                         context,
                                         ref,
                                         extraction,
                                         context.l10n.fieldGender,
                                         extraction.gender,
-                                        (v) => extraction.copyWith(gender: v),
+                                        (v) => extraction
+                                            .copyWith(gender: v)
+                                            .confirmed('gender'),
                                       ),
                                     ),
                                   ),
@@ -214,14 +253,17 @@ class ReviewExtractedInfoPage extends ConsumerWidget {
                                     child: VoteChainReadOnlyField(
                                       label: context.l10n.fieldFather,
                                       value: extraction.fatherName,
+                                      warning: _warning(
+                                          context, extraction, 'fatherName'),
                                       onEdit: () => _showEditDialog(
                                         context,
                                         ref,
                                         extraction,
                                         context.l10n.fieldFather,
                                         extraction.fatherName,
-                                        (v) =>
-                                            extraction.copyWith(fatherName: v),
+                                        (v) => extraction
+                                            .copyWith(fatherName: v)
+                                            .confirmed('fatherName'),
                                       ),
                                     ),
                                   ),
@@ -230,14 +272,17 @@ class ReviewExtractedInfoPage extends ConsumerWidget {
                                     child: VoteChainReadOnlyField(
                                       label: context.l10n.fieldIssue,
                                       value: extraction.issueDate,
+                                      warning: _warning(
+                                          context, extraction, 'issueDate'),
                                       onEdit: () => _showEditDialog(
                                         context,
                                         ref,
                                         extraction,
                                         context.l10n.fieldIssue,
                                         extraction.issueDate,
-                                        (v) =>
-                                            extraction.copyWith(issueDate: v),
+                                        (v) => extraction
+                                            .copyWith(issueDate: v)
+                                            .confirmed('issueDate'),
                                       ),
                                     ),
                                   ),
@@ -247,13 +292,17 @@ class ReviewExtractedInfoPage extends ConsumerWidget {
                               VoteChainReadOnlyField(
                                 label: context.l10n.fieldExpiry,
                                 value: extraction.expiryDate,
+                                warning:
+                                    _warning(context, extraction, 'expiryDate'),
                                 onEdit: () => _showEditDialog(
                                   context,
                                   ref,
                                   extraction,
                                   context.l10n.fieldExpiry,
                                   extraction.expiryDate,
-                                  (v) => extraction.copyWith(expiryDate: v),
+                                  (v) => extraction
+                                      .copyWith(expiryDate: v)
+                                      .confirmed('expiryDate'),
                                 ),
                               ),
                             ],
@@ -325,6 +374,15 @@ class ReviewExtractedInfoPage extends ConsumerWidget {
       ),
     );
   }
+
+  String? _warning(
+    BuildContext context,
+    CnicExtraction extraction,
+    String field,
+  ) =>
+      extraction.uncertainFields.contains(field)
+          ? context.l10n.reviewCheckField
+          : null;
 
   Future<void> _showEditDialog(
     BuildContext context,

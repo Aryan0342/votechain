@@ -13,13 +13,18 @@ import 'ocr_debug_logger.dart';
 class PreprocessedCnicImage {
   const PreprocessedCnicImage({
     required this.file,
+    required this.cleanFile,
     required this.originalWidth,
     required this.originalHeight,
     required this.processedWidth,
     required this.processedHeight,
   });
 
+  /// High-contrast version.
   final XFile file;
+
+  /// Upright and sensibly sized, otherwise as photographed.
+  final XFile cleanFile;
   final int originalWidth;
   final int originalHeight;
   final int processedWidth;
@@ -47,9 +52,12 @@ class CnicImagePreprocessor {
     final failure = result.failure;
     if (failure != null) throw VerificationFailure(failure);
 
-    final outPath = '${Directory.systemTemp.path}${Platform.pathSeparator}'
-        'cnic_ocr_${DateTime.now().millisecondsSinceEpoch}.jpg';
+    final outBase = '${Directory.systemTemp.path}${Platform.pathSeparator}'
+        'cnic_ocr_${DateTime.now().microsecondsSinceEpoch}';
+    final outPath = '$outBase.jpg';
+    final cleanPath = '${outBase}_clean.jpg';
     await File(outPath).writeAsBytes(result.jpeg!, flush: true);
+    await File(cleanPath).writeAsBytes(result.cleanJpeg!, flush: true);
 
     OcrDebugLogger.logPreprocess(
       originalWidth: result.originalWidth,
@@ -60,6 +68,7 @@ class CnicImagePreprocessor {
 
     return PreprocessedCnicImage(
       file: XFile(outPath),
+      cleanFile: XFile(cleanPath),
       originalWidth: result.originalWidth,
       originalHeight: result.originalHeight,
       processedWidth: result.processedWidth,
@@ -89,6 +98,7 @@ class CnicImagePreprocessor {
     var image = img.bakeOrientation(decoded);
     image = _trimBorders(image);
     image = _normalizeSize(image);
+    final cleanJpeg = img.encodeJpg(image, quality: 95);
     image = _normalizeExposure(image);
     image = img.adjustColor(
       image,
@@ -115,6 +125,7 @@ class CnicImagePreprocessor {
 
     return _Processed(
       jpeg: Uint8List.fromList(img.encodeJpg(image, quality: 94)),
+      cleanJpeg: cleanJpeg,
       originalWidth: originalWidth,
       originalHeight: originalHeight,
       processedWidth: image.width,
@@ -300,6 +311,7 @@ class _ImageQuality {
 class _Processed {
   const _Processed({
     required Uint8List this.jpeg,
+    required Uint8List this.cleanJpeg,
     required this.originalWidth,
     required this.originalHeight,
     required this.processedWidth,
@@ -308,12 +320,14 @@ class _Processed {
 
   const _Processed.failed(String this.failure)
       : jpeg = null,
+        cleanJpeg = null,
         originalWidth = 0,
         originalHeight = 0,
         processedWidth = 0,
         processedHeight = 0;
 
   final Uint8List? jpeg;
+  final Uint8List? cleanJpeg;
   final String? failure;
   final int originalWidth;
   final int originalHeight;

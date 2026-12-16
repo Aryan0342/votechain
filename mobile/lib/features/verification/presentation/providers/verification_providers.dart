@@ -168,7 +168,8 @@ class VerificationFlowController extends StateNotifier<VerificationFlowState> {
   Future<void> pickFrontImage(ImageSource source) async {
     final image = await _imagePicker.pickImage(
       source: source,
-      imageQuality: 85,
+      // Compression smears small print; the upload is compressed later.
+      imageQuality: 100,
     );
     if (image == null) return;
 
@@ -176,6 +177,8 @@ class VerificationFlowController extends StateNotifier<VerificationFlowState> {
     state = state.copyWith(
       frontUploaded: true,
       cnicFrontImagePath: image.path,
+      // A new photo is read afresh; corrections belonged to the old one.
+      manuallyEditedFields: const {},
       documentsUploaded: false,
       uploadStage: VerificationUploadStage.idle,
       needsCnicRecapture: false,
@@ -366,6 +369,7 @@ class VerificationFlowController extends StateNotifier<VerificationFlowState> {
     if (previous == null || editedFields.isEmpty) return ocrExtraction;
 
     return ocrExtraction.copyWith(
+      uncertainFields: ocrExtraction.uncertainFields.difference(editedFields),
       fullName: editedFields.contains('fullName')
           ? previous.fullName
           : ocrExtraction.fullName,

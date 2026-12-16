@@ -5,6 +5,7 @@ const AppError = require('../utils/AppError');
 const { ROLES } = require('../models/User');
 const { env } = require('../config/env');
 const registryService = require('./registryService');
+const emailVerificationService = require('./emailVerificationService');
 
 /**
  * Business logic for voter authentication.
@@ -44,6 +45,7 @@ class AuthService {
       cnic: cnic || undefined,
       registryId: entry?._id,
       role: ROLES.VOTER,
+      emailVerified: emailVerificationService.isEnabled() ? false : undefined,
     });
 
     if (entry && !(await registryService.claim(entry._id, user._id))) {
@@ -101,13 +103,26 @@ class AuthService {
     return this.toPublicUser(user);
   }
 
+  async sendEmailCode(userId) {
+    return emailVerificationService.sendCode(userId);
+  }
+
+  async verifyEmail(userId, code) {
+    return this.toPublicUser(await emailVerificationService.verify(userId, code));
+  }
+
+  async changeEmail(userId, email) {
+    return this.toPublicUser(await emailVerificationService.changeEmail(userId, email));
+  }
+
   /**
    * Strips sensitive fields from a user document.
    * @param {import('mongoose').Document} user
    * @returns {object}
    */
   toPublicUser(user) {
-    return user.toJSON();
+    // Only false when the app must ask for the code.
+    return { ...user.toJSON(), emailVerified: !emailVerificationService.isPending(user) };
   }
 }
 

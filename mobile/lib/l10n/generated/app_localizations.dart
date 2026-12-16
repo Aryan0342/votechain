@@ -434,6 +434,60 @@ abstract class AppLocalizations {
   /// **'Enter a valid email address.'**
   String get errEmailInvalid;
 
+  /// No description provided for @errEmailSpace.
+  ///
+  /// In en, this message translates to:
+  /// **'Email address cannot contain spaces.'**
+  String get errEmailSpace;
+
+  /// No description provided for @errEmailMissingAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Email address must contain @, for example name@gmail.com.'**
+  String get errEmailMissingAt;
+
+  /// No description provided for @errEmailExtraAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Email address can contain only one @.'**
+  String get errEmailExtraAt;
+
+  /// No description provided for @errEmailMissingName.
+  ///
+  /// In en, this message translates to:
+  /// **'Email address needs a name before the @.'**
+  String get errEmailMissingName;
+
+  /// No description provided for @errEmailMissingDomain.
+  ///
+  /// In en, this message translates to:
+  /// **'Email address needs a domain after the @, for example gmail.com.'**
+  String get errEmailMissingDomain;
+
+  /// No description provided for @errEmailIncomplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Email address is incomplete. It must end like gmail.com or yahoo.com.'**
+  String get errEmailIncomplete;
+
+  /// No description provided for @errEmailDots.
+  ///
+  /// In en, this message translates to:
+  /// **'Email address has a dot in the wrong place.'**
+  String get errEmailDots;
+
+  /// No description provided for @errEmailCharacters.
+  ///
+  /// In en, this message translates to:
+  /// **'Email address contains a character that is not allowed.'**
+  String get errEmailCharacters;
+
+  /// No description provided for @errEmailTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Email address is too long.'**
+  String get errEmailTooLong;
+
   /// No description provided for @errPhoneRequired.
   ///
   /// In en, this message translates to:
@@ -3759,6 +3813,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'We could not see the portrait photo on this card. Take a clear photo of the front of your CNIC with your picture visible.'**
   String get errNoCnicPhoto;
+
+  /// No description provided for @verifyEmailTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify your email'**
+  String get verifyEmailTitle;
+
+  /// No description provided for @verifyEmailSent.
+  ///
+  /// In en, this message translates to:
+  /// **'We sent a 6-digit code to {email}. Enter it here.'**
+  String verifyEmailSent(String email);
+
+  /// No description provided for @verifyEmailFor.
+  ///
+  /// In en, this message translates to:
+  /// **'We need to check that {email} is yours.'**
+  String verifyEmailFor(String email);
+
+  /// No description provided for @verifyEmailCodeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Code from the email'**
+  String get verifyEmailCodeLabel;
+
+  /// No description provided for @verifyEmailButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify'**
+  String get verifyEmailButton;
+
+  /// No description provided for @verifyEmailResend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send a new code'**
+  String get verifyEmailResend;
+
+  /// No description provided for @verifyEmailResendIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Send a new code in {seconds} s'**
+  String verifyEmailResendIn(int seconds);
+
+  /// No description provided for @verifyEmailChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change email address'**
+  String get verifyEmailChange;
+
+  /// No description provided for @verifyEmailSpamHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The code works for 10 minutes. If you do not see the email, check your spam folder.'**
+  String get verifyEmailSpamHint;
+
+  /// No description provided for @errCodeFormat.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the 6-digit code.'**
+  String get errCodeFormat;
+
+  /// No description provided for @errCodeWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'The code is wrong. Please check it and try again.'**
+  String get errCodeWrong;
+
+  /// No description provided for @errCodeExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'This code has expired. Request a new one.'**
+  String get errCodeExpired;
+
+  /// No description provided for @errCodeAttempts.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many wrong codes. Request a new one.'**
+  String get errCodeAttempts;
+
+  /// No description provided for @errCodeDailyLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many codes requested today. Please try again tomorrow.'**
+  String get errCodeDailyLimit;
+
+  /// No description provided for @errEmailNotSent.
+  ///
+  /// In en, this message translates to:
+  /// **'We could not send the email. Please try again in a few minutes.'**
+  String get errEmailNotSent;
+
+  /// No description provided for @errEmailUnverified.
+  ///
+  /// In en, this message translates to:
+  /// **'Please verify your email address first.'**
+  String get errEmailUnverified;
+
+  /// No description provided for @errEmailAlreadyVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'This email address is already verified.'**
+  String get errEmailAlreadyVerified;
 }
 
 class _AppLocalizationsDelegate

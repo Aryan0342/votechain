@@ -183,6 +183,37 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errEmailInvalid => 'Enter a valid email address.';
 
   @override
+  String get errEmailSpace => 'Email address cannot contain spaces.';
+
+  @override
+  String get errEmailMissingAt =>
+      'Email address must contain @, for example name@gmail.com.';
+
+  @override
+  String get errEmailExtraAt => 'Email address can contain only one @.';
+
+  @override
+  String get errEmailMissingName => 'Email address needs a name before the @.';
+
+  @override
+  String get errEmailMissingDomain =>
+      'Email address needs a domain after the @, for example gmail.com.';
+
+  @override
+  String get errEmailIncomplete =>
+      'Email address is incomplete. It must end like gmail.com or yahoo.com.';
+
+  @override
+  String get errEmailDots => 'Email address has a dot in the wrong place.';
+
+  @override
+  String get errEmailCharacters =>
+      'Email address contains a character that is not allowed.';
+
+  @override
+  String get errEmailTooLong => 'Email address is too long.';
+
+  @override
   String get errPhoneRequired => 'Phone number is required.';
 
   @override
@@ -2052,4 +2083,66 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get errNoCnicPhoto =>
       'We could not see the portrait photo on this card. Take a clear photo of the front of your CNIC with your picture visible.';
+
+  @override
+  String get verifyEmailTitle => 'Verify your email';
+
+  @override
+  String verifyEmailSent(String email) {
+    return 'We sent a 6-digit code to $email. Enter it here.';
+  }
+
+  @override
+  String verifyEmailFor(String email) {
+    return 'We need to check that $email is yours.';
+  }
+
+  @override
+  String get verifyEmailCodeLabel => 'Code from the email';
+
+  @override
+  String get verifyEmailButton => 'Verify';
+
+  @override
+  String get verifyEmailResend => 'Send a new code';
+
+  @override
+  String verifyEmailResendIn(int seconds) {
+    return 'Send a new code in $seconds s';
+  }
+
+  @override
+  String get verifyEmailChange => 'Change email address';
+
+  @override
+  String get verifyEmailSpamHint =>
+      'The code works for 10 minutes. If you do not see the email, check your spam folder.';
+
+  @override
+  String get errCodeFormat => 'Enter the 6-digit code.';
+
+  @override
+  String get errCodeWrong =>
+      'The code is wrong. Please check it and try again.';
+
+  @override
+  String get errCodeExpired => 'This code has expired. Request a new one.';
+
+  @override
+  String get errCodeAttempts => 'Too many wrong codes. Request a new one.';
+
+  @override
+  String get errCodeDailyLimit =>
+      'Too many codes requested today. Please try again tomorrow.';
+
+  @override
+  String get errEmailNotSent =>
+      'We could not send the email. Please try again in a few minutes.';
+
+  @override
+  String get errEmailUnverified => 'Please verify your email address first.';
+
+  @override
+  String get errEmailAlreadyVerified =>
+      'This email address is already verified.';
 }

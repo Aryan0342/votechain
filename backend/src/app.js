@@ -64,6 +64,17 @@ const registerLimiter = rateLimit({
 });
 app.use('/api/v1/auth/login', loginLimiter);
 app.use('/api/v1/auth/register', registerLimiter);
+// Each account has its own, much stricter limits (see emailVerificationService).
+app.use(
+  '/api/v1/auth/email',
+  rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 200,
+    standardHeaders: 'draft-7',
+    legacyHeaders: false,
+    message: tooMany,
+  }),
+);
 
 // A generous ceiling for everything else (the admin panel refreshes live results).
 app.use(

@@ -1,6 +1,8 @@
 const AppError = require('../utils/AppError');
 const asyncHandler = require('../utils/asyncHandler');
 const { verifyAccessToken } = require('../config/jwt');
+const { User } = require('../models/User');
+const emailVerificationService = require('../services/emailVerificationService');
 
 /**
  * Verifies JWT bearer tokens on protected routes.
@@ -42,4 +44,18 @@ function authorize(...roles) {
   };
 }
 
-module.exports = { authenticate, authorize };
+/**
+ * Stops voters who have not verified their email address yet. Requires
+ * authenticate middleware first.
+ */
+const requireVerifiedEmail = asyncHandler(async (req, res, next) => {
+  if (emailVerificationService.isEnabled()) {
+    const user = await User.findById(req.auth.sub).select('emailVerified');
+    if (user && emailVerificationService.isPending(user)) {
+      throw new AppError('Please verify your email address first.', 403);
+    }
+  }
+  next();
+});
+
+module.exports = { authenticate, authorize, requireVerifiedEmail };

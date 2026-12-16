@@ -187,6 +187,38 @@ class AppLocalizationsUr extends AppLocalizations {
   String get errEmailInvalid => 'درست ای میل ایڈریس درج کریں۔';
 
   @override
+  String get errEmailSpace =>
+      'ای میل ایڈریس میں خالی جگہ (اسپیس) نہیں ہو سکتی۔';
+
+  @override
+  String get errEmailMissingAt =>
+      'ای میل ایڈریس میں @ ہونا ضروری ہے، مثلاً name@gmail.com۔';
+
+  @override
+  String get errEmailExtraAt => 'ای میل ایڈریس میں صرف ایک @ ہو سکتا ہے۔';
+
+  @override
+  String get errEmailMissingName => 'ای میل ایڈریس میں @ سے پہلے نام لکھیں۔';
+
+  @override
+  String get errEmailMissingDomain =>
+      'ای میل ایڈریس میں @ کے بعد ڈومین لکھیں، مثلاً gmail.com۔';
+
+  @override
+  String get errEmailIncomplete =>
+      'ای میل ایڈریس نامکمل ہے۔ اس کا آخر gmail.com یا yahoo.com جیسا ہونا چاہیے۔';
+
+  @override
+  String get errEmailDots => 'ای میل ایڈریس میں نقطہ (.) غلط جگہ پر ہے۔';
+
+  @override
+  String get errEmailCharacters =>
+      'ای میل ایڈریس میں ایسا حرف یا نشان ہے جس کی اجازت نہیں۔';
+
+  @override
+  String get errEmailTooLong => 'ای میل ایڈریس بہت لمبا ہے۔';
+
+  @override
   String get errPhoneRequired => 'فون نمبر درج کرنا ضروری ہے۔';
 
   @override
@@ -2054,4 +2086,65 @@ class AppLocalizationsUr extends AppLocalizations {
   @override
   String get errNoCnicPhoto =>
       'اس کارڈ پر تصویر نظر نہیں آئی۔ اپنے شناختی کارڈ کے اگلے حصے کی صاف تصویر لیں جس میں آپ کی تصویر نظر آئے۔';
+
+  @override
+  String get verifyEmailTitle => 'اپنی ای میل کی تصدیق کریں';
+
+  @override
+  String verifyEmailSent(String email) {
+    return 'ہم نے $email پر 6 ہندسوں کا کوڈ بھیجا ہے۔ وہ یہاں درج کریں۔';
+  }
+
+  @override
+  String verifyEmailFor(String email) {
+    return 'ہمیں تصدیق کرنی ہے کہ $email آپ کی ای میل ہے۔';
+  }
+
+  @override
+  String get verifyEmailCodeLabel => 'ای میل میں آیا کوڈ';
+
+  @override
+  String get verifyEmailButton => 'تصدیق کریں';
+
+  @override
+  String get verifyEmailResend => 'نیا کوڈ بھیجیں';
+
+  @override
+  String verifyEmailResendIn(int seconds) {
+    return 'نیا کوڈ $seconds سیکنڈ بعد بھیجیں';
+  }
+
+  @override
+  String get verifyEmailChange => 'ای میل ایڈریس تبدیل کریں';
+
+  @override
+  String get verifyEmailSpamHint =>
+      'کوڈ 10 منٹ تک کام کرتا ہے۔ ای میل نظر نہ آئے تو اسپام فولڈر دیکھیں۔';
+
+  @override
+  String get errCodeFormat => '6 ہندسوں کا کوڈ درج کریں۔';
+
+  @override
+  String get errCodeWrong => 'کوڈ غلط ہے۔ دوبارہ دیکھ کر درج کریں۔';
+
+  @override
+  String get errCodeExpired => 'اس کوڈ کی مدت ختم ہو گئی ہے۔ نیا کوڈ منگوائیں۔';
+
+  @override
+  String get errCodeAttempts => 'کئی بار غلط کوڈ درج ہوا ہے۔ نیا کوڈ منگوائیں۔';
+
+  @override
+  String get errCodeDailyLimit =>
+      'آج بہت زیادہ کوڈ منگوائے جا چکے ہیں۔ براہِ کرم کل دوبارہ کوشش کریں۔';
+
+  @override
+  String get errEmailNotSent =>
+      'ای میل نہیں بھیجی جا سکی۔ چند منٹ بعد دوبارہ کوشش کریں۔';
+
+  @override
+  String get errEmailUnverified => 'پہلے اپنے ای میل ایڈریس کی تصدیق کریں۔';
+
+  @override
+  String get errEmailAlreadyVerified =>
+      'اس ای میل ایڈریس کی تصدیق پہلے ہی ہو چکی ہے۔';
 }

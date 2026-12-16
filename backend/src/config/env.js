@@ -25,6 +25,14 @@ const env = {
     required: process.env.REQUIRE_VOTER_REGISTRY !== 'false',
     autoApprove: process.env.AUTO_APPROVE_REGISTRY_MATCH !== 'false',
   },
+  // Email codes for new voters, sent with Brevo. Without a key (or sender) the
+  // check is off in production; in development the code is printed in the log.
+  email: {
+    verificationRequired: process.env.REQUIRE_EMAIL_VERIFICATION !== 'false',
+    brevoApiKey: process.env.BREVO_API_KEY || '',
+    fromAddress: process.env.EMAIL_FROM || '',
+    fromName: process.env.EMAIL_FROM_NAME || 'VoteChain',
+  },
   jwt: {
     secret: process.env.JWT_SECRET || '',
     expiresIn: process.env.JWT_EXPIRES_IN || '1h',

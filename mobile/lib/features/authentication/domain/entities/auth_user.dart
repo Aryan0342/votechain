@@ -66,6 +66,7 @@ class AuthUser {
     required this.verificationStatus,
     required this.faceRegistered,
     this.cnic,
+    this.emailVerified = true,
   });
 
   final String id;
@@ -77,6 +78,9 @@ class AuthUser {
   final VerificationStatus verificationStatus;
   final bool faceRegistered;
   final String? cnic;
+
+  /// False only while the voter still has to enter the emailed code.
+  final bool emailVerified;
 
   bool get isApproved => approvalStatus == ApprovalStatus.approved;
 
@@ -95,6 +99,7 @@ class AuthUser {
           VerificationStatus.fromApi(json['verificationStatus'] as String?),
       faceRegistered: json['faceRegistered'] as bool? ?? false,
       cnic: json['cnic'] as String?,
+      emailVerified: json['emailVerified'] as bool? ?? true,
     );
   }
 }

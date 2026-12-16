@@ -6,6 +6,7 @@ import '../features/dashboard/presentation/pages/home_dashboard_page.dart';
 import '../features/authentication/presentation/auth_routes.dart';
 import '../features/elections/presentation/elections_route_table.dart';
 import '../features/elections/presentation/pages/election_results_page.dart';
+import '../features/authentication/presentation/pages/email_verification_page.dart';
 import '../features/authentication/presentation/pages/forgot_password_page.dart';
 import '../features/authentication/presentation/pages/login_page.dart';
 import '../features/authentication/presentation/pages/register_page.dart';
@@ -75,6 +76,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: AuthRoutes.register,
         name: AuthRoutes.registerName,
         builder: (context, state) => const RegisterPage(),
+      ),
+      GoRoute(
+        path: AuthRoutes.verifyEmail,
+        name: AuthRoutes.verifyEmailName,
+        builder: (context, state) => const EmailVerificationPage(),
       ),
       GoRoute(
         path: AuthRoutes.forgotPassword,

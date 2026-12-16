@@ -68,6 +68,25 @@ class AuthRemoteDataSource {
     return _parseUser(response.data);
   }
 
+  /// Returns the seconds to wait before another code can be requested.
+  Future<int> sendEmailCode() async {
+    final response = await _post(ApiEndpoints.authEmailSendCode, data: {});
+    final data = _readDataMap(response.data);
+    return (data['retryAfterSeconds'] as num?)?.toInt() ?? 0;
+  }
+
+  Future<AuthUser> verifyEmail(String code) async {
+    final response =
+        await _post(ApiEndpoints.authEmailVerify, data: {'code': code});
+    return _parseUser(response.data);
+  }
+
+  Future<AuthUser> changeEmail(String email) async {
+    final response =
+        await _post(ApiEndpoints.authEmailChange, data: {'email': email});
+    return _parseUser(response.data);
+  }
+
   Future<Response<Map<String, dynamic>>> _post(
     String path, {
     required Map<String, dynamic> data,

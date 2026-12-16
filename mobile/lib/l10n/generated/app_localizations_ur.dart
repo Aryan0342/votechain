@@ -1929,7 +1929,7 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String concernProofChain(String chain, String app) {
-    return 'بلاک چین میں $chain ووٹ ہیں۔ ایپ میں $app ووٹ ہیں۔';
+    return 'کل ووٹ: بلاک چین $chain، ایپ $app';
   }
 
   @override

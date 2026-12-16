@@ -3541,7 +3541,7 @@ abstract class AppLocalizations {
   /// No description provided for @concernProofChain.
   ///
   /// In en, this message translates to:
-  /// **'The blockchain holds {chain} votes. The app holds {app} votes.'**
+  /// **'Total votes: blockchain {chain}, app {app}'**
   String concernProofChain(String chain, String app);
 
   /// No description provided for @concernProofMine.

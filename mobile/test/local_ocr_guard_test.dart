@@ -11,14 +11,15 @@ class _FakeOcr extends MlKitOcrService {
   final List<String> lines;
 
   @override
-  Future<RecognizedOcrDocument> recognize(XFile image) async =>
-      RecognizedOcrDocument(
-        rawLines: lines,
-        normalizedLines: lines,
-        blocks: const [],
-        rawText: lines.join('\n'),
-        normalizedText: lines.join('\n'),
-      );
+  Future<List<RecognizedOcrDocument>> recognizePasses(XFile image) async => [
+        RecognizedOcrDocument(
+          rawLines: lines,
+          normalizedLines: lines,
+          blocks: const [],
+          rawText: lines.join('\n'),
+          normalizedText: lines.join('\n'),
+        ),
+      ];
 }
 
 LocalOcrRepositoryImpl _repo(List<String> lines, {bool portrait = true}) =>

@@ -441,6 +441,7 @@
   "fieldIssue": "Issue Date",
   "fieldExpiry": "Expiry Date",
   "reviewNote": "If any information is incorrect, please edit before continuing. This data will be cryptographically hashed and linked to your biometric identity.",
+  "reviewCheckField": "Please check this against your card",
   "reviewContinue": "Continue to Verification",
   "reviewEditTitle": "Edit {field}",
   "@reviewEditTitle": {

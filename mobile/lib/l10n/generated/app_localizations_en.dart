@@ -1926,7 +1926,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String concernProofChain(String chain, String app) {
-    return 'The blockchain holds $chain votes. The app holds $app votes.';
+    return 'Total votes: blockchain $chain, app $app';
   }
 
   @override

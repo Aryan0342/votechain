@@ -280,6 +280,21 @@ export default function VoterDrawer() {
         </div>
       </div>
     );
+  } else if (voter && voter.verificationStatus === 'verified' && !editing) {
+    footer = (
+      <>
+        <ErrorAlert error={actionError} />
+        <div className="notice-row">
+          <Icon name="verified" />
+          Approved. If the photos do not match, you can reject this voter.
+        </div>
+        <div className="drawer-footer-row">
+          <Button size="lg" variant="danger-outline" icon="block" onClick={() => openEdit(voter)}>
+            Reject
+          </Button>
+        </div>
+      </>
+    );
   } else if (voter) {
     footer = (
       <>

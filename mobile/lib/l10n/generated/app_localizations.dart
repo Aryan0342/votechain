@@ -1772,6 +1772,12 @@ abstract class AppLocalizations {
   /// **'If any information is incorrect, please edit before continuing. This data will be cryptographically hashed and linked to your biometric identity.'**
   String get reviewNote;
 
+  /// No description provided for @reviewCheckField.
+  ///
+  /// In en, this message translates to:
+  /// **'Please check this against your card'**
+  String get reviewCheckField;
+
   /// No description provided for @reviewContinue.
   ///
   /// In en, this message translates to:

@@ -934,6 +934,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'If any information is incorrect, please edit before continuing. This data will be cryptographically hashed and linked to your biometric identity.';
 
   @override
+  String get reviewCheckField => 'Please check this against your card';
+
+  @override
   String get reviewContinue => 'Continue to Verification';
 
   @override

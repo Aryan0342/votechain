@@ -12,12 +12,16 @@ class VoteChainReadOnlyField extends StatelessWidget {
     required this.value,
     this.onEdit,
     this.showEdit = true,
+    this.warning,
   });
 
   final String label;
   final String value;
   final VoidCallback? onEdit;
   final bool showEdit;
+
+  /// Shown under the field, which is then highlighted.
+  final String? warning;
 
   @override
   Widget build(BuildContext context) {
@@ -41,7 +45,11 @@ class VoteChainReadOnlyField extends StatelessWidget {
           decoration: BoxDecoration(
             color: AppColors.surface,
             borderRadius: AppRadius.inputBorder,
-            border: Border.all(color: AppColors.outlineVariant),
+            border: Border.all(
+              color: warning == null
+                  ? AppColors.outlineVariant
+                  : AppColors.warning,
+            ),
           ),
           child: Row(
             children: [
@@ -61,6 +69,13 @@ class VoteChainReadOnlyField extends StatelessWidget {
             ],
           ),
         ),
+        if (warning != null) ...[
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            warning!,
+            style: textTheme.labelMedium?.copyWith(color: AppColors.warning),
+          ),
+        ],
       ],
     );
   }

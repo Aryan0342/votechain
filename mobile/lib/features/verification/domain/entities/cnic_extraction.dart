@@ -10,7 +10,19 @@ class CnicExtraction {
     required this.issueDate,
     required this.expiryDate,
     required this.ocrConfidence,
+    this.uncertainFields = const {},
   });
+
+  /// Names of the fields read from the card, as used in [uncertainFields].
+  static const List<String> fieldKeys = [
+    'fullName',
+    'fatherName',
+    'cnicNumber',
+    'dateOfBirth',
+    'gender',
+    'issueDate',
+    'expiryDate',
+  ];
 
   static final RegExp _dashedCnicPattern = RegExp(r'^\d{5}-\d{7}-\d$');
 
@@ -23,6 +35,9 @@ class CnicExtraction {
   final String issueDate;
   final String expiryDate;
   final double ocrConfidence;
+
+  /// Fields the scan is not sure about: the voter is asked to check them.
+  final Set<String> uncertainFields;
 
   /// Normalizes digit CNIC values to `XXXXX-XXXXXXX-X`.
   static String normalizeCnic(String value) {
@@ -46,6 +61,10 @@ class CnicExtraction {
     return copyWith(cnicNumber: normalizeCnic(cnicNumber));
   }
 
+  /// The voter has checked or typed [field].
+  CnicExtraction confirmed(String field) =>
+      copyWith(uncertainFields: {...uncertainFields}..remove(field));
+
   CnicExtraction copyWith({
     String? fullName,
     String? fatherName,
@@ -56,6 +75,7 @@ class CnicExtraction {
     String? issueDate,
     String? expiryDate,
     double? ocrConfidence,
+    Set<String>? uncertainFields,
   }) {
     return CnicExtraction(
       fullName: fullName ?? this.fullName,
@@ -67,6 +87,7 @@ class CnicExtraction {
       issueDate: issueDate ?? this.issueDate,
       expiryDate: expiryDate ?? this.expiryDate,
       ocrConfidence: ocrConfidence ?? this.ocrConfidence,
+      uncertainFields: uncertainFields ?? this.uncertainFields,
     );
   }
 }

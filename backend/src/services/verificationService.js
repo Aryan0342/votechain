@@ -1,3 +1,4 @@
+const crypto = require('node:crypto');
 const verificationRepository = require('../repositories/verificationRepository');
 const documentRepository = require('../repositories/documentRepository');
 const { DOCUMENT_KINDS } = require('../models/VerificationDocument');
@@ -6,6 +7,14 @@ const AppError = require('../utils/AppError');
 const { VERIFICATION_STATUSES, APPROVAL_STATUSES } = require('../models/User');
 const { env } = require('../config/env');
 const { User } = require('../models/User');
+const RegistryPortrait = require('../models/RegistryPortrait');
+const faceMatchService = require('./faceMatchService');
+
+const { FACE_MATCH } = faceMatchService;
+/** After this many selfies that do not match, an admin decides. */
+const MAX_FACE_ATTEMPTS = 3;
+const FACE_MISMATCH_MESSAGE =
+  'Your selfie does not match your photo on the voter list. Repeat the face check in good light, facing the camera.';
 
 /** Multipart field name → stored document kind. */
 const UPLOAD_FIELDS = Object.freeze({
@@ -126,6 +135,40 @@ class VerificationService {
   }
 
   /**
+   * Compares the selfie with the voter-list photo and remembers the result.
+   * Refuses a selfie of someone else while tries are left; after that the
+   * submission goes to an admin.
+   * @param {import('mongoose').Document} user
+   * @returns {Promise<string|null>} FACE_MATCH status, null when not checked
+   */
+  async checkFace(user) {
+    if (!env.registry.faceMatch || !user.registryId) return null;
+
+    const [selfie, portrait] = await Promise.all([
+      documentRepository.findWithData(user._id, DOCUMENT_KINDS.SELFIE),
+      RegistryPortrait.findOne({ registry: user.registryId }),
+    ]);
+    if (!selfie) return null;
+
+    const selfieHash = crypto.createHash('sha256').update(selfie.data).digest('hex');
+    const previous = user.faceMatch;
+    const { status, score } = await faceMatchService.compare(portrait && portrait.data, selfie.data);
+
+    // Sending the same selfie again is not a new try.
+    const isNewTry = status === FACE_MATCH.MISMATCH && previous?.selfieHash !== selfieHash;
+    const attempts = (previous?.attempts || 0) + (isNewTry ? 1 : 0);
+    await User.updateOne(
+      { _id: user._id },
+      { faceMatch: { status, score, attempts, selfieHash, checkedAt: new Date() } },
+    );
+
+    if (status === FACE_MATCH.MISMATCH && attempts < MAX_FACE_ATTEMPTS) {
+      throw new AppError(FACE_MISMATCH_MESSAGE, 422);
+    }
+    return status;
+  }
+
+  /**
    * Submits CNIC and face registration data for admin review.
    * @param {string} userId
    * @param {object} input
@@ -169,6 +212,8 @@ class VerificationService {
       throw new AppError('Upload both CNIC images before submitting', 422);
     }
 
+    const faceStatus = await this.checkFace(user);
+
     const updatedUser = await verificationRepository.submitVerification(userId, {
       cnicNumber: normalizedCnic,
       cnicFrontImageUrl,
@@ -177,9 +222,10 @@ class VerificationService {
       submittedAt: new Date(),
     });
 
-    // On the voter list, with the same CNIC and a face photo: nothing is left
-    // for an admin to check, so the voter is approved straight away.
-    if (env.registry.autoApprove && updatedUser.registryId && documents.selfie) {
+    // On the voter list, with the same CNIC and the face of the list photo:
+    // nothing is left for an admin to check, so the voter is approved.
+    const faceOk = !env.registry.faceMatch || faceStatus === FACE_MATCH.MATCH;
+    if (env.registry.autoApprove && updatedUser.registryId && documents.selfie && faceOk) {
       const approved = await User.findByIdAndUpdate(
         userId,
         {

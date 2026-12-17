@@ -137,6 +137,8 @@ Map<String, String> _exact(AppLocalizations l) => {
           l.errVoterAlreadyRegistered,
       'the cnic on this card does not match the cnic you registered with. scan your own cnic':
           l.errCnicNotYours,
+      'your selfie does not match your photo on the voter list. repeat the face check in good light, facing the camera':
+          l.errFaceMismatch,
       'you are not eligible to vote in this election': l.ballotNotEligibleTitle,
       'current password is incorrect': l.errCurrentPasswordWrong,
       'your candidate profile was removed. contact the election office':

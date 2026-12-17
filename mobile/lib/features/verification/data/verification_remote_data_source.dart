@@ -22,6 +22,8 @@ class VerificationRemoteDataSource {
     final response = await _dio.post<Map<String, dynamic>>(
       ApiEndpoints.verificationSubmit,
       data: submission.toJson(),
+      // The server compares the selfie with the voter-list photo meanwhile.
+      options: Options(receiveTimeout: const Duration(seconds: 30)),
     );
 
     return _parseStatus(response.data);

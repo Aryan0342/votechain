@@ -15,6 +15,25 @@ import {
 import { formatDateTime } from '../utils/format';
 import { FaceRegistered, VoterAvatar } from './VotersPage';
 
+/** What the server's face comparison found, in plain words. */
+function faceMatchText({ status, score, attempts }) {
+  const similarity = score === undefined ? '' : ` (similarity ${score.toFixed(2)}; 0.40 or more is a match)`;
+  switch (status) {
+    case 'match':
+      return `Same person${similarity}`;
+    case 'mismatch':
+      return `Different person${similarity}, ${attempts} ${attempts === 1 ? 'selfie' : 'selfies'} tried`;
+    case 'unclear':
+      return score === undefined
+        ? 'No clear face in one of the photos. Please compare them yourself.'
+        : `Not sure${similarity}. Please compare the photos yourself.`;
+    case 'no_portrait':
+      return 'Not compared: there is no photo on the voter list.';
+    default:
+      return 'The automatic check could not run. Please compare the photos yourself.';
+  }
+}
+
 /**
  * Identity image loaded with the admin's token (the API never exposes public
  * URLs for CNIC images). Click to view full size.
@@ -172,7 +191,13 @@ export default function VoterDrawer() {
   }, [id]);
 
   const applyUpdate = (updated) => {
-    setVoter(updated);
+    // Updates carry the account only, not what was loaded along with it.
+    setVoter(({ documents, registryHasPortrait, faceMatch }) => ({
+      documents,
+      registryHasPortrait,
+      faceMatch,
+      ...updated,
+    }));
     setRejecting(false);
     setReason('');
     refresh();
@@ -401,6 +426,14 @@ export default function VoterDrawer() {
                   <FaceRegistered value={voter.faceRegistered} />
                 </dd>
               </div>
+              {voter.faceMatch && (
+                <div className="wide">
+                  <dt>Selfie compared with the voter list photo</dt>
+                  <dd className={voter.faceMatch.status === 'match' ? 'text-success' : undefined}>
+                    {faceMatchText(voter.faceMatch)}
+                  </dd>
+                </div>
+              )}
               <div>
                 <dt>Submitted</dt>
                 <dd>{formatDateTime(voter.verificationSubmittedAt)}</dd>

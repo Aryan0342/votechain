@@ -1655,6 +1655,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'This voter is already registered with another account.';
 
   @override
+  String get errFaceMismatch =>
+      'Your selfie does not match your photo on the voter list. Repeat the face check in good light, facing the camera.';
+
+  @override
   String get errCnicNotYours =>
       'The CNIC on this card does not match the CNIC you registered with. Scan your own CNIC.';
 

@@ -27,6 +27,8 @@ Object.assign(process.env, {
   RELAYER_PRIVATE_KEY: '',
   VOTING_CONTRACT_ADDRESS: '',
   BACKUP_MONGODB_URI: '',
+  // Switched on in the face check tests only.
+  REQUIRE_FACE_MATCH: 'false',
 });
 
 const mongoose = require('mongoose');
@@ -990,5 +992,122 @@ describe('email verification', () => {
     );
     assert.equal((await call('POST', '/auth/email/send-code', {}, token)).status, 429);
     await User.updateOne({ email: account.email }, { $set: { emailVerified: true } });
+  });
+});
+
+describe('selfie compared with the voter-list photo', () => {
+  const { env } = require('../src/config/env');
+  const faceMatchService = require('../src/services/faceMatchService');
+  const { VerificationDocument } = require('../src/models/VerificationDocument');
+  const portrait = `data:image/jpeg;base64,${Buffer.alloc(900, 1).toString('base64')}`;
+  const realCompare = faceMatchService.compare;
+  let answer;
+  let compared;
+  let next = 0;
+
+  before(() => {
+    env.registry.faceMatch = true;
+    faceMatchService.compare = async (list, selfie) => {
+      compared = { list, selfie };
+      return list ? answer : { status: 'no_portrait' };
+    };
+  });
+  after(() => {
+    env.registry.faceMatch = false;
+    faceMatchService.compare = realCompare;
+  });
+
+  /** A voter on the list who uploaded their documents but did not submit. */
+  async function voter({ photo = true } = {}) {
+    next += 1;
+    const cnic = `42101-700000${next}-1`;
+    const email = `face${next}@test.com`;
+    const made = await call('POST', '/admin/registry', { cnic, fullName: 'Face Person' }, tokens.admin);
+    assert.equal(made.status, 201, JSON.stringify(made.body));
+    if (photo) {
+      assert.equal((await call('PUT', `/admin/registry/${made.body.data.entry._id}/portrait`, { image: portrait }, tokens.admin)).status, 200);
+    }
+    await User.create({
+      fullName: 'Face Person',
+      email,
+      phoneNumber: '03001234567',
+      password: await hashPassword('Password1'),
+      cnic,
+      registryId: made.body.data.entry._id,
+    });
+    const login = await call('POST', '/auth/login', { email, password: 'Password1' });
+    const token = login.body.data.token;
+    assert.equal(await upload(token), 200);
+    const user = await User.findOne({ email });
+    return {
+      id: String(user._id),
+      token,
+      submit: () => call('POST', '/verification/submit', { cnicNumber: cnic }, token),
+      me: async () => (await call('GET', '/auth/me', undefined, token)).body.data.user,
+      details: async () => (await call('GET', `/admin/voters/${user._id}`, undefined, tokens.admin)).body.data.voter,
+      newSelfie: (byte) => VerificationDocument.updateOne({ user: user._id, kind: 'selfie' }, { data: Buffer.from([byte]) }),
+    };
+  }
+
+  test('the same face is approved; the score is for admins only', async () => {
+    answer = { status: 'match', score: 0.71 };
+    const v = await voter();
+    const r = await v.submit();
+    assert.equal(r.status, 201, JSON.stringify(r.body));
+    assert.equal(compared.list.length, 900);
+    assert.ok(Buffer.isBuffer(compared.selfie));
+    const me = await v.me();
+    assert.equal(me.approvalStatus, 'approved');
+    assert.equal(me.faceMatch, undefined);
+    assert.deepEqual((await v.details()).faceMatch, { status: 'match', score: 0.71, attempts: 0 });
+  });
+
+  test('unclear, unavailable or no list photo: an admin decides', async () => {
+    for (const [status, options] of [['unclear'], ['unavailable'], ['no_portrait', { photo: false }]]) {
+      answer = { status };
+      const v = await voter(options);
+      assert.equal((await v.submit()).status, 201);
+      const me = await v.me();
+      assert.equal(me.verificationStatus, 'pending', status);
+      assert.equal(me.approvalStatus, 'pending', status);
+      assert.equal((await v.details()).faceMatch.status, status);
+    }
+  });
+
+  test('another face is refused twice, the third selfie goes to an admin', async () => {
+    answer = { status: 'mismatch', score: 0.05 };
+    const v = await voter();
+    const first = await v.submit();
+    assert.equal(first.status, 422);
+    assert.match(first.body.message, /selfie does not match/);
+    assert.equal((await v.submit()).status, 422, 'the same selfie again');
+    assert.equal((await v.details()).faceMatch.attempts, 1, 'is not a new try');
+    assert.equal((await v.me()).verificationStatus, 'not_started');
+
+    await v.newSelfie(2);
+    assert.equal((await v.submit()).status, 422);
+    await v.newSelfie(3);
+    assert.equal((await v.submit()).status, 201);
+    const me = await v.me();
+    assert.equal(me.verificationStatus, 'pending');
+    assert.equal(me.approvalStatus, 'pending');
+  });
+
+  test('a better selfie after a refused one is approved', async () => {
+    answer = { status: 'mismatch', score: 0.1 };
+    const v = await voter();
+    assert.equal((await v.submit()).status, 422);
+    await v.newSelfie(9);
+    answer = { status: 'match', score: 0.6 };
+    assert.equal((await v.submit()).status, 201);
+    assert.equal((await v.me()).approvalStatus, 'approved');
+  });
+
+  test('the real check: no face is unclear, a broken file is unavailable', async () => {
+    const sharp = require('sharp');
+    const blank = await sharp({ create: { width: 300, height: 300, channels: 3, background: '#88aacc' } }).jpeg().toBuffer();
+    assert.deepEqual(await realCompare.call(faceMatchService, blank, blank), { status: 'unclear' });
+    assert.deepEqual(await realCompare.call(faceMatchService, Buffer.from('nope'), blank), { status: 'unavailable' });
+    assert.deepEqual(['match', 'unclear', 'mismatch'], [0.4, 0.3, 0.2].map((s) => faceMatchService.statusFor(s)));
   });
 });

@@ -24,6 +24,8 @@ const env = {
   registry: {
     required: process.env.REQUIRE_VOTER_REGISTRY !== 'false',
     autoApprove: process.env.AUTO_APPROVE_REGISTRY_MATCH !== 'false',
+    // Automatic approval also needs the selfie to match the voter-list photo.
+    faceMatch: process.env.REQUIRE_FACE_MATCH !== 'false',
   },
   // Email codes for new voters, sent with Brevo. Without a key (or sender) the
   // check is off in production; in development the code is printed in the log.

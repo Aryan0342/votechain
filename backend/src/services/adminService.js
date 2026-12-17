@@ -67,7 +67,13 @@ class AdminService {
 
     const documents = await verificationService.listDocuments(voterId);
     const entry = voter.registryId ? await VoterRegistry.findById(voter.registryId, { hasPortrait: 1 }).lean() : null;
-    return { ...voter.toJSON(), documents, registryHasPortrait: Boolean(entry && entry.hasPortrait) };
+    const { status, score, attempts } = voter.faceMatch || {};
+    return {
+      ...voter.toJSON(),
+      documents,
+      registryHasPortrait: Boolean(entry && entry.hasPortrait),
+      faceMatch: status ? { status, score, attempts } : null,
+    };
   }
 
   /**
@@ -167,7 +173,7 @@ class AdminService {
       not_started: {
         approvalStatus: APPROVAL_STATUSES.PENDING,
         verificationStatus: VERIFICATION_STATUSES.NOT_STARTED,
-        $unset: { rejectionReason: 1 },
+        $unset: { rejectionReason: 1, faceMatch: 1 },
       },
     }[status];
 

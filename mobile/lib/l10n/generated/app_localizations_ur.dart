@@ -1662,6 +1662,10 @@ class AppLocalizationsUr extends AppLocalizations {
       'یہ ووٹر پہلے ہی کسی اور اکاؤنٹ کے ساتھ رجسٹر ہے۔';
 
   @override
+  String get errFaceMismatch =>
+      'آپ کی سیلفی ووٹر لسٹ میں موجود آپ کی تصویر سے نہیں ملتی۔ اچھی روشنی میں، کیمرے کی طرف دیکھ کر چہرے کی جانچ دوبارہ کریں۔';
+
+  @override
   String get errCnicNotYours =>
       'اس کارڈ کا شناختی کارڈ نمبر اس نمبر سے نہیں ملتا جس سے آپ نے رجسٹر کیا تھا۔ اپنا ہی شناختی کارڈ اسکین کریں۔';
 

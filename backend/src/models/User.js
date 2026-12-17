@@ -93,6 +93,21 @@ const userSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
+    // Selfie compared with the voter-list photo (see faceMatchService). For
+    // admins only: the score would help someone trying to fool the check.
+    faceMatch: {
+      type: new mongoose.Schema(
+        {
+          status: String,
+          score: Number,
+          // Different selfies that did not match.
+          attempts: Number,
+          selfieHash: String,
+          checkedAt: Date,
+        },
+        { _id: false },
+      ),
+    },
     cnicFrontImageUrl: {
       type: String,
       trim: true,
@@ -135,6 +150,7 @@ const userSchema = new mongoose.Schema(
       transform(_doc, ret) {
         delete ret.password;
         delete ret.emailCode;
+        delete ret.faceMatch;
         delete ret.__v;
         return ret;
       },

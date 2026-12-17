@@ -738,6 +738,7 @@
   "errNotOnVoterList": "This CNIC is not on the voter list. Check the number, or contact the election office.",
   "errNameNotOnList": "The name does not match the voter list for this CNIC. Enter your name exactly as on your CNIC.",
   "errVoterAlreadyRegistered": "This voter is already registered with another account.",
+  "errFaceMismatch": "Your selfie does not match your photo on the voter list. Repeat the face check in good light, facing the camera.",
   "errCnicNotYours": "The CNIC on this card does not match the CNIC you registered with. Scan your own CNIC.",
   "errCurrentPasswordWrong": "Current password is incorrect.",
   "errCandidateRemoved": "Your candidate profile was removed. Contact the election office.",

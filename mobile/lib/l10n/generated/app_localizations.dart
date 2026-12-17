@@ -3058,6 +3058,12 @@ abstract class AppLocalizations {
   /// **'This voter is already registered with another account.'**
   String get errVoterAlreadyRegistered;
 
+  /// No description provided for @errFaceMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Your selfie does not match your photo on the voter list. Repeat the face check in good light, facing the camera.'**
+  String get errFaceMismatch;
+
   /// No description provided for @errCnicNotYours.
   ///
   /// In en, this message translates to:

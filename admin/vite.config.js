@@ -1,7 +1,7 @@
 import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 
-const RAILWAY_API = 'https://votechain-production-cca5.up.railway.app';
+const RAILWAY_API = 'https://votechain-api.up.railway.app';
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');

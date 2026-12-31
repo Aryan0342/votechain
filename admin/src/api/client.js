@@ -1,4 +1,4 @@
-const RAILWAY_API = 'https://votechain-production-cca5.up.railway.app';
+const RAILWAY_API = 'https://votechain-api.up.railway.app';
 
 /**
  * Production builds call the backend directly; the dev server proxies /api.

@@ -85,6 +85,8 @@ The original design documents are [PROJECT](docs/PROJECT.md) and [ARCHITECTURE](
 
 ## Quick start
 
+You need Git, Node.js 20.9 or newer, and a MongoDB database (Atlas, or a local server 6.0 or newer). See [System Requirements](docs/SYSTEM_REQUIREMENTS.md) for the full list.
+
 ```bash
 git clone https://github.com/Aryan0342/votechain.git
 cd votechain/backend

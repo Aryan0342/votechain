@@ -1,408 +1,241 @@
-# API
+# API Documentation
 
-REST API endpoints, request/response formats, and authentication for the VoteChain backend.
+REST API of the VoteChain backend, used by the mobile app and the admin panel.
 
-Base URL: `/api/v1`
+- **Base URL:** `http://localhost:5000/api/v1` for local development
+- **Format:** JSON, except image uploads (`multipart/form-data`) and file downloads
+- **Routes in code:** [`backend/src/routes/`](../backend/src/routes)
 
-## Response Envelope
+## Conventions
 
-All endpoints return:
+### Authentication
 
-```json
-{
-  "success": true,
-  "message": "Description of result",
-  "data": {},
-  "errors": null
-}
+Sign in with `POST /auth/login` and send the returned token with every other request:
+
+```
+Authorization: Bearer <token>
 ```
 
-Error responses set `success` to `false` and may include an `errors` array for validation failures.
+The token is a JWT, valid for one hour by default (`JWT_EXPIRES_IN`). After that the user signs in again.
 
----
+The **Access** column below means:
+
+| Access | Who |
+|--------|-----|
+| Public | No token |
+| Signed in | Any account |
+| Voter | Approved and verified voter |
+| Candidate | Role `candidate` |
+| Admin | Role `admin` or `super_admin` |
+
+### Response format
+
+```json
+{ "success": true, "message": "Login successful", "data": {}, "errors": null }
+```
+
+On failure `success` is `false`, `message` explains the problem, and `errors` may list the invalid fields.
+
+### Status codes
+
+| Code | Meaning |
+|------|---------|
+| `200`, `201` | Success, created |
+| `400` | Bad request, for example a missing file or an expired code |
+| `401` | Wrong login, or a missing, invalid or expired token |
+| `403` | Not allowed |
+| `404` | Not found |
+| `409` | Conflict with the current state, for example already voted |
+| `413` | Photo too large |
+| `422` | Invalid input |
+| `429` | Too many attempts |
+| `502`, `503` | OCR service failed or is unavailable; ledger busy |
+
+### Rate limits
+
+Per IP address in 15 minutes: 30 failed sign-ins, 60 registrations, 200 email-code requests, 3000 requests in total.
 
 ## Health
 
-### `GET /api/v1/health`
-
-Infrastructure health probe.
-
-**Response `200`**
-
-```json
-{
-  "success": true,
-  "message": "VoteChain API is running",
-  "data": {
-    "status": "ok",
-    "timestamp": "2026-07-05T18:00:00.000Z"
-  },
-  "errors": null
-}
-```
-
----
+| Method | Path | Access | Purpose |
+|--------|------|--------|---------|
+| GET | `/health` | Public | Checks that the API is running |
 
 ## Authentication
 
-### `POST /api/v1/auth/register`
+| Method | Path | Access | Purpose |
+|--------|------|--------|---------|
+| POST | `/auth/register` | Public | Create a voter account |
+| POST | `/auth/login` | Public | Sign in and receive a token |
+| GET | `/auth/me` | Signed in | Own profile |
+| POST | `/auth/email/send-code` | Signed in | Send a 6-digit code by email |
+| POST | `/auth/email/verify` | Signed in | Verify the email. Body: `code` |
+| POST | `/auth/email/change` | Signed in | Correct the email before it is verified. Body: `email` |
 
-Registers a new voter account.
-
-**Body**
-
-| Field | Type | Required | Notes |
-|-------|------|----------|-------|
-| `fullName` | string | yes | Max 120 characters |
-| `email` | string | yes | Must be unique |
-| `phoneNumber` | string | yes | E.g. `+92 300 0000000` |
-| `password` | string | yes | Min 8 characters |
-| `cnic` | string | no | Format: `35202-1234567-1` |
-
-**Response `201`**
+**Register**
 
 ```json
 {
-  "success": true,
-  "message": "Registration successful",
-  "data": {
-    "user": {
-      "_id": "...",
-      "fullName": "Arslan Khalid",
-      "email": "user@example.com",
-      "phoneNumber": "+92 300 0000000",
-      "role": "voter",
-      "approvalStatus": "pending",
-      "verificationStatus": "not_started",
-      "faceRegistered": false,
-      "createdAt": "...",
-      "updatedAt": "..."
-    }
-  },
-  "errors": null
+  "fullName": "Ayesha Demo",
+  "email": "voter@example.com",
+  "phoneNumber": "+92 300 0000000",
+  "password": "at-least-8-characters",
+  "cnic": "35202-1234567-1"
 }
 ```
 
-**Errors**
+The CNIC must be on the voter list and the name must match it (`403` otherwise). `409` means the email, CNIC or voter-list entry is already used.
 
-| Status | Condition |
-|--------|-----------|
-| `409` | Email or CNIC already registered |
-| `422` | Validation failed |
-
----
-
-### `POST /api/v1/auth/login`
-
-Authenticates a user and returns a JWT access token.
-
-**Body**
-
-| Field | Type | Required |
-|-------|------|----------|
-| `email` | string | yes |
-| `password` | string | yes |
-
-**Response `200`**
+**Login**
 
 ```json
-{
-  "success": true,
-  "message": "Login successful",
-  "data": {
-    "user": {
-      "_id": "...",
-      "fullName": "Arslan Khalid",
-      "email": "user@example.com",
-      "phoneNumber": "+92 300 0000000",
-      "role": "voter",
-      "approvalStatus": "pending",
-      "verificationStatus": "not_started",
-      "faceRegistered": false
-    },
-    "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
-  },
-  "errors": null
-}
+{ "email": "voter@example.com", "password": "at-least-8-characters" }
 ```
-
-**Errors**
-
-| Status | Condition |
-|--------|-----------|
-| `401` | Invalid email or password |
-| `422` | Validation failed |
-
----
-
-### `GET /api/v1/auth/me`
-
-Returns the authenticated user's profile.
-
-**Headers**
-
-```
-Authorization: Bearer <access_token>
-```
-
-**Response `200`**
 
 ```json
-{
-  "success": true,
-  "message": "Profile retrieved successfully",
-  "data": {
-    "user": {
-      "_id": "...",
-      "fullName": "Arslan Khalid",
-      "email": "user@example.com",
-      "phoneNumber": "+92 300 0000000",
-      "role": "voter",
-      "approvalStatus": "pending",
-      "verificationStatus": "not_started",
-      "faceRegistered": false
-    }
-  },
-  "errors": null
-}
+{ "user": { "_id": "...", "fullName": "Ayesha Demo", "role": "voter", "approvalStatus": "pending" }, "token": "eyJ..." }
 ```
 
-**Errors**
+**Email codes** are valid for 10 minutes and 5 attempts. A new one can be sent after 60 seconds, up to 10 per day.
 
-| Status | Condition |
-|--------|-----------|
-| `401` | Missing, invalid, or expired token |
-| `404` | User not found |
+## Identity verification
 
----
+| Method | Path | Access | Purpose |
+|--------|------|--------|---------|
+| POST | `/verification/cnic/check` | Signed in | Check early that a scanned CNIC can be used. Body: `cnicNumber` |
+| POST | `/verification/documents` | Signed in | Upload `cnicFront`, `cnicBack` and `selfie` (JPEG, PNG or WebP, 3 MB each) |
+| GET | `/verification/documents` | Signed in | Which images are stored |
+| POST | `/verification/submit` | Signed in | Submit for verification. Body: `cnicNumber` |
+| GET | `/verification/status` | Signed in | Current status |
+| POST | `/verification/extract` | Signed in | Read a CNIC with the optional OCR service. Field: `image`. Not used by the app, which reads the card on the phone |
 
-## Verification
+All `POST` endpoints here need a verified email when email verification is on.
 
-### `POST /api/v1/verification/extract`
+`/verification/submit` compares the selfie with the voter-list photo:
 
-Extracts CNIC fields from an uploaded image via the AI OCR service. **Authenticated users only.**
-
-**Headers**
-
-```
-Authorization: Bearer <access_token>
-Content-Type: multipart/form-data
-```
-
-**Body (multipart)**
-
-| Field | Type | Required | Notes |
-|-------|------|----------|-------|
-| `image` | file | yes | CNIC image (JPEG, PNG, WebP, or PDF) |
-
-**Response `200`**
-
-```json
-{
-  "success": true,
-  "message": "CNIC extracted successfully",
-  "data": {
-    "rawText": ["PAKISTAN", "NATIONAL IDENTITY CARD", "..."],
-    "parsed": {
-      "name": "Arslan Khalid",
-      "cnic": "35202-1234567-1",
-      "dateOfBirth": "15 March 1998",
-      "gender": "Male",
-      "fatherName": "Muhammad Khalid"
-    }
-  },
-  "errors": null
-}
-```
-
-**Errors**
-
-| Status | Condition |
-|--------|-----------|
-| `400` | Missing image or unsupported file type |
-| `401` | Missing, invalid, or expired token |
-| `502` | OCR service returned an unsuccessful result |
-| `503` | Backend unable to reach AI service |
-
----
-
-### `POST /api/v1/verification/submit`
-
-Submits completed identity verification after face registration. **Authenticated users only.**
-
-**Headers**
-
-```
-Authorization: Bearer <access_token>
-```
-
-**Body**
-
-| Field | Type | Required | Notes |
-|-------|------|----------|-------|
-| `cnicNumber` | string | yes | Format: `35202-1234567-1` |
-| `cnicFrontImageUrl` | string | yes | URL of CNIC front image |
-| `cnicBackImageUrl` | string | yes | URL of CNIC back image |
-
-**Response `201`**
-
-```json
-{
-  "success": true,
-  "message": "Verification submitted successfully",
-  "data": {
-    "status": {
-      "verificationStatus": "pending",
-      "approvalStatus": "pending",
-      "faceRegistered": true,
-      "cnic": "35202-1234567-1",
-      "cnicFrontImageUrl": "https://placeholder.votechain.local/uploads/cnic-front.jpg",
-      "cnicBackImageUrl": "https://placeholder.votechain.local/uploads/cnic-back.jpg",
-      "verificationSubmittedAt": "2026-07-08T02:00:00.000Z"
-    }
-  },
-  "errors": null
-}
-```
-
-**Side effects**
-
-- Sets `verificationStatus` to `pending`
-- Sets `faceRegistered` to `true`
-- Stores CNIC number, image URLs, and submission timestamp
-
-**Errors**
-
-| Status | Condition |
-|--------|-----------|
-| `401` | Missing, invalid, or expired token |
-| `409` | Verification already submitted, or CNIC already registered |
-| `422` | Validation failed |
-
----
-
-### `GET /api/v1/verification/status`
-
-Returns the authenticated user's verification status. **Authenticated users only.**
-
-**Headers**
-
-```
-Authorization: Bearer <access_token>
-```
-
-**Response `200`**
-
-```json
-{
-  "success": true,
-  "message": "Verification status retrieved successfully",
-  "data": {
-    "status": {
-      "verificationStatus": "pending",
-      "approvalStatus": "pending",
-      "faceRegistered": true,
-      "cnic": "35202-1234567-1",
-      "cnicFrontImageUrl": "https://placeholder.votechain.local/uploads/cnic-front.jpg",
-      "cnicBackImageUrl": "https://placeholder.votechain.local/uploads/cnic-back.jpg",
-      "verificationSubmittedAt": "2026-07-08T02:00:00.000Z"
-    }
-  },
-  "errors": null
-}
-```
-
-**Errors**
-
-| Status | Condition |
-|--------|-----------|
-| `401` | Missing, invalid, or expired token |
-| `404` | User not found |
-
----
-
-## Admin
-
-All admin endpoints require `Authorization: Bearer <access_token>` for a user with role `admin` or `super_admin`. Other roles receive `403`.
-
-| Method | Path | Purpose |
-|--------|------|---------|
-| `GET` | `/api/v1/admin/stats` | Voter counts (`total`, `pendingReview`, `approved`, `rejected`, `notStarted`) and election counts by phase |
-| `GET` | `/api/v1/admin/voters` | Paginated voters. Query: `verificationStatus`, `approvalStatus`, `search` (name, email or CNIC), `page`, `limit` (max 100). Returns `{ items, pagination }` |
-| `GET` | `/api/v1/admin/voters/:id` | One voter |
-| `PATCH` | `/api/v1/admin/voters/:id/approve` | Sets `approvalStatus=approved`, `verificationStatus=verified` |
-| `PATCH` | `/api/v1/admin/voters/:id/reject` | Body `{ "reason": "..." }` (required). Sets both statuses to `rejected` and stores `rejectionReason` |
-
-Approve and reject only apply to voters whose `verificationStatus` is `pending` (otherwise `409`). A rejected voter can submit verification again, which resets both statuses to `pending`.
-
----
+| Result | What happens |
+|--------|--------------|
+| Match | The voter is approved automatically |
+| Unclear, or no photo on the list | An admin reviews the voter |
+| Different person | `422`, try again. After three different selfies an admin decides |
 
 ## Elections
 
-All election endpoints require authentication. Voters only see `published` and `closed` elections; write operations require `admin` or `super_admin`.
+| Method | Path | Access | Purpose |
+|--------|------|--------|---------|
+| GET | `/elections` | Signed in | List elections. Only admins see drafts |
+| GET | `/elections/:id` | Signed in | One election with its candidates |
+| POST | `/elections` | Admin | Create a draft. Body: `title`, `startDate`, `endDate`, optional `description`, `eligibleGroups` |
+| PATCH | `/elections/:id` | Admin | Change details |
+| PATCH | `/elections/:id/status` | Admin | Body: `status` = `draft`, `published` or `closed` |
+| DELETE | `/elections/:id` | Admin | Delete a draft |
+| POST | `/elections/:id/candidates` | Admin | Add a candidate. Body: `name`, optional `party`, `symbol`, `symbolImage`, `manifesto` |
+| PATCH | `/elections/:id/candidates/:candidateId` | Admin | Edit a candidate |
+| DELETE | `/elections/:id/candidates/:candidateId` | Admin | Remove a candidate |
 
-| Method | Path | Purpose |
-|--------|------|---------|
-| `GET` | `/api/v1/elections` | List elections |
-| `GET` | `/api/v1/elections/:id` | One election with its candidates |
-| `POST` | `/api/v1/elections` | Create a draft. Body: `title`, `description?`, `startDate`, `endDate` (ISO 8601) |
-| `PATCH` | `/api/v1/elections/:id` | Update details |
-| `PATCH` | `/api/v1/elections/:id/status` | Body `{ "status": "draft" \| "published" \| "closed" }` |
-| `DELETE` | `/api/v1/elections/:id` | Delete a draft |
-| `POST` | `/api/v1/elections/:id/candidates` | Add candidate. Body: `name`, `party?`, `symbol?`, `manifesto?` |
-| `PATCH` | `/api/v1/elections/:id/candidates/:candidateId` | Update candidate |
-| `DELETE` | `/api/v1/elections/:id/candidates/:candidateId` | Remove candidate |
+Rules, answered with `409` when broken:
 
-Each election includes a computed `phase`: `draft`, `upcoming`, `active`, `ended` or `closed`.
+- Publishing needs at least two candidates and an end date in the future.
+- After publishing, who can vote is fixed. Once the election is on the blockchain, candidates cannot be added or removed.
+- After voting starts, candidates and the start date are locked.
+- Only drafts can be deleted, and closed elections cannot be changed.
 
-**Rules (`409` when violated)**
+## Voting and results
 
-- Publishing needs at least 2 candidates and an end date in the future.
-- Once voting starts (`active` / `ended`), candidates and the start date are locked and the election cannot return to draft.
-- Only published elections can be closed; closed elections cannot be modified.
-- Only drafts can be deleted.
+| Method | Path | Access | Purpose |
+|--------|------|--------|---------|
+| POST | `/elections/:id/votes` | Voter | Cast the vote. Body: `candidateId` |
+| GET | `/elections/:id/votes/me` | Signed in | Own receipt |
+| GET | `/elections/:id/results` | Signed in | Results. Admins at any time, others after voting ends |
 
----
-
-## Voting
-
-| Method | Path | Who | Purpose |
-|--------|------|-----|---------|
-| `POST` | `/api/v1/elections/:id/votes` | Voter (approved + verified) | Body `{ "candidateId": "..." }`. Casts the voter's single vote while the election phase is `active`. Returns `{ receipt }` |
-| `GET` | `/api/v1/elections/:id/votes/me` | Voter | The voter's receipt for that election (`404` if not voted) |
-| `GET` | `/api/v1/elections/:id/results` | Admin any time; voters after `ended` / `closed` | `{ results: { totalVotes, candidates: [{ candidateId, name, party, votes, percentage }], ledger? } }` — `ledger` (admins only) is `{ valid, length, latestHash, brokenAt }` |
-
-**Receipt**
+The receipt returned after voting:
 
 ```json
 {
-  "receiptId": "…",
-  "electionId": "…",
-  "electionTitle": "Student Council 2026",
-  "candidateId": "…",
-  "candidateName": "Sara",
-  "candidateParty": "Green",
+  "receiptId": "...",
+  "electionTitle": "Student Council President 2026",
+  "candidateName": "Sana Demo",
+  "candidateParty": "Progress Panel",
   "sequence": 12,
-  "receiptHash": "64-char hex SHA-256",
-  "previousHash": "64-char hex SHA-256",
-  "castAt": "2026-10-02T10:15:00.000Z"
+  "receiptHash": "64 hex characters",
+  "previousHash": "64 hex characters",
+  "castAt": "2026-12-31T12:00:00.000Z",
+  "blockchain": {
+    "status": "submitted",
+    "txHash": "0x...",
+    "blockNumber": null,
+    "explorerUrl": "https://sepolia.etherscan.io/tx/0x..."
+  }
 }
 ```
 
-Each election's votes form a hash chain in MongoDB: `receiptHash = SHA-256(previousHash | electionId | voterId | candidateId | sequence | castAt)`, starting from 64 zeros. Changing any stored vote breaks the chain, which `results.ledger.valid` reports. This is a tamper-evident ledger, not an on-chain blockchain.
+`403` means the voter is not approved or not eligible for this election. `409` means they already voted or voting is not open.
 
-Election list/detail responses include `hasVoted` (voters) or `votesCast` (admins). `GET /api/v1/admin/stats` includes `votesCast`.
+For admins, results also contain `ledger` (is the hash chain intact) and `blockchain` (does the database match the contract).
 
-**Errors:** `403` not an approved/verified voter · `404` election or candidate not found · `409` already voted or voting not open.
+## Blockchain
 
----
+| Method | Path | Access | Purpose |
+|--------|------|--------|---------|
+| GET | `/blockchain/config` | Signed in | Contract address, chain and explorer |
+| GET | `/blockchain/status` | Admin | Wallet balance, last error, pending votes, missing votes, backup status |
+| POST | `/elections/:id/blockchain/sync` | Admin | Send pending votes now |
+| POST | `/elections/:id/blockchain/restore` | Admin | Rebuild lost votes from the blockchain |
 
-## Verification documents
+## Admin: voters
 
-| Method | Path | Who | Purpose |
-|--------|------|-----|---------|
-| `POST` | `/api/v1/verification/documents` | Authenticated user | `multipart/form-data` with any of `cnicFront`, `cnicBack`, `selfie` (JPEG/PNG/WebP, ≤ 3 MB each). Re-uploading replaces. `409` once verification is pending/verified |
-| `GET` | `/api/v1/verification/documents` | Authenticated user | `{ documents: { cnicFront, cnicBack, selfie } }`, each `{ size, uploadedAt }` or `null` |
-| `GET` | `/api/v1/admin/voters/:id/documents/:document` | Admin | Raw image (`document` = `cnicFront` \| `cnicBack` \| `selfie`), `Cache-Control: private, no-store` |
+| Method | Path | Purpose |
+|--------|------|---------|
+| GET | `/admin/stats` | Numbers for the dashboard |
+| GET | `/admin/voters` | List voters. Query: `verificationStatus`, `approvalStatus`, `search`, `page`, `limit` (up to 100) |
+| GET | `/admin/voters/:id` | One voter |
+| GET | `/admin/voters/:id/documents/:document` | Image: `cnicFront`, `cnicBack` or `selfie` |
+| GET | `/admin/voters/:id/registry-portrait` | The voter's photo from the voter list |
+| PATCH | `/admin/voters/:id/approve` | Approve a submitted voter |
+| PATCH | `/admin/voters/:id/reject` | Reject a submitted voter. Body: `reason` |
+| PATCH | `/admin/voters/:id/status` | Set the status by hand. Body: `status` = `approved`, `rejected`, `pending` or `not_started`; `reason` when rejected |
+| DELETE | `/admin/voters/:id` | Delete a voter who has not voted |
 
-Images are stored in MongoDB (`verificationdocuments` collection), never on the container disk, and are never exposed through public URLs. `POST /verification/submit` now only needs `{ cnicNumber }` and returns `422` until both CNIC images are uploaded; `faceRegistered` is set when a liveness selfie exists. `GET /admin/voters/:id` includes the same `documents` summary.
+## Admin: voter list
+
+| Method | Path | Purpose |
+|--------|------|---------|
+| GET | `/admin/registry` | List entries. Query: `search`, `group`, `claimed` (`yes`/`no`), `page`, `limit` |
+| GET | `/admin/registry/groups` | All group names |
+| POST | `/admin/registry` | Add a person. Body: `cnic`, `fullName`, optional `fatherName`, `dateOfBirth`, `gender`, `groups`, `city`, `constituency` |
+| POST | `/admin/registry/import` | Add up to 5000 people. Body: `rows` |
+| PATCH | `/admin/registry/:id` | Edit an entry |
+| DELETE | `/admin/registry/:id` | Remove an entry without an account |
+| GET, PUT, DELETE | `/admin/registry/:id/portrait` | Read, set or remove the photo. Body for `PUT`: `image` (data URI, up to 600 KB) |
+| PUT | `/admin/registry/portrait-by-cnic` | Set a photo by CNIC. Body: `cnic`, `image` |
+
+## Admin: candidates
+
+| Method | Path | Purpose |
+|--------|------|---------|
+| GET, POST | `/candidates` | List or create candidate profiles |
+| PATCH, DELETE | `/candidates/:id` | Edit or delete a profile |
+| PUT | `/candidates/:id/account` | Create or reset the login. Body: `email`, `password` |
+| DELETE | `/candidates/:id/account` | Remove the login |
+
+## Admin: audits and concerns
+
+| Method | Path | Purpose |
+|--------|------|---------|
+| GET | `/admin/elections/:id/audit` | Audit report. Add `.pdf` or `.csv` to download it |
+| GET | `/admin/complaints` | List concerns. Query: `status` |
+| GET | `/admin/complaints/:id` | One concern |
+| PATCH | `/admin/complaints/:id` | Answer. Body: `status`, `response` |
+
+## Candidate
+
+| Method | Path | Purpose |
+|--------|------|---------|
+| GET | `/candidate/me` | Own profile, elections and results |
+| PATCH | `/candidate/me` | Edit `manifesto` or `symbolImage` |
+| PATCH | `/candidate/password` | Body: `currentPassword`, `newPassword` |
+| GET | `/candidate/elections/:id/audit` | Audit of a finished election they stood in. Add `.pdf` or `.csv` to download it |
+| GET | `/candidate/complaints` | Own concerns |
+| POST | `/candidate/complaints` | Raise a concern. Body: `category`, `subject`, `description`, optional `electionId` |
+| POST | `/candidate/complaints/read` | Mark answers as read |
+| POST | `/candidate/complaints/:id/reopen` | Ask for a manual review. Body: optional `note` |
